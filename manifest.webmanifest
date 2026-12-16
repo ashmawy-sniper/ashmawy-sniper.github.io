@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "SNIPER ERP - قناصة",
+  "short_name": "SNIPER ERP",
+  "description": "منظومة إدارة المطابع والدعاية والإعلان",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050a12",
+  "theme_color": "#090f1a",
+  "icons": [
+    { "src": "./assets/sniper-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
