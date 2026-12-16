@@ -8,11 +8,12 @@ Arabic RTL, mobile-first operational ERP for an advertising and printing busines
 https://ashmawy-sniper.github.io/
 
 ## Implemented modules
-- Authentication, owner bootstrap, team membership and role-based permissions.
-- Organizations, branches and branch-scoped access.
-- Customer and supplier records.
-- Materials, services and machine catalogues.
-- Orders with line items, quotations and status workflow.
+- Authentication, owner bootstrap, team membership, role permissions and branch-scoped access.
+- Customers, suppliers, materials, services and machine catalogues.
+- Orders with line items, quotations and workflow statuses.
+- Service cost recipes with material, machine, labor, overhead, outsourcing and other components.
+- Cost estimation by square meter, piece, linear meter, hour or fixed basis, including waste, setup fees and cost-plus markup.
+- Per-order-item estimated versus actual cost lines; actual material consumption posts stock issues and respects reservations.
 - Inventory ledger, reservations, issue/release and inter-branch transfers.
 - Supplier purchase bills with goods receipt, supplier balances and supplier payments.
 - Production jobs with actual hours, ink usage, labor and other costs.
@@ -22,29 +23,42 @@ https://ashmawy-sniper.github.io/
 - Chart of accounts, manual journals, posting, reversal, trial balance and P&L.
 - Operational dashboard, reports and audit log.
 
+## Pricing and costing setup
+1. Enter actual material units and purchase costs for each branch.
+2. Enter machine hourly costs and configure each service's pricing basis, markup, waste and setup fee.
+3. Add a cost recipe to each service and define its component consumption rates.
+4. Link each order item to a service, enter quantity and dimensions, then run **حساب التكلفة**.
+5. Record actual consumption/hours from **تفاصيل التكلفة** after production.
+
+Read the detailed Arabic guide: [docs/print-costing-guide.md](docs/print-costing-guide.md).
+
+The price suggestion uses a **markup on cost**, not a gross-margin percentage. The material estimate uses a weighted average of positive inbound movement costs for the selected branch. It does not guess missing purchase costs.
+
 ## Security and data
-- PostgreSQL tenant isolation with RLS on all 28 public application tables.
-- Role-specific database policies and transactional RPCs.
+- PostgreSQL tenant isolation with RLS on all 30 public application tables.
+- Role-specific database policies and transactional RPCs for stock, reservations, costing and finance operations.
 - Public client uses only the Supabase publishable key.
 - Artwork files are stored in a private bucket with membership/branch-scoped storage policies and expiring signed preview links.
-- No demo customer, supplier, material, order, inventory, invoice or journal data is seeded.
+- No demo customer, supplier, material, service recipe, order, inventory, invoice or journal data is seeded.
 
 ## Initial setup
 1. Sign in with the verified owner account already provisioned in Supabase.
 2. Add real customers, suppliers, materials, services, machines and team members.
-3. Record opening stock and opening financial balances using an accountant-approved method.
-4. Configure the company's actual pricing rules, tax treatment, production rates and branch procedures.
+3. Record opening stock using real quantities and values for each branch.
+4. Configure actual service recipes, consumption rates, markup, tax treatment and branch procedures.
+5. Verify opening financial balances with the company's accountant.
 
 Employees first create and verify their own accounts, then the owner/admin assigns their organization role and branch.
 
-Never put a Supabase secret or `service_role` key in this browser application.
+Never put a Supabase secret or `service_role` key in this browser application. The owner password should be unique and should be rotated after any prior sharing. Enable leaked-password protection in Supabase Auth.
 
 ## Important operating limitations
 This is an operational MVP, not yet a certified or fully closed accounting/manufacturing system.
-- Inventory issues and production costs are recorded operationally, but a complete costing policy (FIFO or weighted average), work-in-progress accounting, and automatic COGS recognition must be configured and validated before relying on profit reports.
-- Tax setup, opening balances, supplier credit notes, bank reconciliation, period closing and statutory invoice requirements need the company's accountant's review.
-- Pricing depends on your actual media widths, print modes, ink coverage, finishing, spoilage and subcontracting rates; these should be configured from measured shop-floor data rather than guessed.
+- Cost estimation and actual cost tracking work at order-item level, but material issues and production costs do not yet post automatically to work-in-progress (WIP) and cost of goods sold (COGS) in the general ledger.
+- The material cost reference is a weighted average of inbound costs; it is not a full perpetual moving-average or FIFO inventory valuation implementation.
+- Ink coverage is not extracted automatically from artwork files, and roll/sheet nesting or cutting optimization is not yet included. Consumption rates must be configured from measured shop-floor usage.
 - Delivery creation currently adds all order lines; partial-delivery quantity editing is not yet available.
+- Tax setup, opening balances, supplier credit notes, bank reconciliation, period closing and statutory invoice requirements need the company's accountant's review.
 - Backups, restore drills and a separate test environment should be configured before production use.
 
 ## Deployment
