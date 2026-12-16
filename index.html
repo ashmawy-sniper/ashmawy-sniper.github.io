@@ -209,14 +209,14 @@ function openModal(title,body,onSubmit){$('modal-title').textContent=title;$('mo
 function f(name,label,type='text',value='',opts=''){return '<div class="field"><label>'+label+'</label>'+(type==='textarea'?'<textarea name="'+name+'">'+esc(value)+'</textarea>':type==='select'?'<select name="'+name+'">'+opts+'</select>':'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'">')+'</div>'}
 function options(rows,valueKey,labelKey,selected,first){let s='<option value="">'+(first||'— اختر —')+'</option>';for(const r of rows)s+='<option value="'+esc(r[valueKey])+'" '+(String(r[valueKey])===String(selected)?'selected':'')+'>'+esc(r[labelKey])+'</option>';return s}
 function table(headers,rows,empty='لا توجد سجلات حتى الآن'){if(!rows.length)return '<div class="empty">'+empty+'</div>';return '<div class="tablewrap"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
-async function q(tableName,select='*',extra){let query=state.sb.from(tableName).select(select).eq('org_id',state.orgId);if(extra)query=extra(query);const {data,error}=await query;if(error)throw error;return data||[]}
+async function q(tableName,select='*',extra){let query=state.sb.from(tableName).select(select).eq('org_id',state.orgId);if(state.branchId&&['orders','inventory_movements','stock_reservations','supplier_bills'].includes(tableName))query=query.eq('branch_id',state.branchId);if(extra)query=extra(query);const {data,error}=await query;if(error)throw error;return data||[]}
 async function rpc(name,args){const {data,error}=await state.sb.rpc(name,args);if(error)throw error;return data}
 function requireRole(roles){if(!roles.includes(role()))throw new Error('هذه العملية غير متاحة لصلاحيتك الحالية')}
 function can(roles){return roles.includes(role())}
 async function boot(session){state.user=session.user;const {data:ms,error}=await state.sb.from('org_memberships').select('org_id,role,branch_id').eq('user_id',session.user.id);if(error)throw error;if(!ms?.length){$('login-screen').classList.remove('hidden');$('app').classList.add('hidden');msgLogin('هذا الحساب ليس عضوًا في مؤسسة SNIPER. اطلب من المالك إضافته من شاشة المستخدمين.');return}
 state.orgId=ms[0].org_id;state.role=ms.some(x=>x.role==='owner')?'owner':ms.some(x=>x.role==='admin')?'admin':ms[0].role;state.branchId=ms[0].branch_id;
 const {data:org}=await state.sb.from('organizations').select('name,currency_code').eq('id',state.orgId).single();
-state.branches=await q('branches');if(!state.branchId)state.branchId=state.branches[0]?.id||null;
+state.branches=await q('branches');const remembered=localStorage.getItem('sniper_active_branch');if(ms.some(x=>x.branch_id===null)){state.branchId=state.branches.some(b=>b.id===remembered)?remembered:(state.branches[0]?.id||null)}else{state.branchId=ms[0].branch_id}
 $('side-org').textContent=org?.name||'SNIPER';$('top-org').textContent=(org?.name||'SNIPER')+' · '+(roleNames[role()]||role());
 $('login-screen').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');
 $('setting-org').textContent=org?.name||'SNIPER';$('setting-user').textContent=session.user.email||'—';$('setting-role').textContent=roleNames[role()]||role();
@@ -228,7 +228,7 @@ $('sign-in').onclick=signIn;
 $('sign-up').onclick=async()=>{if(!connect())return;const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<8){msgLogin('أدخل بريدًا صحيحًا وكلمة مرور لا تقل عن 8 أحرف.');return}const {data,error}=await state.sb.auth.signUp({email,password});if(error){msgLogin(error.message);return}msgLogin(data.session?'تم إنشاء الحساب. اطلب من المالك إسناد صلاحية لك.':'تم إرسال تأكيد البريد الإلكتروني. بعد تأكيده اطلب من المالك إضافتك إلى المؤسسة.',false)};
 $('logout').onclick=async()=>{await state.sb.auth.signOut();state.user=null;state.orgId=null;$('app').classList.add('hidden');$('login-screen').classList.remove('hidden');$('logout').classList.add('hidden');toast('تم تسجيل الخروج')};
 $('refresh-app').onclick=()=>reloadCurrent();
-$('save-branch').onclick=()=>{state.branchId=$('branch-select').value||null;$('setting-branch').textContent=state.branches.find(x=>x.id===state.branchId)?.name||'كل الفروع';toast('تم تغيير الفرع النشط على هذا الجهاز');loadDashboard()};
+$('save-branch').onclick=()=>{state.branchId=$('branch-select').value||null;if(state.branchId)localStorage.setItem('sniper_active_branch',state.branchId);else localStorage.removeItem('sniper_active_branch');$('setting-branch').textContent=state.branches.find(x=>x.id===state.branchId)?.name||'كل الفروع';toast('تم تغيير الفرع النشط على هذا الجهاز');reloadCurrent()};
 state.sb.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_IN'&&session){try{await boot(session)}catch(e){msgLogin(e.message)}}if(event==='SIGNED_OUT'){$('app').classList.add('hidden');$('login-screen').classList.remove('hidden')}});
 const initial=await state.sb.auth.getSession();if(initial.data.session){try{await boot(initial.data.session)}catch(e){msgLogin(e.message)}}
 
