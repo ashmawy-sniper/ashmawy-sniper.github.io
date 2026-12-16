@@ -12,7 +12,9 @@ Arabic RTL, mobile-first ERP foundation for an advertising and printing business
 - No demo customers, orders, inventory balances, invoices, or fake financial data.
 
 ## Deployment
-The repository can be published as a static site (GitHub Pages). Open `index.html`, go to Settings, enter the Supabase Project URL and the **publishable** key, then sign in.
+The primary GitHub Pages site is published at: https://ashmawy-sniper.github.io/
+
+Open `index.html`, go to Settings, enter the Supabase Project URL and the **publishable** key, then sign in.
 
 Never put a Supabase secret or service_role key in the browser.
 
