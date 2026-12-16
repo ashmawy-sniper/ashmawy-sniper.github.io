@@ -190,7 +190,7 @@ const DEFAULT_KEY='sb_publishable_fM-0I0KAwX0IBRKtwecS6w_4JCjPmwk';
 const $=id=>document.getElementById(id);
 const state={sb:null,user:null,orgId:null,role:null,branchId:null,branches:[],customers:[],suppliers:[],materials:[],services:[],machines:[],orders:[],quotes:[],inventory:[],production:[],proofs:[],deliveries:[],invoices:[],payments:[],accounts:[],journals:[],team:[],supplierBills:[],supplierBillPayments:[],reservations:[],transfers:[],orderItems:[]};
 const roleNames={owner:'مالك',admin:'مدير',sales:'مبيعات',accounting:'محاسبة',storekeeper:'أمين مخزن',production:'إنتاج',viewer:'مشاهدة'};
-const statusNames={inquiry:'استفسار',quoted:'تم التسعير',approved:'معتمد',design:'تصميم',proof_approval:'اعتماد البروفة',production:'إنتاج',quality_check:'فحص جودة',ready:'جاهز',delivered:'تم التسليم',invoiced:'مفوتر',cancelled:'ملغي',draft:'مسودة',sent:'مرسل',accepted:'مقبول',rejected:'مرفوض',expired:'منتهي',queued:'بالانتظار',running:'قيد التشغيل',paused:'متوقف',completed:'مكتمل',prepared:'تجهيز',dispatched:'خرج للتسليم',partial:'جزئي'};
+const statusNames={inquiry:'استفسار',quoted:'تم التسعير',approved:'معتمد',design:'تصميم',proof_approval:'اعتماد البروفة',production:'إنتاج',quality_check:'فحص جودة',ready:'جاهز',delivered:'تم التسليم',invoiced:'مفوتر',cancelled:'ملغي',draft:'مسودة',sent:'مرسل',accepted:'مقبول',rejected:'مرفوض',expired:'منتهي',queued:'بالانتظار',running:'قيد التشغيل',paused:'متوقف',completed:'مكتمل',prepared:'تجهيز',dispatched:'خرج للتسليم',partial:'جزئي',not_estimated:'لم يتم التقدير',estimated:'تم التقدير',in_progress:'تكلفة فعلية جزئية'};
 const role=()=>state.role||'viewer';
 const money=v=>(Number(v||0)).toLocaleString('ar-EG',{maximumFractionDigits:2})+' ج.م';
 const num=v=>Number(v||0).toLocaleString('ar-EG',{maximumFractionDigits:3});
@@ -357,8 +357,10 @@ async function showOrderCost(orderId){
  state.activeCostOrderId=orderId;openModal('تفاصيل التكلفة الفعلية والتقديرية',body||'<div class="empty">الطلب لا يحتوي على بنود.</div>',async()=>{});
  $('modal-form').querySelector('[type=submit]').classList.add('hidden');
 }
-function actualCostLineForm(costLineId){
- openModal('تسجيل استهلاك / تكلفة فعلية','<div class="formgrid">'+f('actual_quantity','الكمية أو الساعات الفعلية في هذه الإضافة','number',1)+f('actual_unit_cost','تكلفة الوحدة الفعلية (فارغ = تكلفة التقدير)','number','')+f('notes','ملاحظات','textarea')+'</div><div class="notice">في حالة الخامة، سيتم صرف الكمية من مخزون الفرع تلقائيًا. العملية لا تسمح بصرف كمية تتجاوز الرصيد المتاح.</div>',async fd=>{
+async function actualCostLineForm(costLineId){
+ const {data:line,error}=await state.sb.from('order_item_cost_lines').select('*').eq('id',costLineId).single();if(error)throw error;
+ const remaining=Math.max(0,Number(line.planned_quantity)-Number(line.actual_quantity));
+ openModal('تسجيل استهلاك / تكلفة فعلية','<div class="notice">'+esc(line.description)+' · المخطط '+num(line.planned_quantity)+' · المسجل حتى الآن '+num(line.actual_quantity)+'</div><div class="formgrid">'+f('actual_quantity','كمية الإضافة الفعلية أو الساعات','number',remaining>0?remaining:1)+f('actual_unit_cost','تكلفة الوحدة الفعلية (فارغ = تكلفة التقدير)','number','')+f('notes','ملاحظات','textarea')+'</div><div class="notice">المدخل هنا إضافة جديدة على ما سبق تسجيله. في حالة الخامة، سيتم صرف هذه الكمية من مخزون الفرع تلقائيًا، ولن يسمح النظام بصرف أكثر من الرصيد المتاح.</div>',async fd=>{
   const unit=fd.get('actual_unit_cost');
   await rpc('record_actual_cost_line',{p_cost_line_id:costLineId,p_actual_quantity:Number(fd.get('actual_quantity')),p_actual_unit_cost:unit===''?null:Number(unit),p_notes:fd.get('notes')||null});
   toast('تم تسجيل التكلفة الفعلية وتحديث تكلفة البند');setTimeout(async()=>{await loadOrders();if(state.activeCostOrderId)await showOrderCost(state.activeCostOrderId)},150);
