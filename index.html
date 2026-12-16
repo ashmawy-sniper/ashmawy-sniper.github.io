@@ -190,7 +190,7 @@ const money=v=>(Number(v||0)).toLocaleString('ar-EG',{maximumFractionDigits:2})+
 const num=v=>Number(v||0).toLocaleString('ar-EG',{maximumFractionDigits:3});
 const date=v=>v?new Date(v).toLocaleDateString('ar-EG'):'—';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const status=s=>'<span class="tag '+(['paid','approved','delivered','completed','accepted'].includes(s)?'green':(['cancelled','rejected','void'].includes(s)?'red':(['production','running','dispatched','issued'].includes(s)?'orange':''))+'">'+esc(statusNames[s]||s||'—')+'</span>';
+const status=s=>'<span class="tag '+(['paid','approved','delivered','completed','accepted'].includes(s)?'green':(['cancelled','rejected','void'].includes(s)?'red':(['production','running','dispatched','issued'].includes(s)?'orange':'')))+'">'+esc(statusNames[s]||s||'—')+'</span>';
 function toast(t,bad=false){$('toast').textContent=t;$('toast').style.background=bad?'#982c25':'#17283f';$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3500)}
 function cfg(){return {url:localStorage.getItem('sniper_sb_url')||DEFAULT_URL,key:localStorage.getItem('sniper_sb_key')||DEFAULT_KEY}}
 function connect(){const c=cfg();try{state.sb=createClient(c.url,c.key);$('connection').innerHTML='<i class="dot"></i>متصل بالمشروع';return true}catch(e){toast('تعذر إعداد الاتصال: '+e.message,true);return false}}
