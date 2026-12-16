@@ -490,7 +490,51 @@ async function loadTeam(){state.team=await rpc('list_team_members',{p_org_id:sta
 }
 function memberForm(){if(!can(['owner','admin']))throw new Error('هذه الشاشة للمالك والمدير فقط');openModal('إضافة مستخدم للمنظومة','<div class="notice">يجب أن يكون المستخدم قد أنشأ حسابًا وأكد بريده الإلكتروني بنفس البريد قبل إضافته.</div><div class="formgrid">'+f('email','بريد المستخدم','email')+f('role','الصلاحية','select','sales','<option value="admin">مدير</option><option value="sales">مبيعات</option><option value="accounting">محاسبة</option><option value="storekeeper">أمين مخزن</option><option value="production">إنتاج</option><option value="viewer">مشاهدة فقط</option>'+(role()==='owner'?'<option value="owner">مالك مشارك</option>':''))+f('branch_id','الفرع','select',state.branchId,options(state.branches,'id','name',state.branchId,'كل الفروع'))+'</div>',async fd=>{await rpc('assign_team_member',{p_org_id:state.orgId,p_email:fd.get('email'),p_role:fd.get('role'),p_branch_id:fd.get('branch_id')||null});toast('تم إسناد الصلاحية للمستخدم')})}
 
-async function loadReports(){const [orders,invoices,payments,items,prod,outs]=await Promise.all([q('orders'),q('invoices'),q('payments'),q('order_items'),q('production_jobs'),q('outsourcing_jobs')]);const rev=invoices.filter(x=>x.status!=='void').reduce((a,x)=>a+Number(x.total),0);const collect=payments.reduce((a,x)=>a+Number(x.amount),0);const open=orders.filter(x=>!['delivered','invoiced','cancelled'].includes(x.status)).length;const prodCost=prod.reduce((a,x)=>a+Number(x.labor_cost||0)+Number(x.other_cost||0),0);const outsourceCost=outs.reduce((a,x)=>a+Number(x.actual_cost||0),0);$('reports-content').innerHTML='<div class="grid"><div class="card metric"><small>قيمة الفواتير</small><strong>'+money(rev)+'</strong></div><div class="card metric"><small>المتحصل</small><strong>'+money(collect)+'</strong></div><div class="card metric"><small>رصيد العملاء</small><strong>'+money(Math.max(0,rev-collect))+'</strong></div><div class="card metric"><small>طلبات مفتوحة</small><strong>'+num(open)+'</strong></div></div><div class="section tablewrap"><table><tbody><tr><th>عدد الطلبات المسجلة</th><td>'+num(orders.length)+'</td></tr><tr><th>عدد بنود الطلبات</th><td>'+num(items.length)+'</td></tr><tr><th>تكاليف عمالة وتشغيل مسجلة</th><td>'+money(prodCost)+'</td></tr><tr><th>تكاليف تعهيد فعلية مسجلة</th><td>'+money(outsourceCost)+'</td></tr><tr><th>أوامر إنتاج مسجلة</th><td>'+num(prod.length)+'</td></tr></tbody></table></div><div class="notice">هذه مؤشرات تشغيلية أولية. الربح الإجمالي وصافي الربح لا يُعرضان كأرقام مؤكدة قبل ربط صرف الخامات وتكلفة المبيعات والقيود الافتتاحية والضرائب والمصروفات.</div>'}
+async function loadReports(){
+ const [orders,invoices,payments,items,prod,outs]=await Promise.all([
+  q('orders'),q('invoices'),q('payments'),q('order_items'),q('production_jobs'),q('outsourcing_jobs')
+ ]);
+ const invoiceRevenue=invoices.filter(x=>x.status!=='void').reduce((a,x)=>a+Number(x.total||0),0);
+ const collected=payments.reduce((a,x)=>a+Number(x.amount||0),0);
+ const outstanding=Math.max(0,invoiceRevenue-collected);
+ const open=orders.filter(x=>!['delivered','invoiced','cancelled'].includes(x.status)).length;
+ const orderSales=items.reduce((a,x)=>a+Number(x.quantity||0)*Number(x.unit_price||0),0);
+ const estimatedCost=items.reduce((a,x)=>a+Number(x.estimated_total_cost||Number(x.quantity||0)*Number(x.estimated_unit_cost||0)),0);
+ const actualCostRecorded=items.reduce((a,x)=>a+Number(x.actual_total_cost||0),0);
+ const actualCostItems=items.filter(x=>Number(x.actual_total_cost||0)>0);
+ const actualCostSalesCoverage=actualCostItems.reduce((a,x)=>a+Number(x.quantity||0)*Number(x.unit_price||0),0);
+ const actualCostCoverage=actualCostItems.reduce((a,x)=>a+Number(x.actual_total_cost||0),0);
+ const completeItems=items.filter(x=>x.costing_status==='completed').length;
+ const partialItems=items.filter(x=>x.costing_status==='in_progress').length;
+ const prodCostSeparate=prod.reduce((a,x)=>a+Number(x.labor_cost||0)+Number(x.other_cost||0),0);
+ const outsourceCostSeparate=outs.reduce((a,x)=>a+Number(x.actual_cost||0),0);
+ $('reports-content').innerHTML=
+ '<div class="grid">'+
+ '<div class="card metric"><small>قيمة الفواتير الصادرة</small><strong>'+money(invoiceRevenue)+'</strong><em>من سجلات الفواتير</em></div>'+
+ '<div class="card metric"><small>التحصيلات المسجلة</small><strong>'+money(collected)+'</strong><em>مبالغ مقبوضة</em></div>'+
+ '<div class="card metric"><small>رصيد الفواتير غير المحصل</small><strong>'+money(outstanding)+'</strong><em>إجمالي الفواتير ناقص التحصيلات</em></div>'+
+ '<div class="card metric"><small>طلبات غير مغلقة</small><strong>'+num(open)+'</strong><em>استفسار حتى الجاهزية/التسليم</em></div>'+
+ '</div>'+
+ '<div class="section"><h2>تقرير التكلفة المباشرة للطلبات</h2><div class="grid">'+
+ '<div class="card metric"><small>قيمة بيع بنود الطلبات</small><strong>'+money(orderSales)+'</strong><em>قبل الضريبة والخصومات على الفواتير</em></div>'+
+ '<div class="card metric"><small>التكلفة التقديرية المسجلة</small><strong>'+money(estimatedCost)+'</strong><em>لجميع البنود التي لها تقدير</em></div>'+
+ '<div class="card metric"><small>التكلفة الفعلية المسجلة</small><strong>'+money(actualCostRecorded)+'</strong><em>مجموع ما تم تسجيله فعليًا</em></div>'+
+ '<div class="card metric"><small>الفرق المباشر للبنود ذات تكلفة فعلية</small><strong>'+money(actualCostSalesCoverage-actualCostCoverage)+'</strong><em>قيمة بيع البنود التي سجلت تكلفة فعلية ناقص تكلفتها</em></div>'+
+ '</div></div>'+
+ '<div class="card section"><h2>تفاصيل التغطية والتشغيل</h2><div class="tablewrap"><table><tbody>'+
+ '<tr><th>عدد الطلبات</th><td>'+num(orders.length)+'</td></tr>'+
+ '<tr><th>عدد بنود الطلبات</th><td>'+num(items.length)+'</td></tr>'+
+ '<tr><th>بنود تكلفة مكتملة</th><td>'+num(completeItems)+'</td></tr>'+
+ '<tr><th>بنود بتكلفة فعلية جزئية</th><td>'+num(partialItems)+'</td></tr>'+
+ '<tr><th>عدد البنود التي لديها تكلفة فعلية مسجلة</th><td>'+num(actualCostItems.length)+'</td></tr>'+
+ '<tr><th>قيمة بيع البنود ذات التكلفة الفعلية المسجلة</th><td>'+money(actualCostSalesCoverage)+'</td></tr>'+
+ '<tr><th>تكاليف العمالة والتشغيل المسجلة في أوامر الإنتاج (سجل منفصل)</th><td>'+money(prodCostSeparate)+'</td></tr>'+
+ '<tr><th>تكاليف التعهيد الفعلية المسجلة (سجل منفصل)</th><td>'+money(outsourceCostSeparate)+'</td></tr>'+
+ '<tr><th>عدد أوامر الإنتاج</th><td>'+num(prod.length)+'</td></tr>'+
+ '</tbody></table></div></div>'+
+ '<div class="notice">الفرق المباشر ليس صافي ربح ولا هامشًا محاسبيًا نهائيًا. المقارنة الفعلية تشمل فقط البنود التي سُجلت لها تكلفة فعلية، بينما البنود الأخرى لا تدخل في مبلغ المقارنة. كما أن تكاليف الإنتاج والتعهيد المعروضة في السجل المنفصل لا تُجمع هنا مرة ثانية حتى لا يحدث ازدواج في الحساب.</div>'+
+ '<div class="notice bad">ما زال ترحيل تكلفة الخامات والعمل تحت التشغيل وتكلفة المبيعات إلى دفتر الأستاذ غير مكتمل. لا تعتمد هذه الأرقام لإقفال حسابات الشركة أو إصدار قائمة دخل رسمية.</div>';
+}
 async function reloadCurrent(){if(!state.orgId)return;try{const p=document.querySelector('#nav button.active')?.dataset.page||'home';switch(p){case'home':await loadDashboard();break;case'orders':await loadCustomers();await loadOrders();break;case'customers':await loadCustomers();break;case'suppliers':await loadSuppliers();break;case'catalog':await loadCatalog('materials');await loadCatalog('services');await loadCatalog('machines');break;case'inventory':await loadInventory();break;case'production':await loadProduction();break;case'proofs':await loadProofs();break;case'deliveries':await loadDeliveries();break;case'finance':await loadFinance();break;case'accounting':await loadAccounting();break;case'team':await loadTeam();break;case'reports':await loadReports();break;} }catch(e){toast('فشل تحميل البيانات: '+e.message,true)}}
 
 document.body.addEventListener('click',async e=>{
