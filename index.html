@@ -3,47 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101b2d">
-<title>SNIPER ERP | Precision in Every Print</title>
+<meta name="theme-color" content="#090f1a">
+<meta name="description" content="SNIPER ERP قناصة - منظومة إدارة المطابع والدعاية والإعلان">
+<meta name="application-name" content="SNIPER ERP">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./assets/sniper-icon.svg">
+<link rel="apple-touch-icon" href="./assets/sniper-icon.svg">
+<title>SNIPER ERP | قناصة</title>
 <style>
 :root{--navy:#101b2d;--navy2:#182a43;--orange:#ff8a24;--bg:#f3f5f8;--ink:#172033;--muted:#6c7788;--line:#e4e9f0;--white:#fff;--green:#137b59;--red:#b42318;--amber:#9a5a05;--shadow:0 10px 35px #10203812}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{min-height:100vh;display:grid;grid-template-columns:250px 1fr}.sidebar{background:var(--navy);color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;overflow:auto}.brand{padding:7px 12px}.brand b{font-size:26px;letter-spacing:2px}.brand small{display:block;color:#aab9cc;font-size:10px;direction:ltr;text-align:right;margin-top:5px;letter-spacing:1px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#d7e0eb;text-align:right;padding:11px 13px;border-radius:9px}.nav button:hover,.nav button.active{background:#263b58;color:white}.nav button.active{border-right:3px solid var(--orange)}.sidefoot{margin-top:auto;color:#95a6bc;font-size:11px;line-height:1.9;padding:10px}.main{min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:5}.topname b{font-size:16px}.topname small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.topactions{display:flex;align-items:center;gap:10px}.pill{display:inline-flex;align-items:center;gap:7px;border-radius:30px;padding:7px 11px;background:#eaf7f0;color:#126a4d;font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:#1b9b69}.btn{border:0;border-radius:9px;background:var(--orange);color:#27190b;padding:10px 15px;font-weight:bold}.btn.secondary{background:#eaf0f6;color:#2b3b50}.btn.danger{background:#fee9e7;color:#a2261d}.btn.dark{background:var(--navy);color:#fff}.btn.small{font-size:11px;padding:7px 9px}.content{padding:24px;max-width:1500px;margin:auto}.welcome{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.welcome h1{font-size:23px;margin:0 0 7px}.welcome p{font-size:12px;color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:var(--shadow)}.metric small{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:27px;margin-top:12px}.metric em{font-size:11px;font-style:normal;color:var(--muted)}.section{margin-top:17px}.section h2{font-size:15px;margin:0 0 13px}.notice{background:#fff6e9;border:1px solid #ffe0b8;color:#79501a;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.8;margin:12px 0}.good{background:#eaf7f0;border-color:#c5ead7;color:#176545}.bad{background:#fff0ef;border-color:#ffd2ce;color:#9c2a21}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:650px}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{background:#f9fafc;color:#667386;font-weight:bold}tbody tr:hover{background:#fbfcfe}.empty{padding:32px 12px;text-align:center;color:var(--muted);line-height:1.9;font-size:13px}.actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.tag{display:inline-block;border-radius:20px;padding:5px 8px;font-size:10px;background:#edf1f6;color:#36465c}.tag.green{background:#e5f6ed;color:#126b4b}.tag.orange{background:#fff1df;color:#95520a}.tag.red{background:#ffebe9;color:#a32b21}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:12px;color:#536176}.field input,.field select,.field textarea{width:100%;padding:10px 11px;border:1px solid #d9e0e9;border-radius:8px;background:white;min-width:0}.field textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.formgrid .wide{grid-column:1/-1}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #ffd5ae;border-color:var(--orange)}.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:14px}.tabs button{white-space:nowrap;border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:8px;font-size:12px}.tabs button.active{background:var(--navy);color:#fff}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar input,.toolbar select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}.modal{width:min(740px,calc(100vw - 24px));max-height:90vh;border:0;border-radius:15px;padding:0;box-shadow:0 24px 90px #0005}.modal::backdrop{background:#0b1524a6}.modalhead{display:flex;justify-content:space-between;align-items:center;padding:17px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}.modalhead h2{font-size:16px;margin:0}.modalbody{padding:16px 20px;max-height:calc(90vh - 130px);overflow:auto}.modalfoot{padding:13px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-start;background:#fff;position:sticky;bottom:0}.linebox{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.linehead{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:bold}.toast{position:fixed;bottom:18px;left:18px;z-index:50;max-width:min(440px,calc(100vw - 36px));padding:12px 15px;border-radius:10px;color:white;background:#17283f;box-shadow:var(--shadow);display:none;font-size:12px;line-height:1.7}.toast.show{display:block}.loginwrap{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:20px}.loginbox{width:min(450px,100%)}.loginbox h1{font-size:23px;margin:0 0 7px}.loginbox p{font-size:12px;color:var(--muted);line-height:1.8}.hidden{display:none!important}.mobilebrand{display:none}.muted{color:var(--muted)}.mono{direction:ltr;unicode-bidi:embed;font-family:Arial,sans-serif}.right{text-align:left}.footer-note{font-size:11px;color:var(--muted);line-height:1.8;margin-top:14px}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{grid-template-columns:220px 1fr}}
 @media(max-width:760px){.shell{display:block}.sidebar{position:fixed;z-index:20;top:0;right:0;width:min(290px,85vw);height:100dvh;transform:translateX(110%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.mobilebrand{display:inline-block}.topbar{height:64px;padding:0 13px}.content{padding:14px}.welcome h1{font-size:20px}.grid{gap:9px}.card{padding:13px}.metric strong{font-size:23px}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}.loginwrap{min-height:calc(100dvh - 64px)}}
 @media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric small{font-size:10px}.metric strong{font-size:20px}.topactions .pill{display:none}}
+
+/* SNIPER ERP visual identity refresh */
+:root{--navy:#070d17;--navy2:#101d30;--orange:#f3263f;--bg:#050a12;--ink:#edf3fb;--muted:#a5b2c5;--line:#28374c;--white:#111c2d;--green:#19c18a;--red:#f3263f;--amber:#f0a43a;--shadow:0 14px 34px #0008}
+html{background:#050a12;scroll-behavior:smooth}
+body{background:#050a12 url("./assets/sniper-wallpaper.svg") center top/cover fixed;color:#edf3fb;min-height:100vh}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(115deg,#03070bd9,#07101cc9 55%,#090d18df)}
+.shell{background:transparent}
+.sidebar{background:linear-gradient(180deg,#080e18f7,#050911fa);border-left:1px solid #f3263f66;box-shadow:-12px 0 35px #0008;gap:14px}
+.brand-premium{display:flex;align-items:center;gap:10px;padding:4px 8px 15px;border-bottom:1px solid #344259}
+.brand-premium img{width:74px;height:74px;object-fit:contain;filter:drop-shadow(0 0 12px #f3263f40)}
+.brand-premium b{display:block;font-size:16px;letter-spacing:1px;color:#f4f7fb}
+.brand-premium small{display:block;font-size:9px;color:#9eacc0;direction:ltr;text-align:right;margin-top:4px}
+.brand-premium em{display:block;color:#ff344c;font-style:normal;font-weight:900;font-size:14px;margin-top:3px}
+.nav{gap:5px}
+.nav button{display:flex;align-items:center;gap:12px;min-height:43px;padding:9px 11px;border:1px solid transparent;border-radius:10px;color:#cbd6e5;font-size:12px;transition:.18s}
+.nav button:hover,.nav button.active{background:linear-gradient(100deg,#34111d,#172235);border-color:#8b2336;color:#fff;box-shadow:inset 3px 0 #f3263f,0 5px 18px #0005}
+.nav button.active{border-right:3px solid #fa3048}
+.nav-ico{width:28px;height:28px;min-width:28px;display:grid;place-items:center;border-radius:8px;background:#152337;color:#ff5669;font-size:17px;font-weight:800;box-shadow:inset 0 0 0 1px #6f829d66}
+.sidefoot{color:#9caabd;border-top:1px solid #29384d}
+.main{background:transparent}
+.topbar{background:#080f1ceF;color:#f4f7fb;border-bottom:1px solid #35445b;backdrop-filter:blur(18px);box-shadow:0 6px 24px #0006}
+.topname{display:flex;align-items:center;gap:10px}.topname b{color:#f5f7fb;letter-spacing:.4px}.topname small{color:#a8b5c7}
+.topbar-logo{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 0 8px #f3263f45)}
+.brand-red{color:#ff394f}
+.topactions{gap:8px}
+.pill{background:#102a2b;color:#80e7c0;border:1px solid #1b6b59}
+.dot{background:#2fe09f;box-shadow:0 0 8px #2fe09f}
+.btn{background:linear-gradient(135deg,#ff394f,#b70020);color:#fff;border:1px solid #ff6373;box-shadow:0 7px 20px #f3263f30}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn.secondary{background:#18263a;color:#e6eef9;border:1px solid #3b4b62;box-shadow:none}
+.btn.dark{background:#050a12;color:#fff;border:1px solid #3c4b62}
+.install-btn{background:linear-gradient(135deg,#ff263f,#9f001b);white-space:nowrap;font-size:12px;padding:9px 13px}
+.content{max-width:1600px;padding:22px}
+.card{background:linear-gradient(150deg,#121f32f2,#0a1220f4);border:1px solid #304057;box-shadow:0 12px 32px #0005;color:#edf3fb}
+.metric small,.metric em,.muted{color:#aebbd0}
+.metric strong{color:#fff;text-shadow:0 2px 18px #e3233a30}
+.section h2,.welcome h1,.welcome h2{color:#f5f7fb}
+.sniper-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:195px;padding:20px 24px;margin-bottom:18px;border:1px solid #733044;border-radius:18px;background:linear-gradient(105deg,#080f1beF,#111a2adb 55%,#110b13eF),url("./assets/sniper-wallpaper.svg") center 38%/cover;box-shadow:0 18px 38px #0007,inset 0 0 35px #e5092010}
+.sniper-hero:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,transparent,#ff243e,#f5b34b,#ff243e,transparent)}
+.hero-brand{display:flex;align-items:center;gap:15px;min-width:0}
+.hero-brand img{width:146px;height:146px;object-fit:contain;filter:drop-shadow(0 0 18px #f3263f42)}
+.hero-kicker{font-size:10px;letter-spacing:2px;color:#ff6172;font-weight:900;direction:ltr;display:block}
+.hero-brand h1{margin:4px 0 6px;font-size:30px;color:#fff;letter-spacing:.6px}
+.hero-brand h1 b{color:#ff394f;margin-right:7px}
+.hero-brand p{margin:0;color:#bdc9d9;font-size:13px;line-height:1.7}
+.hero-actions{display:flex;flex-direction:column;gap:9px;min-width:155px}
+.hero-primary,.hero-install{font-size:12px}
+.hero-install{background:linear-gradient(135deg,#192941,#101a2b);border-color:#60748e;color:#f2f6ff;box-shadow:none}
+.hero-chips{position:absolute;left:22px;bottom:16px;display:flex;gap:7px;flex-wrap:wrap}
+.hero-chips span{border:1px solid #46566d;background:#070d18bf;color:#b9c6d8;border-radius:30px;padding:5px 10px;font-size:10px}
+.notice{background:#251923;border:1px solid #75404d;color:#f4c4ca}
+.notice.good{background:#102a28;border-color:#26695a;color:#9ce6ca}
+.notice.bad{background:#351b20;border-color:#87343e;color:#ffbfc6}
+.tablewrap, .tabs{color:#eaf0f8}
+table{color:#e4ecf6}
+th{background:#1c2a3e;color:#bdcbe0;border-bottom:1px solid #35465d}
+th,td{border-bottom-color:#29394e}
+tbody tr:hover{background:#152338}
+.tabs button{background:#111e30;border-color:#35465d;color:#cbd7e7}
+.tabs button.active{background:#b80e2b;border-color:#ff5165;color:#fff}
+.field label{color:#bfccdc}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{background:#0a1422;border:1px solid #3c4b61;color:#eff4fa;color-scheme:dark}
+.field input::placeholder,.field textarea::placeholder{color:#7d8ca2}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #a6233a;border-color:#f3263f}
+.tag{background:#1c2c41;color:#cdd8e7}
+.tag.green{background:#10352e;color:#8be3c3}.tag.orange{background:#402b17;color:#ffd08a}.tag.red{background:#421d27;color:#ffb3c0}
+.empty{color:#9baac0}
+.modal{background:#0c1727;color:#edf3fb;border:1px solid #3b4a61}
+.modalhead,.modalfoot{background:#0c1727;border-color:#304159;color:#fff}
+.modalhead h2{color:#fff}
+.modal::backdrop{background:#02060dcc}
+.loginwrap{background:transparent}
+.loginbox{max-width:480px;border-color:#593040}
+.loginbox h1{color:#fff}.loginbox p,.footer-note{color:#aebbd0}
+.login-brand{display:flex;align-items:center;gap:14px;padding-bottom:15px;margin-bottom:14px;border-bottom:1px solid #39485e}
+.login-brand img{width:100px;height:100px;object-fit:contain}
+.login-brand b{display:block;font-size:22px;color:#fff;letter-spacing:1px}
+.login-brand small{display:block;color:#ff6678;font-size:11px;margin-top:6px}
+.loginbox .field input{background:#070f1b}
+.sidebar-backdrop{display:none}
+.mobile-dock{display:none}
+@media(max-width:1050px){.content{padding:17px}.sniper-hero{min-height:170px}.hero-brand img{width:118px;height:118px}}
+@media(max-width:760px){
+ body{background-attachment:scroll}
+ .sidebar{width:min(310px,88vw);padding:16px 12px;gap:12px}
+ .sidebar.open{transform:translateX(0)}
+ .sidebar-backdrop.active{display:block;position:fixed;inset:0;z-index:19;background:#020611bf;backdrop-filter:blur(3px)}
+ .topbar{height:62px;padding:0 10px;gap:8px}
+ .topname{gap:7px}.topname b{font-size:13px}.topname small{font-size:9px}
+ .topbar-logo{width:34px;height:34px}
+ .topactions{gap:5px}.topactions .pill{display:none}
+ .install-btn{font-size:10px;padding:8px 9px}
+ .content{padding:11px 11px 100px}
+ .sniper-hero{display:block;padding:15px 15px 62px;min-height:0;background-position:center}
+ .hero-brand{gap:9px}.hero-brand img{width:82px;height:82px}
+ .hero-brand h1{font-size:20px}.hero-brand p{font-size:11px}
+ .hero-kicker{font-size:8px;letter-spacing:1px}
+ .hero-actions{position:absolute;right:14px;bottom:13px;left:14px;display:grid;grid-template-columns:1fr 1fr;min-width:0}
+ .hero-actions .btn{font-size:10px;padding:9px 6px}
+ .hero-chips{display:none}
+ .welcome{align-items:flex-start;flex-wrap:wrap}
+ .welcome h1{font-size:18px}
+ .grid{gap:8px}.card{padding:11px}.metric strong{font-size:19px}
+ .mobile-dock{position:fixed;display:flex;z-index:30;right:10px;left:10px;bottom:max(8px,env(safe-area-inset-bottom));height:66px;border:1px solid #45546a;border-radius:17px;background:#08111feF;backdrop-filter:blur(18px);box-shadow:0 12px 34px #000b;justify-content:space-around;align-items:center;padding:5px}
+ .mobile-dock button{flex:1;min-width:0;height:54px;border:0;background:transparent;color:#abb9cc;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px}
+ .mobile-dock button span{font-size:19px;line-height:1.1;color:#ff6477}
+ .mobile-dock button small{font-size:9px}
+ .mobile-dock button.active{background:linear-gradient(180deg,#4a1422,#1b1725);color:#fff;box-shadow:inset 0 0 0 1px #a52b42}
+ .mobile-dock button.active span{color:#fff}
+ .loginwrap{padding:12px;min-height:calc(100dvh - 62px)}
+ .loginbox{padding:18px}
+ .login-brand img{width:82px;height:82px}
+ .modal{width:calc(100vw - 14px);max-height:92dvh;border-radius:14px}
+ .modalbody{padding:12px}
+ .tablewrap{max-width:calc(100vw - 46px)}
+}
+@media(max-width:380px){.topname small{display:none}.topname b{font-size:12px}.install-btn{font-size:9px;padding:7px}.hero-brand img{width:70px;height:70px}.hero-brand h1{font-size:18px}}
+
 </style>
 </head>
 <body>
 <div class="shell">
 <aside class="sidebar" id="sidebar">
- <div class="brand"><b>SNIPER</b><small>PRECISION IN EVERY PRINT</small></div>
+ <div class="brand brand-premium"><img src="./assets/sniper-logo.svg" alt="SNIPER ERP قناصة"><div><b>SNIPER ERP</b><small>PRECISION IN EVERY PRINT</small><em>قناصة</em></div></div>
  <nav class="nav" id="nav">
-  <button class="active" data-page="home">▦　الرئيسية</button>
-  <button data-page="orders">▤　الطلبات وعروض الأسعار</button>
-  <button data-page="customers">♙　العملاء</button>
-  <button data-page="suppliers">▣　الموردون والتعهيد</button>
-  <button data-page="catalog">◈　الخامات والخدمات والماكينات</button>
-  <button data-page="inventory">▥　المخزون</button>
-  <button data-page="production">⚙　الإنتاج والتشغيل</button>
-  <button data-page="proofs">▧　التصميم والاعتماد</button>
-  <button data-page="deliveries">⇢　التسليمات</button>
-  <button data-page="finance">ج.م　الفواتير والتحصيل</button>
-  <button data-page="accounting">▤　المحاسبة العامة</button>
-  <button data-page="team">♧　المستخدمون والصلاحيات</button>
-  <button data-page="reports">▥　التقارير</button>
-  <button data-page="settings">⚙　الإعدادات</button>
+  <button class="active" data-page="home"><span class="nav-ico">⌂</span><span>الرئيسية</span></button>
+  <button data-page="orders"><span class="nav-ico">▤</span><span>الطلبات وعروض الأسعار</span></button>
+  <button data-page="customers"><span class="nav-ico">♙</span><span>العملاء</span></button>
+  <button data-page="suppliers"><span class="nav-ico">▣</span><span>الموردون والتعهيد</span></button>
+  <button data-page="catalog"><span class="nav-ico">◈</span><span>الخامات والخدمات والماكينات</span></button>
+  <button data-page="inventory"><span class="nav-ico">▥</span><span>المخزون</span></button>
+  <button data-page="production"><span class="nav-ico">⚙</span><span>الإنتاج والتشغيل</span></button>
+  <button data-page="proofs"><span class="nav-ico">▧</span><span>التصميم والاعتماد</span></button>
+  <button data-page="deliveries"><span class="nav-ico">⇢</span><span>التسليمات</span></button>
+  <button data-page="finance"><span class="nav-ico">ج.م</span><span>الفواتير والتحصيل</span></button>
+  <button data-page="accounting"><span class="nav-ico">∑</span><span>المحاسبة العامة</span></button>
+  <button data-page="team"><span class="nav-ico">♧</span><span>المستخدمون والصلاحيات</span></button>
+  <button data-page="reports"><span class="nav-ico">▥</span><span>التقارير</span></button>
+  <button data-page="settings"><span class="nav-ico">⚙</span><span>الإعدادات</span></button>
  </nav>
  <div class="sidefoot">Advertising & Printing Solutions<br>SNIPER ERP · Operational build 0.2<br><span id="side-org"></span></div>
 </aside>
+<div id="sidebar-backdrop" class="sidebar-backdrop"></div>
 <main class="main">
 <header class="topbar">
- <div class="topname"><button class="btn secondary small mobilebrand" id="menuBtn">☰</button> <b>SNIPER ERP</b><small id="top-org">إدارة أعمال الطباعة والدعاية والإعلان</small></div>
- <div class="topactions"><span class="pill" id="connection"><i class="dot"></i>غير متصل</span><button id="logout" class="btn secondary small hidden">خروج</button></div>
+ <div class="topname"><button class="btn secondary small mobilebrand" id="menuBtn" aria-label="فتح القائمة">☰</button><img class="topbar-logo" src="./assets/sniper-icon.svg" alt=""><div><b>SNIPER ERP <span class="brand-red">قناصة</span></b><small id="top-org">إدارة أعمال الطباعة والدعاية والإعلان</small></div></div>
+ <div class="topactions"><span class="pill" id="connection"><i class="dot"></i>غير متصل</span><button id="install-btn" class="btn install-btn" type="button">⇩ تثبيت التطبيق</button><button id="logout" class="btn secondary small hidden">خروج</button></div>
 </header>
 
 <div id="login-screen" class="loginwrap">
  <div class="card loginbox">
-  <div class="brand" style="padding:0 0 10px;color:var(--navy)"><b>SNIPER</b><small style="color:#77869b">PRECISION IN EVERY PRINT</small></div>
+  <div class="login-brand"><img src="./assets/sniper-logo.svg" alt="SNIPER ERP قناصة"><div><b>SNIPER ERP</b><small>قناصة · Precision in Every Print</small></div></div>
   <h1>تسجيل الدخول إلى المنظومة</h1>
   <p>اتصل بقاعدة بيانات SNIPER وسجّل الدخول بحسابك المعتمد. لا توجد بيانات تشغيل تجريبية.</p>
   <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"></div>
@@ -62,7 +189,11 @@
 <div id="app" class="hidden">
 <div class="content">
 <section id="page-home">
- <div class="welcome"><div><h1>لوحة التحكم</h1><p id="welcome-text">ملخص مؤشرات التشغيل الفعلية لمؤسسة SNIPER</p></div><button class="btn" data-action="new-order">＋ طلب جديد</button></div>
+ <div class="sniper-hero">
+ <div class="hero-brand"><img src="./assets/sniper-logo.svg" alt="شعار قناصة"><div><span class="hero-kicker">PRECISION IN EVERY PRINT</span><h1>SNIPER ERP <b>قناصة</b></h1><p id="welcome-text">منظومة إدارة متكاملة للمطابع والدعاية والإعلان</p></div></div>
+ <div class="hero-actions"><button class="btn hero-primary" data-action="new-order">＋ إنشاء طلب جديد</button><button class="btn hero-install" id="hero-install-btn" type="button">⇩ تثبيت التطبيق</button></div>
+ <div class="hero-chips"><span>إدارة الطلبات</span><span>التصميم والإنتاج</span><span>المخزون والتكلفة</span><span>الفواتير والتقارير</span></div>
+</div>
  <div class="grid">
   <div class="card metric"><small>الطلبات غير المغلقة</small><strong id="m-orders">—</strong><em>استفسار حتى جاهز للتسليم</em></div>
   <div class="card metric"><small>طلبات قيد الإنتاج</small><strong id="m-production">—</strong><em>أوامر تشغيل نشطة</em></div>
@@ -175,6 +306,13 @@
 </main>
 </div>
 
+<nav id="mobile-nav" class="mobile-dock hidden" aria-label="التنقل الرئيسي">
+ <button class="active" data-page="home"><span>⌂</span><small>الرئيسية</small></button>
+ <button data-page="orders"><span>▤</span><small>الطلبات</small></button>
+ <button data-page="production"><span>⚙</span><small>الإنتاج</small></button>
+ <button data-page="inventory"><span>▥</span><small>المخزون</small></button>
+ <button data-page="reports"><span>▥</span><small>التقارير</small></button>
+</nav>
 <dialog class="modal" id="modal">
  <form id="modal-form">
   <div class="modalhead"><h2 id="modal-title">بيانات</h2><button type="button" class="btn secondary small" id="modal-close">إغلاق ×</button></div>
@@ -201,11 +339,11 @@ function toast(t,bad=false){$('toast').textContent=t;$('toast').style.background
 function cfg(){return {url:localStorage.getItem('sniper_sb_url')||DEFAULT_URL,key:localStorage.getItem('sniper_sb_key')||DEFAULT_KEY}}
 function connect(){const c=cfg();try{state.sb=createClient(c.url,c.key);$('connection').innerHTML='<i class="dot"></i>متصل بالمشروع';return true}catch(e){toast('تعذر إعداد الاتصال: '+e.message,true);return false}}
 function msgLogin(t,bad=true){$('login-msg').textContent=t;$('login-msg').classList.remove('hidden');$('login-msg').classList.toggle('bad',bad);$('login-msg').classList.toggle('good',!bad)}
-function page(name){document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.add('hidden'));const el=$('page-'+name);if(el)el.classList.remove('hidden');document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('sidebar').classList.remove('open');}
+function page(name){document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.add('hidden'));const el=$('page-'+name);if(el)el.classList.remove('hidden');document.querySelectorAll('#nav button[data-page],#mobile-nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('sidebar').classList.remove('open');$('sidebar-backdrop')?.classList.remove('active');}
 function subtab(name){const section=$('page-'+document.querySelector('#nav button.active')?.dataset.page);if(!section)return;section.querySelectorAll('[data-subtab]').forEach(b=>b.classList.toggle('active',b.dataset.subtab===name));section.querySelectorAll('[id$="-tab"],[id$="-list"]').forEach(x=>x.classList.toggle('hidden',x.id!==name));}
-document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{page(b.dataset.page);reloadCurrent();}));
+document.querySelectorAll('#nav button[data-page],#mobile-nav button[data-page]').forEach(b=>b.addEventListener('click',()=>{page(b.dataset.page);reloadCurrent();}));
 document.querySelectorAll('[data-subtab]').forEach(b=>b.addEventListener('click',()=>subtab(b.dataset.subtab)));
-$('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');
+$('menuBtn').onclick=()=>{$('sidebar').classList.toggle('open');$('sidebar-backdrop').classList.toggle('active',$('sidebar').classList.contains('open'))};$('sidebar-backdrop').onclick=()=>{$('sidebar').classList.remove('open');$('sidebar-backdrop').classList.remove('active')};
 $('modal-close').onclick=$('modal-cancel').onclick=()=> $('modal').close();
 $('save-config').onclick=()=>{const url=$('sb-url').value.trim(),key=$('sb-key').value.trim();if(!url.startsWith('https://')||!key){msgLogin('أدخل رابط المشروع والمفتاح العام بشكل صحيح.');return}localStorage.setItem('sniper_sb_url',url);localStorage.setItem('sniper_sb_key',key);connect();msgLogin('تم حفظ الاتصال. أعد تحميل الصفحة لتطبيق الإعداد.',false)};
 const conf=cfg();if($('sb-url'))$('sb-url').value=conf.url;if($('sb-key'))$('sb-key').value=conf.key;connect();
@@ -219,7 +357,7 @@ function requireRole(roles){if(!roles.includes(role()))throw new Error('هذه �
 function can(roles){return roles.includes(role())}
 function applyRoleVisibility(){
  const pageRoles={finance:['owner','admin','accounting','sales'],accounting:['owner','admin','accounting'],team:['owner','admin']};
- document.querySelectorAll('#nav button[data-page]').forEach(b=>{const allowed=pageRoles[b.dataset.page];b.classList.toggle('hidden',!!allowed&&!can(allowed))});
+ document.querySelectorAll('#nav button[data-page],#mobile-nav button[data-page]').forEach(b=>{const allowed=pageRoles[b.dataset.page];b.classList.toggle('hidden',!!allowed&&!can(allowed))});
  const actionRoles={
   'new-order':['owner','admin','sales'],'new-customer':['owner','admin','sales'],
   'new-supplier':['owner','admin','storekeeper','accounting'],'new-material':['owner','admin','storekeeper'],
@@ -238,7 +376,7 @@ applyRoleVisibility();
 const {data:org}=await state.sb.from('organizations').select('name,currency_code').eq('id',state.orgId).single();
 state.branches=await q('branches');const remembered=localStorage.getItem('sniper_active_branch');if(ms.some(x=>x.branch_id===null)){state.branchId=state.branches.some(b=>b.id===remembered)?remembered:(state.branches[0]?.id||null)}else{state.branchId=ms[0].branch_id}
 $('side-org').textContent=org?.name||'SNIPER';$('top-org').textContent=(org?.name||'SNIPER')+' · '+(roleNames[role()]||role());
-$('login-screen').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');
+$('login-screen').classList.add('hidden');$('app').classList.remove('hidden');$('mobile-nav').classList.remove('hidden');$('logout').classList.remove('hidden');
 $('setting-org').textContent=org?.name||'SNIPER';$('setting-user').textContent=session.user.email||'—';$('setting-role').textContent=roleNames[role()]||role();
 $('branch-select').innerHTML=options(state.branches,'id','name',state.branchId,'كل الفروع');$('setting-branch').textContent=state.branches.find(x=>x.id===state.branchId)?.name||'كل الفروع';
 await loadDashboard();
@@ -246,10 +384,10 @@ await loadDashboard();
 async function signIn(){if(!connect())return;const {data,error}=await state.sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msgLogin(error.message);return}try{await boot(data.session)}catch(e){msgLogin(e.message)}}
 $('sign-in').onclick=signIn;
 $('sign-up').onclick=async()=>{if(!connect())return;const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<8){msgLogin('أدخل بريدًا صحيحًا وكلمة مرور لا تقل عن 8 أحرف.');return}const {data,error}=await state.sb.auth.signUp({email,password});if(error){msgLogin(error.message);return}msgLogin(data.session?'تم إنشاء الحساب. اطلب من المالك إسناد صلاحية لك.':'تم إرسال تأكيد البريد الإلكتروني. بعد تأكيده اطلب من المالك إضافتك إلى المؤسسة.',false)};
-$('logout').onclick=async()=>{await state.sb.auth.signOut();state.user=null;state.orgId=null;$('app').classList.add('hidden');$('login-screen').classList.remove('hidden');$('logout').classList.add('hidden');toast('تم تسجيل الخروج')};
+$('logout').onclick=async()=>{await state.sb.auth.signOut();state.user=null;state.orgId=null;$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('login-screen').classList.remove('hidden');$('logout').classList.add('hidden');toast('تم تسجيل الخروج')};
 $('refresh-app').onclick=()=>reloadCurrent();
 $('save-branch').onclick=()=>{state.branchId=$('branch-select').value||null;if(state.branchId)localStorage.setItem('sniper_active_branch',state.branchId);else localStorage.removeItem('sniper_active_branch');$('setting-branch').textContent=state.branches.find(x=>x.id===state.branchId)?.name||'كل الفروع';toast('تم تغيير الفرع النشط على هذا الجهاز');reloadCurrent()};
-state.sb.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_IN'&&session){try{await boot(session)}catch(e){msgLogin(e.message)}}if(event==='SIGNED_OUT'){$('app').classList.add('hidden');$('login-screen').classList.remove('hidden')}});
+state.sb.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_IN'&&session){try{await boot(session)}catch(e){msgLogin(e.message)}}if(event==='SIGNED_OUT'){$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('login-screen').classList.remove('hidden')}});
 const initial=await state.sb.auth.getSession();if(initial.data.session){try{await boot(initial.data.session)}catch(e){msgLogin(e.message)}}
 
 async function loadDashboard(){
@@ -568,6 +706,39 @@ document.body.addEventListener('click',async e=>{
 });
 document.body.addEventListener('change',e=>{if(e.target.id==='branch-select'){$('setting-branch').textContent=state.branches.find(x=>x.id===e.target.value)?.name||'كل الفروع'}});
 window.addEventListener('error',e=>toast('خطأ في الواجهة: '+e.message,true));
+
+/* Installable PWA shell. Business data still requires a network connection. */
+let deferredPWAInstall = null;
+const installButtons = [document.getElementById("install-btn"), document.getElementById("hero-install-btn")].filter(Boolean);
+function installHelp(){
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const isStandalone=window.matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+ if(isStandalone){alert("تطبيق SNIPER ERP مثبت بالفعل على هذا الجهاز.");return;}
+ const message=isIOS
+  ? "لتثبيت قناصة على iPhone: افتح الموقع من Safari، اضغط زر المشاركة، ثم اختر Add to Home Screen (إضافة إلى الشاشة الرئيسية)."
+  : "لتثبيت قناصة: افتح الموقع من Chrome أو Edge، ثم اختر تثبيت التطبيق من قائمة المتصفح أو أضفه إلى الشاشة الرئيسية.";
+ alert(message);
+}
+installButtons.forEach(button=>button.addEventListener("click",async()=>{
+ if(deferredPWAInstall){
+  deferredPWAInstall.prompt();
+  try{await deferredPWAInstall.userChoice;}catch(e){}
+  deferredPWAInstall=null;
+ }else installHelp();
+}));
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ deferredPWAInstall=event;
+ installButtons.forEach(button=>button.classList.add("install-ready"));
+});
+window.addEventListener("appinstalled",()=>{
+ deferredPWAInstall=null;
+ installButtons.forEach(button=>{button.textContent="✓ التطبيق مثبت";button.disabled=true;});
+});
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("PWA service worker:",error)));
+}
+
 </script>
 </body>
 </html>
