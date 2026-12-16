@@ -48,7 +48,7 @@
   <p>اتصل بقاعدة بيانات SNIPER وسجّل الدخول بحسابك المعتمد. لا توجد بيانات تشغيل تجريبية.</p>
   <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"></div>
   <div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div>
-  <button class="btn" id="sign-in" style="width:100%">تسجيل الدخول</button>
+  <button class="btn" id="sign-in" style="width:100%">تسجيل الدخول</button><button class="btn secondary" id="sign-up" style="width:100%;margin-top:8px">إنشاء حساب موظف جديد</button>
   <div id="login-msg" class="notice hidden"></div>
   <div class="footer-note">المستخدمون الجدد يجب أن ينشئوا حسابًا أولًا ثم يضيفهم مالك النظام من شاشة المستخدمين والصلاحيات.</div>
   <details style="margin-top:16px"><summary style="font-size:12px;cursor:pointer">إعداد الاتصال (للمسؤول)</summary>
@@ -197,7 +197,7 @@ function connect(){const c=cfg();try{state.sb=createClient(c.url,c.key);$('conne
 function msgLogin(t,bad=true){$('login-msg').textContent=t;$('login-msg').classList.remove('hidden');$('login-msg').classList.toggle('bad',bad);$('login-msg').classList.toggle('good',!bad)}
 function page(name){document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.add('hidden'));const el=$('page-'+name);if(el)el.classList.remove('hidden');document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('sidebar').classList.remove('open');}
 function subtab(name){const section=$('page-'+document.querySelector('#nav button.active')?.dataset.page);if(!section)return;section.querySelectorAll('[data-subtab]').forEach(b=>b.classList.toggle('active',b.dataset.subtab===name));section.querySelectorAll('[id$="-tab"],[id$="-list"]').forEach(x=>x.classList.toggle('hidden',x.id!==name));}
-document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{page(b.dataset.page);if(b.dataset.page==='home')loadDashboard();}));
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{page(b.dataset.page);reloadCurrent();}));
 document.querySelectorAll('[data-subtab]').forEach(b=>b.addEventListener('click',()=>subtab(b.dataset.subtab)));
 $('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');
 $('modal-close').onclick=$('modal-cancel').onclick=()=> $('modal').close();
@@ -214,7 +214,7 @@ function can(roles){return roles.includes(role())}
 async function boot(session){state.user=session.user;const {data:ms,error}=await state.sb.from('org_memberships').select('org_id,role,branch_id').eq('user_id',session.user.id);if(error)throw error;if(!ms?.length){$('login-screen').classList.remove('hidden');$('app').classList.add('hidden');msgLogin('هذا الحساب ليس عضوًا في مؤسسة SNIPER. اطلب من المالك إضافته من شاشة المستخدمين.');return}
 state.orgId=ms[0].org_id;state.role=ms.some(x=>x.role==='owner')?'owner':ms.some(x=>x.role==='admin')?'admin':ms[0].role;state.branchId=ms[0].branch_id;
 const {data:org}=await state.sb.from('organizations').select('name,currency_code').eq('id',state.orgId).single();
-state.branches=await q('branches');
+state.branches=await q('branches');if(!state.branchId)state.branchId=state.branches[0]?.id||null;
 $('side-org').textContent=org?.name||'SNIPER';$('top-org').textContent=(org?.name||'SNIPER')+' · '+(roleNames[role()]||role());
 $('login-screen').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');
 $('setting-org').textContent=org?.name||'SNIPER';$('setting-user').textContent=session.user.email||'—';$('setting-role').textContent=roleNames[role()]||role();
@@ -223,6 +223,7 @@ await loadDashboard();
 }
 async function signIn(){if(!connect())return;const {data,error}=await state.sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msgLogin(error.message);return}try{await boot(data.session)}catch(e){msgLogin(e.message)}}
 $('sign-in').onclick=signIn;
+$('sign-up').onclick=async()=>{if(!connect())return;const email=$('email').value.trim(),password=$('password').value;if(!email||password.length<8){msgLogin('أدخل بريدًا صحيحًا وكلمة مرور لا تقل عن 8 أحرف.');return}const {data,error}=await state.sb.auth.signUp({email,password});if(error){msgLogin(error.message);return}msgLogin(data.session?'تم إنشاء الحساب. اطلب من المالك إسناد صلاحية لك.':'تم إرسال تأكيد البريد الإلكتروني. بعد تأكيده اطلب من المالك إضافتك إلى المؤسسة.',false)};
 $('logout').onclick=async()=>{await state.sb.auth.signOut();state.user=null;state.orgId=null;$('app').classList.add('hidden');$('login-screen').classList.remove('hidden');$('logout').classList.add('hidden');toast('تم تسجيل الخروج')};
 $('refresh-app').onclick=()=>reloadCurrent();
 $('save-branch').onclick=()=>{state.branchId=$('branch-select').value||null;$('setting-branch').textContent=state.branches.find(x=>x.id===state.branchId)?.name||'كل الفروع';toast('تم تغيير الفرع النشط على هذا الجهاز');loadDashboard()};
