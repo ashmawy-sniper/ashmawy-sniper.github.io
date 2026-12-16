@@ -2,26 +2,50 @@
 **Precision in Every Print.**  
 Advertising & Printing Solutions.
 
-Arabic RTL, mobile-first ERP foundation for an advertising and printing business.
+Arabic RTL, mobile-first operational ERP for an advertising and printing business.
 
-## Current foundation
-- Responsive Arabic RTL application shell.
-- Supabase Auth connection configured by Project URL + publishable key.
-- Core schema for organizations, branches, memberships, customers, suppliers, materials, machines, services, orders, quotations, inventory movements/reservations, production, outsourcing, invoices, payments, and audit log.
-- RLS enabled on all 18 public application tables.
-- No demo customers, orders, inventory balances, invoices, or fake financial data.
+## Live application
+https://ashmawy-sniper.github.io/
+
+## Implemented modules
+- Authentication, owner bootstrap, team membership and role-based permissions.
+- Organizations, branches and branch-scoped access.
+- Customer and supplier records.
+- Materials, services and machine catalogues.
+- Orders with line items, quotations and status workflow.
+- Inventory ledger, reservations, issue/release and inter-branch transfers.
+- Supplier purchase bills with goods receipt, supplier balances and supplier payments.
+- Production jobs with actual hours, ink usage, labor and other costs.
+- Artwork proof versions, approval/rejection and private file uploads.
+- Delivery documents and delivery line items.
+- Customer invoices, partial/full receipts and automatic journal posting.
+- Chart of accounts, manual journals, posting, reversal, trial balance and P&L.
+- Operational dashboard, reports and audit log.
+
+## Security and data
+- PostgreSQL tenant isolation with RLS on all 28 public application tables.
+- Role-specific database policies and transactional RPCs.
+- Public client uses only the Supabase publishable key.
+- Artwork files are stored in a private bucket with membership/branch-scoped storage policies and expiring signed preview links.
+- No demo customer, supplier, material, order, inventory, invoice or journal data is seeded.
+
+## Initial setup
+1. Sign in with the verified owner account already provisioned in Supabase.
+2. Add real customers, suppliers, materials, services, machines and team members.
+3. Record opening stock and opening financial balances using an accountant-approved method.
+4. Configure the company's actual pricing rules, tax treatment, production rates and branch procedures.
+
+Employees first create and verify their own accounts, then the owner/admin assigns their organization role and branch.
+
+Never put a Supabase secret or `service_role` key in this browser application.
+
+## Important operating limitations
+This is an operational MVP, not yet a certified or fully closed accounting/manufacturing system.
+- Inventory issues and production costs are recorded operationally, but a complete costing policy (FIFO or weighted average), work-in-progress accounting, and automatic COGS recognition must be configured and validated before relying on profit reports.
+- Tax setup, opening balances, supplier credit notes, bank reconciliation, period closing and statutory invoice requirements need the company's accountant's review.
+- Pricing depends on your actual media widths, print modes, ink coverage, finishing, spoilage and subcontracting rates; these should be configured from measured shop-floor data rather than guessed.
+- Delivery creation currently adds all order lines; partial-delivery quantity editing is not yet available.
+- Backups, restore drills and a separate test environment should be configured before production use.
 
 ## Deployment
-The primary GitHub Pages site is published at: https://ashmawy-sniper.github.io/
-
-Open `index.html`, go to Settings, enter the Supabase Project URL and the **publishable** key, then sign in.
-
-Never put a Supabase secret or service_role key in the browser.
-
-## Required before operational use
-1. Create/confirm the owner's Supabase Auth account and add its UUID to `org_memberships` with role `owner`. The organization and MAIN branch are already created by migration `sniper_erp_initial_core`.
-2. Implement and test role-specific permissions and transactional RPCs for stock reservations, inventory posting, transfers, and reversals.
-3. Add proof/artwork approvals, delivery records, machine/material calibration tables, and full double-entry accounting.
-4. Configure backups and a separate test environment.
-
-This is an implementation foundation, not a fully production-ready accounting or inventory system yet.
+GitHub Pages deploys from `main` using the workflow at `.github/workflows/deploy-pages.yml`.
