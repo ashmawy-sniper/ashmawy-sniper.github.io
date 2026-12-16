@@ -216,8 +216,24 @@ async function q(tableName,select='*',extra){let query=state.sb.from(tableName).
 async function rpc(name,args){const {data,error}=await state.sb.rpc(name,args);if(error)throw error;return data}
 function requireRole(roles){if(!roles.includes(role()))throw new Error('هذه العملية غير متاحة لصلاحيتك الحالية')}
 function can(roles){return roles.includes(role())}
+function applyRoleVisibility(){
+ const pageRoles={finance:['owner','admin','accounting','sales'],accounting:['owner','admin','accounting'],team:['owner','admin']};
+ document.querySelectorAll('#nav button[data-page]').forEach(b=>{const allowed=pageRoles[b.dataset.page];b.classList.toggle('hidden',!!allowed&&!can(allowed))});
+ const actionRoles={
+  'new-order':['owner','admin','sales'],'new-customer':['owner','admin','sales'],
+  'new-supplier':['owner','admin','storekeeper','accounting'],'new-material':['owner','admin','storekeeper'],
+  'new-service':['owner','admin','sales'],'new-machine':['owner','admin','production'],
+  'new-movement':['owner','admin','storekeeper','production'],'new-reservation':['owner','admin','storekeeper','production'],
+  'new-production':['owner','admin','production'],'new-outsourcing':['owner','admin','production'],
+  'new-proof':['owner','admin','sales','production'],'new-delivery':['owner','admin','sales','production'],
+  'new-invoice':['owner','admin','accounting'],'new-journal':['owner','admin','accounting'],
+  'new-member':['owner','admin'],'new-purchase-bill':['owner','admin','accounting','storekeeper']
+ };
+ document.querySelectorAll('[data-action]').forEach(b=>{const allowed=actionRoles[b.dataset.action];b.classList.toggle('hidden',!!allowed&&!can(allowed))});
+}
 async function boot(session){state.user=session.user;const {data:ms,error}=await state.sb.from('org_memberships').select('org_id,role,branch_id').eq('user_id',session.user.id);if(error)throw error;if(!ms?.length){$('login-screen').classList.remove('hidden');$('app').classList.add('hidden');msgLogin('هذا الحساب ليس عضوًا في مؤسسة SNIPER. اطلب من المالك إضافته من شاشة المستخدمين.');return}
 state.orgId=ms[0].org_id;state.role=ms.some(x=>x.role==='owner')?'owner':ms.some(x=>x.role==='admin')?'admin':ms[0].role;state.branchId=ms[0].branch_id;
+applyRoleVisibility();
 const {data:org}=await state.sb.from('organizations').select('name,currency_code').eq('id',state.orgId).single();
 state.branches=await q('branches');const remembered=localStorage.getItem('sniper_active_branch');if(ms.some(x=>x.branch_id===null)){state.branchId=state.branches.some(b=>b.id===remembered)?remembered:(state.branches[0]?.id||null)}else{state.branchId=ms[0].branch_id}
 $('side-org').textContent=org?.name||'SNIPER';$('top-org').textContent=(org?.name||'SNIPER')+' · '+(roleNames[role()]||role());
