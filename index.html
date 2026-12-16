@@ -347,8 +347,37 @@ async function loadOutsourcing(){const rows=await q('outsourcing_jobs','*,orders
 function outsourcingForm(){const orderOps=options(state.orders,'id','order_no');const supplierOps=options(state.suppliers.filter(x=>x.is_active),'id','name');openModal('أمر تعهيد خارجي','<div class="formgrid">'+f('order_id','الطلب','select','',''+orderOps)+f('supplier_id','المورد','select','',''+supplierOps)+f('description','الخدمة / الشغل المطلوب')+f('quoted_cost','التكلفة المتوقعة','number',0)+f('notes','ملاحظات','textarea')+'</div>',async fd=>{const row={org_id:state.orgId,order_id:fd.get('order_id'),supplier_id:fd.get('supplier_id')||null,description:fd.get('description'),quoted_cost:Number(fd.get('quoted_cost')||0),notes:fd.get('notes'),status:'sent',sent_at:new Date().toISOString()};const {error}=await state.sb.from('outsourcing_jobs').insert(row);if(error)throw error;toast('تم تسجيل أمر التعهيد')})}
 async function updateOutsourcing(id){const {data:x,error}=await state.sb.from('outsourcing_jobs').select('*').eq('id',id).single();if(error)throw error;openModal('تحديث التعهيد','<div class="formgrid">'+f('status','الحالة','select',x.status,['sent','in_progress','received','cancelled'].map(s=>'<option value="'+s+'">'+(statusNames[s]||s)+'</option>').join(''))+f('actual_cost','التكلفة الفعلية','number',x.actual_cost)+f('notes','ملاحظات','textarea',x.notes||'')+'</div>',async fd=>{const {error}=await state.sb.from('outsourcing_jobs').update({status:fd.get('status'),actual_cost:Number(fd.get('actual_cost')||0),notes:fd.get('notes')}).eq('id',id);if(error)throw error;toast('تم تحديث التعهيد')})}
 
-async function loadProofs(){state.proofs=await q('artwork_proofs','*,orders(order_no,title)',x=>x.order('created_at',{ascending:false}));$('proofs-table').innerHTML=table(['الطلب','الإصدار','رابط الملف','الحالة','ملاحظة','إجراءات'],state.proofs.map(x=>'<tr><td>'+esc(x.orders?.order_no||'—')+' · '+esc(x.orders?.title||'')+'</td><td>'+num(x.version_no)+'</td><td>'+(x.file_path?'<a target="_blank" rel="noopener" href="'+esc(x.file_path)+'">فتح الملف</a>':'—')+'</td><td>'+status(x.status)+'</td><td>'+esc(x.customer_note||'—')+'</td><td><div class="actions"><button class="btn secondary small" data-proof-status="approved" data-id="'+x.id+'">اعتماد</button><button class="btn danger small" data-proof-status="rejected" data-id="'+x.id+'">رفض</button></div></td></tr>'),'لا توجد بروفات مرسلة')}
-function proofForm(){openModal('إرسال بروفة للاعتماد','<div class="formgrid">'+f('order_id','الطلب','select','',''+options(state.orders,'id','order_no'))+f('file_path','رابط الملف / مساره المرجعي')+f('customer_note','ملاحظة للعميل','textarea')+'</div>',async fd=>{await rpc('create_artwork_proof',{p_order_id:fd.get('order_id'),p_file_path:fd.get('file_path')||null,p_customer_note:fd.get('customer_note')||null});toast('تم تسجيل البروفة')})}
+async function loadProofs(){
+ state.proofs=await q('artwork_proofs','*,orders(order_no,title)',x=>x.order('created_at',{ascending:false}));
+ const rendered=await Promise.all(state.proofs.map(async x=>{
+  let href='';
+  if(x.file_path){
+   if(/^https?:\/\//i.test(x.file_path))href=x.file_path;
+   else {const {data,error}=await state.sb.storage.from('sniper-files').createSignedUrl(x.file_path,1800);if(!error&&data?.signedUrl)href=data.signedUrl;}
+  }
+  const actions=can(['owner','admin','sales'])?'<div class="actions"><button class="btn secondary small" data-proof-status="approved" data-id="'+x.id+'">اعتماد</button><button class="btn danger small" data-proof-status="rejected" data-id="'+x.id+'">رفض</button></div>':'—';
+  return '<tr><td>'+esc(x.orders?.order_no||'—')+' · '+esc(x.orders?.title||'')+'</td><td>'+num(x.version_no)+'</td><td>'+(href?'<a target="_blank" rel="noopener" href="'+esc(href)+'">فتح الملف</a>':'—')+'</td><td>'+status(x.status)+'</td><td>'+esc(x.customer_note||'—')+'</td><td>'+actions+'</td></tr>';
+ }));
+ $('proofs-table').innerHTML=table(['الطلب','الإصدار','رابط الملف','الحالة','ملاحظة','إجراءات'],rendered,'لا توجد بروفات مرسلة');
+}
+function proofForm(){
+ openModal('إرسال بروفة للاعتماد','<div class="formgrid">'+f('order_id','الطلب','select','',''+options(state.orders,'id','order_no'))+f('proof_file','رفع ملف البروفة (PDF / JPG / PNG / WEBP)','file')+f('file_path','أو رابط ملف خارجي (اختياري)')+f('customer_note','ملاحظة للعميل','textarea')+'</div><div class="notice">الملف يُحفظ في مساحة خاصة، ولا يفتح إلا للمستخدمين المصرح لهم على الطلب. الحد الأقصى 10 ميجابايت.</div>',async fd=>{
+  const orderId=fd.get('order_id');const file=fd.get('proof_file');let filePath=fd.get('file_path')?.trim()||null;
+  if(file&&file.size){
+   if(file.size>10*1024*1024)throw new Error('حجم الملف يتجاوز 10 ميجابايت');
+   if(!['image/png','image/jpeg','image/webp','application/pdf'].includes(file.type))throw new Error('نوع الملف غير مدعوم. استخدم PDF أو PNG أو JPG أو WEBP.');
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
+   filePath=state.orgId+'/'+orderId+'/'+state.user.id+'/'+crypto.randomUUID()+'-'+safeName;
+   const {error:uploadError}=await state.sb.storage.from('sniper-files').upload(filePath,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+  }
+  if(!filePath)throw new Error('اختر ملفًا أو أدخل رابط ملف خارجي');
+  try{await rpc('create_artwork_proof',{p_order_id:orderId,p_file_path:filePath,p_customer_note:fd.get('customer_note')||null})}
+  catch(err){if(file&&file.size)await state.sb.storage.from('sniper-files').remove([filePath]);throw err}
+  toast('تم رفع البروفة وتسجيلها في سجل الاعتماد');
+ });
+}
+
 async function proofDecision(id,decision){await rpc('set_artwork_proof_status',{p_proof_id:id,p_status:decision,p_note:null});toast(decision==='approved'?'تم اعتماد البروفة':'تم رفض البروفة')}
 
 async function loadDeliveries(){state.deliveries=await q('deliveries','*,orders(order_no,title),delivery_items(description,quantity,unit)',x=>x.order('created_at',{ascending:false}));$('deliveries-table').innerHTML=table(['رقم التسليم','الطلب','بنود التسليم','الحالة','التاريخ','المستلم','الهاتف','العنوان','إجراءات'],state.deliveries.map(x=>'<tr><td class="mono">'+esc(x.delivery_no)+'</td><td>'+esc(x.orders?.order_no||'—')+' · '+esc(x.orders?.title||'')+'</td><td>'+esc((x.delivery_items||[]).map(i=>i.description+' × '+num(i.quantity)+' '+i.unit).join('، ')||'—')+'</td><td>'+status(x.status)+'</td><td>'+date(x.delivery_date)+'</td><td>'+esc(x.receiver_name||'—')+'</td><td>'+esc(x.receiver_phone||'—')+'</td><td>'+esc(x.delivery_address||'—')+'</td><td><button class="btn secondary small" data-delivery-status="'+x.id+'">تحديث الحالة</button></td></tr>'),'لا توجد تسليمات')}
