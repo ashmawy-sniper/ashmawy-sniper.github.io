@@ -1,5 +1,5 @@
 name: Deploy SNIPER ERP to GitHub Pages
-run-name: Publish SNIPER ERP v3.14 · ${{ github.sha }}
+run-name: Publish SNIPER ERP v3.15 · ${{ github.sha }}
 
 on:
   push:
