@@ -1,5 +1,5 @@
 name: Deploy SNIPER ERP to GitHub Pages
-run-name: Publish SNIPER ERP v3.20 · responsive & actions repair · ${{ github.sha }}
+run-name: Publish SNIPER ERP v3.21 · integrated brand mark · ${{ github.sha }}
 
 on:
   push:
