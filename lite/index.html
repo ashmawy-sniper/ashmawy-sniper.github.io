@@ -83,6 +83,7 @@ dialog{background:var(--bg);color:var(--text);border-color:var(--line)}.dlg-head
  <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"></div>
  <div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div>
  <div class="actions"><button class="btn" id="signInBtn">تسجيل الدخول</button><button class="btn secondary" id="signUpBtn">إنشاء حساب</button></div>
+ <div class="actions"><button class="btn ghost" type="button" id="resendConfirmBtn">إعادة إرسال رسالة التفعيل</button></div>
  <div id="authMsg" class="notice hidden"></div>
 </section>
 
@@ -220,18 +221,53 @@ async function boot(session){
  $("teamPanel").classList.toggle("hidden",!can(["owner","admin"]));
  showApp();await reloadAll();
 }
+function currentAppUrl(){return window.location.origin+window.location.pathname;}
 async function signIn(){
- const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- if(error){msg("authMsg",error.message,true);return;}
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){msg("authMsg","اكتب البريد الإلكتروني وكلمة المرور.",true);return;}
+ const {data,error}=await sb.auth.signInWithPassword({email,password});
+ if(error){
+  const text=String(error.message||"");
+  if(/email not confirmed/i.test(text)){
+   msg("authMsg","الحساب موجود، لكن البريد لم يتم تأكيده بعد. افتح رسالة التفعيل أو اضغط «إعادة إرسال رسالة التفعيل».",true);
+  }else{
+   msg("authMsg",text,true);
+  }
+  return;
+ }
  try{await boot(data.session);}catch(e){msg("authMsg",e.message,true);}
 }
 $("signInBtn").onclick=signIn;
 $("signUpBtn").onclick=async()=>{
  const email=$("email").value.trim(),password=$("password").value;
  if(!email||password.length<8){msg("authMsg","أدخل بريدًا صحيحًا وكلمة مرور 8 أحرف على الأقل.",true);return;}
- const {data,error}=await sb.auth.signUp({email,password});
+ const {data,error}=await sb.auth.signUp({
+  email,password,
+  options:{emailRedirectTo:currentAppUrl()}
+ });
+ if(error){
+  const text=String(error.message||"");
+  if(/already registered|already exists|duplicate key|database error saving new user|user_already_exists/i.test(text)){
+   msg("authMsg","هذا البريد مسجل بالفعل. لا تنشئ حسابًا جديدًا. سجّل الدخول أو اضغط «إعادة إرسال رسالة التفعيل» إذا لم تؤكد البريد بعد.",true);
+  }else{
+   msg("authMsg",text,true);
+  }
+  return;
+ }
+ if(data.session){await boot(data.session);}else{
+  msg("authMsg","تم إنشاء الحساب وإرسال رسالة التأكيد. افتح الرسالة واضغط رابط التأكيد، ثم ارجع إلى SNIPER Lite وسجّل الدخول.");
+ }
+};
+$("resendConfirmBtn").onclick=async()=>{
+ const email=$("email").value.trim();
+ if(!email){msg("authMsg","اكتب البريد الإلكتروني أولًا.",true);return;}
+ const {error}=await sb.auth.resend({
+  type:"signup",
+  email,
+  options:{emailRedirectTo:currentAppUrl()}
+ });
  if(error){msg("authMsg",error.message,true);return;}
- if(data.session){await boot(data.session);}else{msg("authMsg","تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول لتفعيل المالك أو انتظار إضافتك من المالك.");}
+ msg("authMsg","تم طلب إعادة إرسال رسالة التفعيل. راجع صندوق الوارد والرسائل غير المرغوب فيها، ثم افتح رابط التأكيد.");
 };
 $("copyActivationUid").onclick=async()=>{await navigator.clipboard.writeText($("activationUid").value);notify("تم نسخ معرف المستخدم");};
 $("activateBtn").onclick=async()=>{
