@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071b15">
-<title>دليل SNIPER ERP | سند الرقمية</title>
+<title>دليل SNIPER ERP v3.11 | سند الرقمية</title>
 <style>
 :root{--bg:#071b15;--panel:#103327;--panel2:#123b2d;--line:#24513d;--lime:#b7f23e;--mint:#dff7ea;--white:#f5fbf7;--soft:#b5cfbf;--muted:#7fa18d;--gold:#e3bc5d;--red:#f17979;--blue:#69d3c3}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--white)}
@@ -24,6 +24,8 @@ main{width:min(1180px,calc(100% - 28px));margin:22px auto 90px}
 .card h3{margin:0 0 12px;color:var(--lime);font-size:17px}.card p{margin:0;color:var(--soft);font-size:13px;line-height:1.9}
 .note{margin-top:20px;border:1px solid #24513d;border-radius:15px;padding:16px 20px;background:#0b241b;color:var(--mint);font-size:14px;line-height:2}
 .note.warn{border-color:#8f7437;background:#33291b;color:#fff0c8}.note strong{color:var(--gold)}
+.cover-brand{display:flex;justify-content:flex-start;margin-top:12px;margin-bottom:4px}.cover-brand img{width:118px;height:118px;object-fit:cover;border:1px solid #28583f;border-radius:17px;box-shadow:0 12px 30px #0005}
+@media(max-width:650px){.cover-brand img{width:90px;height:90px}}
 .voice{margin-top:15px}.voice button{border:0;background:none;color:var(--lime);font-weight:800;cursor:pointer;padding:6px 0}.voice-text{display:none;margin-top:8px;background:#091d16;border:1px dashed #3b7054;border-radius:12px;padding:14px;color:#bdd4c5;font-size:12px;line-height:2}.voice-text.open{display:block}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.pills span{border:1px solid #24513d;background:#123b2d;color:var(--mint);padding:8px 13px;border-radius:12px;font-size:12px}
 .controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
@@ -90,11 +92,12 @@ let current=0;
 const stage=document.getElementById('stage'),progress=document.getElementById('progress'),counter=document.getElementById('counter');
 function render(){
  const p=pages[current],n=String(current+1).padStart(2,'0'),total=String(pages.length).padStart(2,'0');
+ const coverLogo=current===0?'<div class="cover-brand"><img src="./assets/sanad-digital-logo.svg" alt="سند الرقمية - SANAD DIGITAL"></div>':'';
  const cards=(p.cards||[]).map((c,i)=>'<article class="card" style="--accent:'+(['#b7f23e','#69d3c3','#e3bc5d','#36b77c','#f17979'][i%5])+'"><h3>'+c[0]+'</h3><p>'+c[1]+'</p></article>').join('');
  const pills=p.pills?.length?'<div class="pills">'+p.pills.map(x=>'<span>'+x+'</span>').join('')+'</div>':'';
  const note=p.note?'<div class="note '+(p.warn?'warn':'')+'">'+p.note+'</div>':'';
  const voice=p.voice?'<div class="voice"><button id="voiceToggle" type="button">عرض نص التعليق الصوتي لهذه الصفحة</button><div class="voice-text" id="voiceText">'+p.voice+'</div></div>':'';
- stage.innerHTML='<span class="kicker">'+p.section+'</span><div class="head"><div><h1>'+p.title+'</h1><p>'+p.desc+'</p></div><div class="page-number">'+n+' / '+total+'</div></div><div class="grid">'+cards+'</div>'+pills+note+voice;
+ stage.innerHTML='<span class="kicker">'+p.section+'</span>'+coverLogo+'<div class="head"><div><h1>'+p.title+'</h1><p>'+p.desc+'</p></div><div class="page-number">'+n+' / '+total+'</div></div><div class="grid">'+cards+'</div>'+pills+note+voice;
  document.getElementById('prev').disabled=current===0;document.getElementById('next').disabled=current===pages.length-1;
  counter.textContent=n+' / '+total;progress.style.width=((current+1)/pages.length*100)+'%';
  document.getElementById('voiceToggle')?.addEventListener('click',()=>document.getElementById('voiceText').classList.toggle('open'));
