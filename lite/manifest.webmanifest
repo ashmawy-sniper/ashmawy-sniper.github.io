@@ -1,26 +1,20 @@
 {
-  "name": "SNIPER Lite - قناصة",
+  "name": "SNIPER Advertising Lite",
   "short_name": "SNIPER Lite",
-  "description": "إدارة الطلبات والعملاء وحساباتهم",
+  "description": "إدارة الأوردرات والعملاء وحساباتهم",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#070c15",
-  "theme_color": "#090f1a",
+  "background_color": "#f5f4f1",
+  "theme_color": "#7a4478",
   "icons": [
     {
-      "src": "../assets/sniper-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "../assets/sniper-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]
