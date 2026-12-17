@@ -1,4 +1,4 @@
-const CACHE_NAME = "sniper-erp-shell-v31";
+const CACHE_NAME = "sniper-erp-shell-v32";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -46,10 +46,19 @@ self.addEventListener("fetch", event => {
     return;
   }
   if(request.mode==="navigate"||url.pathname.endsWith("/index.html")){
-    event.respondWith(fetch(request).then(response=>{
-      if(response.ok)caches.open(CACHE_NAME).then(cache=>cache.put("./index.html",response.clone()));
-      return response;
-    }).catch(async()=> (await caches.match("./index.html"))||Response.error()));
+    event.respondWith((async()=>{
+      const cache=await caches.open(CACHE_NAME);
+      try{
+        const response=await fetch(request);
+        if(response.ok)await cache.put(request,response.clone());
+        return response;
+      }catch(networkError){
+        const exact=await cache.match(request);
+        if(exact)return exact;
+        const appShell=await cache.match("./index.html");
+        return appShell||Response.error();
+      }
+    })());
     return;
   }
   event.respondWith((async()=>{
