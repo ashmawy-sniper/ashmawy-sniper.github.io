@@ -235,6 +235,10 @@ tbody tr:hover{background:#152338}
 :root[data-theme="emerald"]{--theme-accent:#27b783;--theme-accent-strong:#55d7a7;--theme-secondary:#187b67;--theme-soft:rgba(39,183,131,.15);--theme-border:rgba(39,183,131,.36);--theme-glow:rgba(39,183,131,.22);--theme-nav:#0b1d1b;--theme-panel:#102b29;--theme-panel-2:#173c37;--theme-light:#f0faf6;--theme-light-line:#d2ebe0;--theme-light-text:#173d34}
 :root[data-theme="royal"]{--theme-accent:#9b78e8;--theme-accent-strong:#b69af5;--theme-secondary:#7045bd;--theme-soft:rgba(155,120,232,.16);--theme-border:rgba(155,120,232,.38);--theme-glow:rgba(155,120,232,.24);--theme-nav:#17132b;--theme-panel:#211b39;--theme-panel-2:#30264d;--theme-light:#f7f4fd;--theme-light-line:#e2d9f5;--theme-light-text:#30244d}
 :root[data-theme="ruby"]{--theme-accent:#ef5b73;--theme-accent-strong:#ff8798;--theme-secondary:#b73568;--theme-soft:rgba(239,91,115,.15);--theme-border:rgba(239,91,115,.37);--theme-glow:rgba(239,91,115,.22);--theme-nav:#21131e;--theme-panel:#2c1927;--theme-panel-2:#402238;--theme-light:#fff4f6;--theme-light-line:#f3d9e1;--theme-light-text:#4a2435}
+:root[data-theme="copper"]{--theme-accent:#d88752;--theme-accent-strong:#f1ad7c;--theme-secondary:#9a6240;--theme-soft:rgba(216,135,82,.15);--theme-border:rgba(216,135,82,.37);--theme-glow:rgba(216,135,82,.22);--theme-nav:#241710;--theme-panel:#302117;--theme-panel-2:#422d21;--theme-light:#fff7f0;--theme-light-line:#f1dfce;--theme-light-text:#493222}
+:root[data-theme="lagoon"]{--theme-accent:#28c3c8;--theme-accent-strong:#66e0dc;--theme-secondary:#177d89;--theme-soft:rgba(40,195,200,.15);--theme-border:rgba(40,195,200,.38);--theme-glow:rgba(40,195,200,.23);--theme-nav:#0b2028;--theme-panel:#102b35;--theme-panel-2:#173b46;--theme-light:#effbfb;--theme-light-line:#d2eeee;--theme-light-text:#17434a}
+:root[data-theme="graphite"]{--theme-accent:#91a8c0;--theme-accent-strong:#c3d2e1;--theme-secondary:#6687a8;--theme-soft:rgba(145,168,192,.15);--theme-border:rgba(145,168,192,.36);--theme-glow:rgba(145,168,192,.20);--theme-nav:#131d2a;--theme-panel:#1a2736;--theme-panel-2:#25364a;--theme-light:#f3f6f9;--theme-light-line:#dce4ec;--theme-light-text:#263748}
+:root[data-theme="sunset"]{--theme-accent:#f07855;--theme-accent-strong:#ffad7d;--theme-secondary:#bd554f;--theme-soft:rgba(240,120,85,.15);--theme-border:rgba(240,120,85,.38);--theme-glow:rgba(240,120,85,.23);--theme-nav:#281713;--theme-panel:#351f1b;--theme-panel-2:#482922;--theme-light:#fff5f0;--theme-light-line:#f3ddd2;--theme-light-text:#512e29}
 :root{--orange:var(--theme-accent);--navy:var(--theme-nav);--navy2:var(--theme-panel-2);--bg:#080f1b;--ink:#eaf0f8;--muted:#9aabc1;--line:#2a3a50;--white:var(--theme-panel);--shadow:0 16px 42px rgba(0,0,0,.30)}
 body{background:#080f1b;color:var(--ink)}
 .auth-screen{background:radial-gradient(ellipse at 12% 8%,var(--theme-glow),transparent 40%),radial-gradient(ellipse at 90% 85%,rgba(93,105,145,.16),transparent 42%),linear-gradient(145deg,#070d17,#111b2d 58%,#09111e)}
@@ -344,6 +348,116 @@ body{background:#080f1b;color:var(--ink)}
  .lite-brand small{max-width:130px}
 }
 </style>
+
+<style id="sniper-premium-ui-v2">
+/* Refined visual system: clearer hierarchy, calmer surfaces, richer but controlled color. */
+:root{--ui-radius:18px;--ui-radius-sm:12px;--ui-ease:cubic-bezier(.2,.7,.25,1)}
+html{scroll-padding-top:82px}
+body{font-family:Tahoma,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.company-workspace{background:radial-gradient(ellipse at 82% -12%,var(--theme-glow),transparent 34%),radial-gradient(ellipse at 0 100%,rgba(69,104,145,.09),transparent 38%),#080f1b}
+.company-workspace .sidebar{background:linear-gradient(180deg,var(--theme-nav),#070c15 88%);border-left:1px solid var(--theme-border);box-shadow:-18px 0 48px rgba(0,0,0,.32)}
+.company-workspace .brand-premium{padding:8px 10px 17px}
+.company-workspace .brand-premium img{filter:drop-shadow(0 5px 18px var(--theme-glow))}
+.company-workspace .nav{gap:7px}
+.company-workspace .nav button{min-height:47px;padding:9px 12px;border-radius:12px;transition:background .2s var(--ui-ease),border-color .2s var(--ui-ease),transform .2s var(--ui-ease)}
+.company-workspace .nav button:hover{transform:translateX(-2px)}
+.company-workspace .nav button.active{background:linear-gradient(100deg,var(--theme-soft),rgba(255,255,255,.045));border-color:var(--theme-border);box-shadow:inset 3px 0 var(--theme-accent),0 8px 22px rgba(0,0,0,.18)}
+.company-workspace .nav-ico{width:31px;height:31px;min-width:31px;display:grid;place-items:center;background:var(--theme-soft);border:1px solid var(--theme-border);color:var(--theme-accent-strong);border-radius:10px}
+.company-workspace .topbar{min-height:74px;background:rgba(10,18,31,.91);border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:blur(22px);box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.company-workspace .topbar-logo{width:44px;height:44px}
+.company-workspace .topname b{font-size:15px;letter-spacing:.35px}
+.company-workspace .brand-red{color:var(--theme-accent-strong)}
+.company-workspace .theme-control select{border-radius:999px;min-height:36px;padding-inline:14px 28px;background-color:var(--theme-panel-2);border-color:var(--theme-border);font-weight:700;transition:box-shadow .2s,border-color .2s}
+.company-workspace .content{padding:clamp(16px,2.3vw,34px);max-width:1660px}
+.company-workspace .welcome{align-items:center;margin-bottom:19px}
+.company-workspace .welcome h1{font-size:clamp(20px,2vw,27px);letter-spacing:-.35px}
+.company-workspace .welcome p{font-size:12px;line-height:1.9}
+.company-workspace .grid{gap:14px}
+.company-workspace .card,.company-workspace .section,.company-workspace .linebox{border-radius:var(--ui-radius);border-color:rgba(153,177,207,.17);background:linear-gradient(150deg,rgba(23,38,60,.97),rgba(13,23,39,.98));box-shadow:0 14px 36px rgba(0,0,0,.16);transition:border-color .2s,box-shadow .2s,transform .2s}
+.company-workspace .card:hover{border-color:var(--theme-border);box-shadow:0 18px 42px rgba(0,0,0,.22)}
+.company-workspace .metric{position:relative;isolation:isolate;overflow:hidden;min-height:130px;padding:19px 18px 17px;border-radius:var(--ui-radius);background:radial-gradient(ellipse at 100% 0,var(--metric-glow,rgba(255,255,255,.06)),transparent 56%),linear-gradient(145deg,#172740,#101b2d)}
+.company-workspace .metric:before{content:"";position:absolute;top:0;right:0;left:0;height:3px;background:var(--metric-tone,var(--theme-accent));opacity:.95}
+.company-workspace .metric:after{content:"";position:absolute;z-index:-1;width:125px;height:125px;left:-48px;bottom:-70px;border-radius:50%;border:1px solid var(--metric-glow,rgba(255,255,255,.08));box-shadow:0 0 0 15px var(--metric-glow,rgba(255,255,255,.025)),0 0 0 30px rgba(255,255,255,.012)}
+.company-workspace .grid>.metric:nth-child(4n+1){--metric-tone:#e4b34d;--metric-glow:rgba(228,179,77,.12)}
+.company-workspace .grid>.metric:nth-child(4n+2){--metric-tone:#42b9e8;--metric-glow:rgba(66,185,232,.12)}
+.company-workspace .grid>.metric:nth-child(4n+3){--metric-tone:#39c696;--metric-glow:rgba(57,198,150,.12)}
+.company-workspace .grid>.metric:nth-child(4n){--metric-tone:#a68be8;--metric-glow:rgba(166,139,232,.12)}
+.company-workspace .metric small{position:relative;z-index:1;color:#b6c6d9;font-weight:700}
+.company-workspace .metric strong{position:relative;z-index:1;font-size:clamp(24px,2.2vw,31px);color:var(--metric-tone,var(--theme-accent-strong));letter-spacing:.2px}
+.company-workspace .metric em{position:relative;z-index:1;color:#8fa2bb}
+.company-workspace .section h2{font-size:16px;font-weight:800;letter-spacing:-.2px}
+.company-workspace .sniper-hero{min-height:205px;border-radius:22px;background:radial-gradient(ellipse at 12% 12%,var(--theme-glow),transparent 48%),linear-gradient(115deg,#101d30,#18263c 58%,#101725);border-color:var(--theme-border);box-shadow:0 22px 48px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.045)}
+.company-workspace .hero-brand img{filter:drop-shadow(0 8px 20px var(--theme-glow))}
+.company-workspace .hero-brand h1{font-size:clamp(24px,3vw,34px)}
+.company-workspace .hero-brand h1 b{color:var(--theme-accent-strong)}
+.company-workspace .hero-kicker{color:var(--theme-accent-strong)}
+.company-workspace .btn{min-height:40px;border-radius:11px;font-weight:800;transition:transform .18s var(--ui-ease),filter .18s,box-shadow .18s}
+.company-workspace .btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 10px 24px var(--theme-glow)}
+.company-workspace .btn.secondary:hover,.company-workspace .btn.dark:hover{border-color:var(--theme-border)}
+.company-workspace .tabs{gap:8px;padding-bottom:4px}
+.company-workspace .tabs button{border-radius:999px;padding:9px 15px;transition:background .18s,border-color .18s}
+.company-workspace .tabs button.active{background:linear-gradient(115deg,var(--theme-secondary),var(--theme-accent));border-color:transparent;color:#fff}
+.company-workspace .tablewrap{border-radius:14px;border-color:rgba(153,177,207,.18)}
+.company-workspace table{font-size:12px}
+.company-workspace th{font-weight:800;letter-spacing:.15px;background:#1b2b42}
+.company-workspace th,.company-workspace td{padding:13px 14px}
+.company-workspace tbody tr{transition:background .15s}
+.company-workspace tbody tr:hover{background:var(--theme-soft)}
+.company-workspace .field{gap:7px;margin:12px 0}
+.company-workspace .field label{font-weight:700}
+.company-workspace .field input,.company-workspace .field select,.company-workspace .field textarea,.company-workspace .toolbar input,.company-workspace .toolbar select{min-height:42px;border-radius:11px}
+.company-workspace .field textarea{min-height:88px}
+.company-workspace .tag{border:1px solid rgba(180,198,220,.12);border-radius:999px;font-weight:700}
+.company-workspace .pill{border-radius:999px;padding:8px 12px;font-weight:700}
+.company-workspace .notice{border-radius:13px;line-height:1.95;padding:13px 15px}
+.company-workspace .modal{border:1px solid var(--theme-border);border-radius:19px;background:#0c1727}
+.company-workspace .modalhead,.company-workspace .modalfoot{padding:16px 20px}
+.company-workspace .toast{border:1px solid var(--theme-border);border-radius:13px;backdrop-filter:blur(15px)}
+.company-workspace .mobile-dock{border-color:var(--theme-border);background:rgba(8,16,29,.91);backdrop-filter:blur(22px)}
+.company-workspace .mobile-dock button span{color:var(--theme-accent-strong)}
+.company-workspace .mobile-dock button.active{background:linear-gradient(145deg,var(--theme-soft),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px var(--theme-border)}
+.company-workspace .mobile-dock button.active span{color:#fff}
+.lite-shell{background:radial-gradient(ellipse at 90% -10%,var(--theme-glow),transparent 34%),var(--theme-light)}
+.lite-welcome{border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 100% 0,var(--theme-soft),transparent 54%),#fff}
+.lite-metrics>div,.lite-account-totals>div{border-radius:15px;transition:transform .18s,box-shadow .18s}
+.lite-metrics>div:hover,.lite-account-totals>div:hover{transform:translateY(-2px);box-shadow:0 12px 25px rgba(35,45,70,.1)}
+.lite-tabs button,.lite-bottom-nav button{transition:background .18s,color .18s}
+.lite-primary{background:linear-gradient(120deg,var(--theme-secondary),var(--theme-accent));box-shadow:0 7px 18px var(--theme-glow)}
+.mode-card{border-radius:24px}
+.mode-choice{border-radius:17px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.mode-choice:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,0,0,.2)}
+.auth-screen .loginbox{border-radius:22px}
+.auth-screen .login-brand img{filter:drop-shadow(0 6px 18px var(--theme-glow))}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--theme-accent)!important;outline-offset:2px}
+@media(max-width:1050px){
+ .company-workspace .grid{gap:11px}
+ .company-workspace .metric{min-height:120px}
+}
+@media(max-width:760px){
+ .company-workspace .topbar{min-height:62px}
+ .company-workspace .theme-control select{min-width:108px;max-width:116px;min-height:34px;border-radius:999px}
+ .company-workspace .content{padding:12px 11px 104px}
+ .company-workspace .grid{gap:8px}
+ .company-workspace .metric{min-height:112px;padding:14px 12px}
+ .company-workspace .metric strong{font-size:21px;margin-top:9px}
+ .company-workspace .card{border-radius:15px}
+ .company-workspace .sniper-hero{border-radius:17px}
+ .company-workspace .welcome{gap:10px}
+ .company-workspace .welcome .btn{font-size:11px;padding:8px 10px}
+}
+@media(max-width:420px){
+ .company-workspace .topname b{font-size:12px}
+ .company-workspace .topname small{font-size:8px}
+ .company-workspace .theme-control select{min-width:102px;max-width:108px;font-size:8px}
+ .company-workspace .metric small{font-size:9px}
+ .company-workspace .metric strong{font-size:18px}
+ .company-workspace .metric em{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
+
 </head>
 <body>
 <section id="auth-screen" class="auth-screen" aria-label="تسجيل الدخول">
@@ -356,7 +470,7 @@ body{background:#080f1b;color:var(--ink)}
   <div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div>
   <button class="btn" id="sign-in" style="width:100%">تسجيل الدخول</button>
   <div id="login-msg" class="notice hidden"></div>
-  <label class="theme-control"><span>ألوان الواجهة</span><select class="theme-picker" data-theme-picker aria-label="اختيار ألوان الواجهة"><option value="sniper">SNIPER · ذهبي وبنفسجي</option><option value="ocean">Ocean · أزرق وسماوي</option><option value="emerald">Emerald · أخضر</option><option value="royal">Royal · بنفسجي</option><option value="ruby">Ruby · أحمر ووردي</option></select></label>
+  <label class="theme-control"><span>ألوان الواجهة</span><select class="theme-picker" data-theme-picker aria-label="اختيار ألوان الواجهة"><option value="sniper">SNIPER · ذهبي ملكي</option><option value="ocean">Ocean · أزرق وسماوي</option><option value="emerald">Emerald · أخضر زمردي</option><option value="royal">Royal · بنفسجي</option><option value="ruby">Ruby · وردي</option><option value="copper">Copper · نحاسي</option><option value="lagoon">Lagoon · تركواز</option><option value="graphite">Graphite · فضي</option><option value="sunset">Sunset · مرجاني</option></select></label>
   
  </div>
 </div>
@@ -388,7 +502,7 @@ body{background:#080f1b;color:var(--ink)}
 <main class="main">
 <header class="topbar">
  <div class="topname"><button class="btn secondary small mobilebrand" id="menuBtn" aria-label="فتح القائمة">☰</button><img class="topbar-logo" src="./assets/sniper-original-logo.webp" alt=""><div><b>SNIPER ERP <span class="brand-red">قناصة</span></b><small id="top-org">إدارة أعمال الطباعة والدعاية والإعلان</small></div></div>
- <div class="topactions"><label class="theme-control"><span>ألوان الواجهة</span><select class="theme-picker" data-theme-picker aria-label="اختيار ألوان الواجهة"><option value="sniper">SNIPER · ذهبي وبنفسجي</option><option value="ocean">Ocean · أزرق وسماوي</option><option value="emerald">Emerald · أخضر</option><option value="royal">Royal · بنفسجي</option><option value="ruby">Ruby · أحمر ووردي</option></select></label><span class="pill" id="connection"><i class="dot"></i>غير متصل</span><button id="switch-mode" class="btn secondary small hidden" type="button">تغيير الوضع</button><button id="install-btn" class="btn install-btn" type="button">⇩ تثبيت التطبيق</button><button id="logout" class="btn secondary small hidden">خروج</button></div>
+ <div class="topactions"><label class="theme-control"><span>ألوان الواجهة</span><select class="theme-picker" data-theme-picker aria-label="اختيار ألوان الواجهة"><option value="sniper">SNIPER · ذهبي ملكي</option><option value="ocean">Ocean · أزرق وسماوي</option><option value="emerald">Emerald · أخضر زمردي</option><option value="royal">Royal · بنفسجي</option><option value="ruby">Ruby · وردي</option><option value="copper">Copper · نحاسي</option><option value="lagoon">Lagoon · تركواز</option><option value="graphite">Graphite · فضي</option><option value="sunset">Sunset · مرجاني</option></select></label><span class="pill" id="connection"><i class="dot"></i>غير متصل</span><button id="switch-mode" class="btn secondary small hidden" type="button">تغيير الوضع</button><button id="install-btn" class="btn install-btn" type="button">⇩ تثبيت التطبيق</button><button id="logout" class="btn secondary small hidden">خروج</button></div>
 </header>
 
 <div id="app" class="hidden">
@@ -525,12 +639,12 @@ body{background:#080f1b;color:var(--ink)}
  <button class="mode-choice tracking" type="button" data-mode-start="tracking"><span class="mode-icon" aria-hidden="true">⚡</span><span><b>التشغيل السريع والاستعلام</b><small>إنشاء ومتابعة الأوردرات، البحث عن العملاء، مراجعة حساباتهم، التحصيلات ومواعيد التسليم.</small></span><strong aria-hidden="true">←</strong></button>
  <button class="mode-choice company" type="button" data-mode-start="company"><span class="mode-icon" aria-hidden="true">▦</span><span><b>وضع الشركة الاحترافي</b><small>إدارة الطلبات، الموردين، المخزون، الإنتاج، التكاليف، الفواتير، المحاسبة، الصلاحيات والتقارير.</small></span><strong aria-hidden="true">←</strong></button>
  <div class="mode-note">بيانات الشركة واحدة في الوضعين؛ الاختلاف في الواجهات والأدوات الظاهرة فقط.</div>
- <label class="theme-control"><span>ألوان الواجهة</span><select class="theme-picker" data-theme-picker aria-label="اختيار ألوان الواجهة"><option value="sniper">SNIPER · ذهبي وبنفسجي</option><option value="ocean">Ocean · أزرق وسماوي</option><option value="emerald">Emerald · أخضر</option><option value="royal">Royal · بنفسجي</option><option value="ruby">Ruby · أحمر ووردي</option></select></label>
+ <label class="theme-control"><span>ألوان الواجهة</span><select class="theme-picker" data-theme-picker aria-label="اختيار ألوان الواجهة"><option value="sniper">SNIPER · ذهبي ملكي</option><option value="ocean">Ocean · أزرق وسماوي</option><option value="emerald">Emerald · أخضر زمردي</option><option value="royal">Royal · بنفسجي</option><option value="ruby">Ruby · وردي</option><option value="copper">Copper · نحاسي</option><option value="lagoon">Lagoon · تركواز</option><option value="graphite">Graphite · فضي</option><option value="sunset">Sunset · مرجاني</option></select></label>
  <button class="mode-logout" id="mode-logout" type="button">تسجيل الخروج</button></div>
 </section>
 <section id="lite-mode" class="lite-shell hidden" aria-label="وضع متابعة SNIPER">
  <header class="lite-header"><div class="lite-brand"><img src="./assets/sniper-original-logo.webp" alt="SNIPER Advertising"><div><b>SNIPER</b><small id="lite-org">وضع التشغيل · الأوردرات والعملاء والحسابات</small></div></div>
- <div class="lite-head-actions"><label class="theme-control"><span>ألوان الواجهة</span><select class="theme-picker" data-theme-picker aria-label="اختيار ألوان الواجهة"><option value="sniper">SNIPER · ذهبي وبنفسجي</option><option value="ocean">Ocean · أزرق وسماوي</option><option value="emerald">Emerald · أخضر</option><option value="royal">Royal · بنفسجي</option><option value="ruby">Ruby · أحمر ووردي</option></select></label><button class="lite-head-btn" id="lite-switch" type="button">تغيير الوضع</button><button class="lite-head-btn" id="lite-refresh" type="button">↻ تحديث</button><button class="lite-head-btn" id="lite-logout" type="button">خروج</button></div></header>
+ <div class="lite-head-actions"><label class="theme-control"><span>ألوان الواجهة</span><select class="theme-picker" data-theme-picker aria-label="اختيار ألوان الواجهة"><option value="sniper">SNIPER · ذهبي ملكي</option><option value="ocean">Ocean · أزرق وسماوي</option><option value="emerald">Emerald · أخضر زمردي</option><option value="royal">Royal · بنفسجي</option><option value="ruby">Ruby · وردي</option><option value="copper">Copper · نحاسي</option><option value="lagoon">Lagoon · تركواز</option><option value="graphite">Graphite · فضي</option><option value="sunset">Sunset · مرجاني</option></select></label><button class="lite-head-btn" id="lite-switch" type="button">تغيير الوضع</button><button class="lite-head-btn" id="lite-refresh" type="button">↻ تحديث</button><button class="lite-head-btn" id="lite-logout" type="button">خروج</button></div></header>
  <main class="lite-main">
   <section class="lite-welcome"><div><span class="lite-eyebrow">SNIPER ADVERTISING · QUICK WORKSPACE</span><h1>التشغيل السريع والاستعلام</h1><p>الأوردرات والعملاء والحسابات اليومية في واجهات بسيطة وسريعة.</p></div><img src="./assets/sniper-original-logo.webp" alt=""></section>
   <section class="lite-metrics"><div><small>أوردرات مفتوحة</small><b id="lite-open-count">—</b></div><div><small>متأخرة</small><b id="lite-late-count">—</b></div><div><small>المتبقي على العملاء</small><b id="lite-outstanding">—</b></div></section>
@@ -557,10 +671,13 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const DEFAULT_URL='https://wsbfekjhxeawewbnmhaf.supabase.co';
 const DEFAULT_KEY='sb_publishable_fM-0I0KAwX0IBRKtwecS6w_4JCjPmwk';
 const $=id=>document.getElementById(id);
-const SNIPER_THEMES=['sniper','ocean','emerald','royal','ruby'];
+const SNIPER_THEMES=['sniper','ocean','emerald','royal','ruby','copper','lagoon','graphite','sunset'];
 function applySniperTheme(name,persist=true){
  const theme=SNIPER_THEMES.includes(name)?name:'sniper';
  document.documentElement.dataset.theme=theme;
+ const browserThemeColors={sniper:'#18243a',ocean:'#102d48',emerald:'#12372f',royal:'#241d3d',ruby:'#351d2d',copper:'#38261c',lagoon:'#12343b',graphite:'#202a38',sunset:'#3a211e'};
+ const themeMeta=document.querySelector('meta[name="theme-color"]');
+ if(themeMeta)themeMeta.setAttribute('content',browserThemeColors[theme]||browserThemeColors.sniper);
  document.querySelectorAll('[data-theme-picker]').forEach(p=>{p.value=theme});
  if(persist){try{localStorage.setItem('sniper_theme',theme)}catch(e){}}
 }
