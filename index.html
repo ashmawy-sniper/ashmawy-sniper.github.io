@@ -964,6 +964,15 @@ th{background:#1b304a;color:#d0dbe8}td{color:#e5edf5}tbody tr:hover{background:#
 :root[data-appearance="light"] .lite-invoice-row.is-void{background:#fff4f5;border-color:#df9aa5}
 
 </style>
+<style id="sniper-v310-offline">
+.offline-dot{background:#d34c5c!important;box-shadow:0 0 0 3px #d34c5c22}
+.offline-pill{background:#fff0f1!important;color:#9c2838!important;border:1px solid #f3c2c8}
+#offline-draft-count{background:#eaf4ff;color:#24527f}
+#sync-now:disabled{opacity:.55;cursor:not-allowed}
+.offline-draft-notice{border-right:4px solid #3e9f82;background:#eaf7f2;color:#155d47}
+.offline-draft-notice small{display:inline-block;margin:4px 0 7px;color:#55796c}
+@media(max-width:760px){#offline-draft-count{display:none!important}#sync-now{padding:7px 8px;font-size:10px}}
+</style>
 </head>
 <body>
 <section id="auth-screen" class="auth-screen" aria-label="تسجيل الدخول">
@@ -1008,7 +1017,7 @@ th{background:#1b304a;color:#d0dbe8}td{color:#e5edf5}tbody tr:hover{background:#
 <main class="main">
 <header class="topbar">
  <div class="topname"><button class="btn secondary small mobilebrand" id="menuBtn" aria-label="فتح القائمة">☰</button><img class="topbar-logo" src="./assets/sniper-original-logo.webp" alt=""><div><b>SNIPER ERP <span class="version-badge">v3.09</span> <span class="brand-red">قناصة</span></b><small id="top-org">إدارة أعمال الطباعة والدعاية والإعلان</small></div></div>
- <div class="topactions"><label class="theme-control"><span>ألوان الواجهة</span><select class="theme-picker" data-theme-picker aria-label="اختيار ألوان الواجهة"><option value="sniper">SNIPER · ذهبي ملكي</option><option value="ocean">Ocean · أزرق وسماوي</option><option value="emerald">Emerald · أخضر زمردي</option><option value="royal">Royal · بنفسجي</option><option value="ruby">Ruby · وردي</option><option value="copper">Copper · نحاسي</option><option value="lagoon">Lagoon · تركواز</option><option value="graphite">Graphite · فضي</option><option value="sunset">Sunset · مرجاني</option></select></label><div class="appearance-switch" role="group" aria-label="مظهر الواجهة"><button type="button" data-appearance-set="dark" aria-pressed="true">◐ داكن</button><button type="button" data-appearance-set="light" aria-pressed="false">☼ فاتح</button></div><span class="pill" id="connection"><i class="dot"></i>غير متصل</span><button id="switch-mode" class="btn secondary small hidden" type="button">تغيير الوضع</button><button id="install-btn" class="btn install-btn" type="button">⇩ تثبيت التطبيق</button><button id="logout" class="btn secondary small hidden">خروج</button></div>
+ <div class="topactions"><label class="theme-control"><span>ألوان الواجهة</span><select class="theme-picker" data-theme-picker aria-label="اختيار ألوان الواجهة"><option value="sniper">SNIPER · ذهبي ملكي</option><option value="ocean">Ocean · أزرق وسماوي</option><option value="emerald">Emerald · أخضر زمردي</option><option value="royal">Royal · بنفسجي</option><option value="ruby">Ruby · وردي</option><option value="copper">Copper · نحاسي</option><option value="lagoon">Lagoon · تركواز</option><option value="graphite">Graphite · فضي</option><option value="sunset">Sunset · مرجاني</option></select></label><div class="appearance-switch" role="group" aria-label="مظهر الواجهة"><button type="button" data-appearance-set="dark" aria-pressed="true">◐ داكن</button><button type="button" data-appearance-set="light" aria-pressed="false">☼ فاتح</button></div><span class="pill" id="connection"><i class="dot"></i>غير متصل</span><span class="pill hidden" id="offline-draft-count">مسودات محفوظة: 0</span><button id="sync-now" class="btn secondary small" type="button">↻ مزامنة الآن</button><button id="switch-mode" class="btn secondary small hidden" type="button">تغيير الوضع</button><button id="install-btn" class="btn install-btn" type="button">⇩ تثبيت التطبيق</button><button id="logout" class="btn secondary small hidden">خروج</button></div>
 </header>
 
 <div id="app" class="hidden">
@@ -1225,19 +1234,201 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const status=s=>'<span class="tag '+(['paid','approved','delivered','completed','accepted'].includes(s)?'green':(['cancelled','rejected','void'].includes(s)?'red':(['production','running','dispatched','issued'].includes(s)?'orange':'')))+'">'+esc(statusNames[s]||s||'—')+'</span>';
 function toast(t,bad=false){$('toast').textContent=t;$('toast').style.background=bad?'#982c25':'#17283f';$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3500)}
 function cfg(){return {url:localStorage.getItem('sniper_sb_url')||DEFAULT_URL,key:localStorage.getItem('sniper_sb_key')||DEFAULT_KEY}}
-function connect(){const c=cfg();try{state.sb=createClient(c.url,c.key);$('connection').innerHTML='<i class="dot"></i>متصل بالمشروع';return true}catch(e){toast('تعذر إعداد الاتصال: '+e.message,true);return false}}
+
+const SNIPER_OFFLINE_DB='sniper-erp-offline-v1';
+let sniperOfflineDbPromise=null;
+function sniperOfflineDb(){
+ if(!('indexedDB' in window))return Promise.reject(new Error('هذا المتصفح لا يدعم الحفظ المحلي'));
+ if(!sniperOfflineDbPromise)sniperOfflineDbPromise=new Promise((resolve,reject)=>{
+  const req=indexedDB.open(SNIPER_OFFLINE_DB,1);
+  req.onupgradeneeded=()=>{
+   const db=req.result;
+   if(!db.objectStoreNames.contains('apiCache'))db.createObjectStore('apiCache',{keyPath:'key'});
+   if(!db.objectStoreNames.contains('drafts'))db.createObjectStore('drafts',{keyPath:'key'});
+  };
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error||new Error('تعذر فتح قاعدة التخزين المحلي'));
+ });
+ return sniperOfflineDbPromise;
+}
+async function sniperDbGet(store,key){
+ const db=await sniperOfflineDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(store,'readonly'),req=tx.objectStore(store).get(key);
+  req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);
+ });
+}
+async function sniperDbPut(store,value){
+ const db=await sniperOfflineDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(value);
+  tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('تعذر حفظ البيانات محليًا'));
+ });
+}
+async function sniperDbDelete(store,key){
+ const db=await sniperOfflineDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(key);
+  tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error);
+ });
+}
+async function sniperDbAll(store){
+ const db=await sniperOfflineDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(store,'readonly'),req=tx.objectStore(store).getAll();
+  req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);
+ });
+}
+function sniperJwtSub(headers){
+ const auth=headers.get('authorization')||headers.get('Authorization')||'';
+ const token=auth.replace(/^Bearer\s+/i,'');
+ try{const part=token.split('.')[1];if(!part)return '';return JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch(_){return ''}
+}
+function sniperSafeCacheHeaders(headers){
+ const allowed=['content-type','content-range','content-profile','accept-profile','content-location','preference-applied','cache-control','etag'];
+ const out={};for(const name of allowed){const value=headers.get(name);if(value!==null)out[name]=value}return out;
+}
+async function sniperOfflineFetch(input,init){
+ const request=input instanceof Request?new Request(input,init):new Request(input,init);
+ const url=new URL(request.url);
+ const isAppRest=url.hostname.endsWith('.supabase.co')&&url.pathname.startsWith('/rest/v1/');
+ if(!isAppRest||request.method!=='GET')return fetch(request);
+ const userId=sniperJwtSub(request.headers);
+ if(!userId)return fetch(request);
+ const key=userId+'::'+request.url;
+ try{
+  const response=await fetch(request.clone());
+  if(response.ok){
+   try{const clone=response.clone(),body=await clone.arrayBuffer();if(body.byteLength<=8*1024*1024)await sniperDbPut('apiCache',{key,userId,url:request.url,status:clone.status,statusText:clone.statusText,headers:sniperSafeCacheHeaders(clone.headers),body,savedAt:Date.now()})}
+   catch(cacheError){console.warn('SNIPER local cache write:',cacheError)}
+  }
+  if(response.status>=500){const saved=await sniperDbGet('apiCache',key);if(saved)return sniperCachedResponse(saved)}
+  return response;
+ }catch(networkError){
+  const saved=await sniperDbGet('apiCache',key);
+  if(saved)return sniperCachedResponse(saved);
+  throw networkError;
+ }
+}
+function sniperCachedResponse(saved){
+ const headers=new Headers(saved.headers||{});headers.set('X-SNIPER-Offline-Cache','hit');headers.set('X-SNIPER-Cache-Saved',String(saved.savedAt||0));
+ return new Response(saved.body,{status:saved.status||200,statusText:saved.statusText||'OK',headers});
+}
+function sniperDraftFingerprint(title,body){
+ const input=String(title)+'\\n'+String(body);let hash=2166136261;
+ for(let i=0;i<input.length;i++){hash^=input.charCodeAt(i);hash=Math.imul(hash,16777619)}
+ return (hash>>>0).toString(36);
+}
+function sniperDraftContextKey(title,body){
+ if(!state.user?.id||!state.orgId)return null;
+ return [state.user.id,state.orgId,state.branchId||'all',state.mode||'company',sniperDraftFingerprint(title,body)].join('::');
+}
+function sniperDraftSnapshot(form){
+ const fields=[],fileNames=[];
+ Array.from(form.elements||[]).forEach(el=>{
+  if(!el.name||el.disabled)return;
+  const type=String(el.type||'').toLowerCase();
+  if(type==='password'||type==='file'||type==='submit'||type==='button'||type==='reset'){if(type==='file'&&el.files?.length)fileNames.push(el.name);return}
+  fields.push({name:el.name,type,value:el.value,checked:!!el.checked,selected:el.tagName==='SELECT'&&el.multiple?Array.from(el.selectedOptions).map(x=>x.value):null});
+ });
+ return {fields,fileNames};
+}
+function sniperRestoreDraft(form,draft){
+ const groups={};for(const item of draft.fields||[])(groups[item.name]||(groups[item.name]=[])).push(item);
+ Object.entries(groups).forEach(([name,items])=>{
+  const elements=Array.from(form.elements||[]).filter(el=>el.name===name);
+  items.forEach((item,index)=>{
+   const el=elements[index];if(!el)return;
+   if(item.type==='checkbox'||item.type==='radio')el.checked=!!item.checked;
+   else if(el.tagName==='SELECT'&&el.multiple){const selected=new Set(item.selected||[]);Array.from(el.options).forEach(option=>option.selected=selected.has(option.value))}
+   else el.value=item.value??'';
+  });
+ });
+}
+function sniperSetNetworkLabel(){
+ const online=!!navigator.onLine,el=document.getElementById('connection');
+ if(el){el.innerHTML=online?'<i class="dot"></i>متصل · الكاش مفعل':'<i class="dot offline-dot"></i>وضع أوفلاين · بيانات محفوظة';el.classList.toggle('offline-pill',!online)}
+ const sync=document.getElementById('sync-now');if(sync)sync.disabled=!online;
+ const badge=document.getElementById('offline-draft-count');if(badge)badge.classList.toggle('hidden',!state.user);
+}
+async function sniperRefreshDraftCount(){
+ const badge=document.getElementById('offline-draft-count');if(!badge||!state.user?.id)return;
+ try{const all=await sniperDbAll('drafts'),count=all.filter(x=>x.userId===state.user.id&&x.orgId===state.orgId).length;badge.textContent='مسودات محفوظة: '+count;badge.classList.toggle('hidden',count===0)}catch(_){}
+}
+async function sniperSaveModalDraft(key,title,form){
+ if(!key||!form)return;
+ const snapshot=sniperDraftSnapshot(form);if(!snapshot.fields.length)return;
+ await sniperDbPut('drafts',{key,userId:state.user?.id||'',orgId:state.orgId||'',branchId:state.branchId||null,title,fields:snapshot.fields,fileNames:snapshot.fileNames,updatedAt:Date.now()});
+ await sniperRefreshDraftCount();
+}
+async function sniperDeleteModalDraft(key){if(!key)return;await sniperDbDelete('drafts',key);await sniperRefreshDraftCount()}
+async function sniperSyncNow(silent=false){
+ if(!navigator.onLine){sniperSetNetworkLabel();if(!silent)toast('لا يوجد اتصال بالإنترنت. يمكنك متابعة البيانات المحفوظة وترك المدخلات كمسودة.',true);return false}
+ const button=document.getElementById('sync-now');if(button){button.disabled=true;button.textContent='جارٍ التحديث…'}
+ try{
+  const registration='serviceWorker' in navigator?await navigator.serviceWorker.getRegistration():null;
+  if(registration)await registration.update().catch(()=>{});
+  let loaded=true;
+  if(state.orgId){if(state.mode==='tracking')await loadLiteMode();else loaded=await reloadCurrent()}
+  if(loaded===false)throw new Error('تعذر تحديث الشاشة الحالية');
+  await sniperRefreshDraftCount();sniperSetNetworkLabel();
+  if(!silent)toast('تم تحديث البيانات من الخادم. المسودات المحلية ما زالت محفوظة ولم يتم مسحها.');
+  return true;
+ }catch(err){if(!silent)toast('تعذر إكمال المزامنة: '+(err.message||String(err)),true);return false}
+ finally{if(button){button.disabled=!navigator.onLine;button.textContent='↻ مزامنة الآن'}}
+}
+window.addEventListener('online',()=>{sniperSetNetworkLabel();sniperSyncNow(true)});
+window.addEventListener('offline',()=>{sniperSetNetworkLabel();toast('انقطع الاتصال. ستظل آخر بيانات تمت مزامنتها والمسودات محفوظة على هذا الجهاز.',true)});
+
+function connect(){const c=cfg();try{state.sb=createClient(c.url,c.key,{global:{fetch:sniperOfflineFetch}});sniperSetNetworkLabel();return true}catch(e){toast('تعذر إعداد الاتصال: '+e.message,true);return false}}
 function msgLogin(t,bad=true){$('login-msg').textContent=t;$('login-msg').classList.remove('hidden');$('login-msg').classList.toggle('bad',bad);$('login-msg').classList.toggle('good',!bad)}
 function page(name){document.querySelectorAll('[id^="page-"]').forEach(x=>x.classList.add('hidden'));const el=$('page-'+name);if(el)el.classList.remove('hidden');document.querySelectorAll('#nav button[data-page],#mobile-nav button[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===name));$('sidebar').classList.remove('open');$('sidebar-backdrop')?.classList.remove('active');}
 function subtab(name){const section=$('page-'+document.querySelector('#nav button.active')?.dataset.page);if(!section)return;section.querySelectorAll('[data-subtab]').forEach(b=>b.classList.toggle('active',b.dataset.subtab===name));section.querySelectorAll('[id$="-tab"],[id$="-list"]').forEach(x=>x.classList.toggle('hidden',x.id!==name));}
 document.querySelectorAll('#nav button[data-page],#mobile-nav button[data-page]').forEach(b=>b.addEventListener('click',()=>{page(b.dataset.page);reloadCurrent();}));
 document.querySelectorAll('[data-subtab]').forEach(b=>b.addEventListener('click',()=>subtab(b.dataset.subtab)));
+$('sync-now').onclick=()=>sniperSyncNow(false);
+sniperSetNetworkLabel();
 $('menuBtn').onclick=()=>{$('sidebar').classList.toggle('open');$('sidebar-backdrop').classList.toggle('active',$('sidebar').classList.contains('open'))};$('sidebar-backdrop').onclick=()=>{$('sidebar').classList.remove('open');$('sidebar-backdrop').classList.remove('active')};
 $('modal-close').onclick=$('modal-cancel').onclick=()=> $('modal').close();
 if($('save-config'))$('save-config').onclick=()=>{const url=$('sb-url').value.trim(),key=$('sb-key').value.trim();if(!url.startsWith('https://')||!key){msgLogin('أدخل رابط المشروع والمفتاح العام بشكل صحيح.');return}localStorage.setItem('sniper_sb_url',url);localStorage.setItem('sniper_sb_key',key);connect();msgLogin('تم حفظ الاتصال. أعد تحميل الصفحة لتطبيق الإعداد.',false)};
 initSniperThemes();
 initSniperAppearance();
 const conf=cfg();if($('sb-url'))$('sb-url').value=conf.url;if($('sb-key'))$('sb-key').value=conf.key;connect();
-function openModal(title,body,onSubmit){$('modal-title').textContent=title;$('modal-body').innerHTML=body;$('modal').showModal();$('modal-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);try{await onSubmit(fd,e.currentTarget);$('modal').close();if(state.mode==='tracking')await loadLiteMode();else await reloadCurrent();if(state.pendingInvoiceView){const invoiceId=state.pendingInvoiceView;state.pendingInvoiceView=null;await openInvoiceView(invoiceId)}}catch(err){toast(err.message||String(err),true)}}}
+function openModal(title,body,onSubmit){
+ $('modal-title').textContent=title;$('modal-body').innerHTML=body;$('modal').showModal();
+ const form=$('modal-form'),draftKey=sniperDraftContextKey(title,body);
+ let draftTimer=null,modalActive=true;
+ const persistDraft=async()=>{if(!draftKey)return;try{await sniperSaveModalDraft(draftKey,title,form)}catch(err){console.warn('SNIPER local draft:',err);toast('تعذر حفظ المسودة محليًا. لا تغلق هذه الشاشة.',true)}};
+ const queueDraft=()=>{if(!draftKey)return;clearTimeout(draftTimer);draftTimer=setTimeout(()=>persistDraft(),450)};
+ form.addEventListener('input',queueDraft);form.addEventListener('change',queueDraft);
+ if(typeof onSubmit==='function'){
+  (async()=>{
+   try{
+    const saved=await sniperDbGet('drafts',draftKey);
+    if(!saved||!modalActive||!document.getElementById('modal')?.open)return;
+    const notice=document.createElement('div');notice.className='notice offline-draft-notice';
+    notice.innerHTML='<b>تم العثور على مسودة محفوظة على هذا الجهاز.</b><br><small>آخر حفظ: '+new Date(saved.updatedAt).toLocaleString('ar-EG')+(saved.fileNames?.length?' · يلزم إعادة إرفاق الملفات':'')+'</small> <button type="button" class="btn secondary small" id="restore-offline-draft">استعادة المسودة</button>';
+    $('modal-body').prepend(notice);
+    $('restore-offline-draft').onclick=()=>{sniperRestoreDraft(form,saved);notice.remove();toast('تمت استعادة المسودة المحلية. راجع البيانات ثم احفظ عند الاتصال.')};
+   }catch(_){}
+  })();
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();clearTimeout(draftTimer);await persistDraft();
+  if(!navigator.onLine){toast('لا يوجد اتصال. حفظنا المدخلات كمسودة محلية؛ أعد الاتصال ثم استعد المسودة واضغط حفظ.',true);return}
+  const fd=new FormData(e.currentTarget);
+  try{
+   await onSubmit(fd,e.currentTarget);
+   await sniperDeleteModalDraft(draftKey);
+   modalActive=false;$('modal').close();
+   if(state.mode==='tracking')await loadLiteMode();else await reloadCurrent();
+   if(state.pendingInvoiceView){const invoiceId=state.pendingInvoiceView;state.pendingInvoiceView=null;await openInvoiceView(invoiceId)}
+  }catch(err){
+   await persistDraft();const message=err.message||String(err);
+   toast('لم نتأكد من اكتمال الحفظ. تم الاحتفاظ بالمسودة على هذا الجهاز. '+message,true);
+  }
+ };
+}
 function f(name,label,type='text',value='',opts=''){return '<div class="field"><label>'+label+'</label>'+(type==='textarea'?'<textarea name="'+name+'">'+esc(value)+'</textarea>':type==='select'?'<select name="'+name+'">'+opts+'</select>':'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'">')+'</div>'}
 function options(rows,valueKey,labelKey,selected,first){let s='<option value="">'+(first||'— اختر —')+'</option>';for(const r of rows)s+='<option value="'+esc(r[valueKey])+'" '+(String(r[valueKey])===String(selected)?'selected':'')+'>'+esc(r[labelKey])+'</option>';return s}
 const ORDER_UNIT_CHOICES=['قطعة','متر','متر مربع','متر طولي','ساعة','كيلو','طقم','لفة'];
@@ -2367,7 +2558,7 @@ document.addEventListener('click',e=>{
  const waButton=e.target.closest('[data-invoice-whatsapp]');if(waButton){e.preventDefault();createInvoicePdf(waButton.dataset.invoiceWhatsapp,true);return}
 });
 
-async function reloadCurrent(){if(!state.orgId)return;try{const p=document.querySelector('#nav button.active')?.dataset.page||'home';switch(p){case'home':await loadDashboard();break;case'orders':await loadCustomers();await loadOrders();break;case'customers':await loadCustomers();break;case'suppliers':await loadSuppliers();break;case'catalog':await loadCatalog('materials');await loadCatalog('services');await loadCatalog('machines');break;case'inventory':await loadInventory();break;case'production':await loadProduction();break;case'proofs':await loadProofs();break;case'deliveries':await loadDeliveries();break;case'finance':await loadFinance();break;case'accounting':await loadAccounting();break;case'team':await loadTeam();break;case'reports':await loadReports();break;} }catch(e){toast('فشل تحميل البيانات: '+e.message,true)}}
+async function reloadCurrent(){if(!state.orgId)return true;try{const p=document.querySelector('#nav button.active')?.dataset.page||'home';switch(p){case'home':await loadDashboard();break;case'orders':await loadCustomers();await loadOrders();break;case'customers':await loadCustomers();break;case'suppliers':await loadSuppliers();break;case'catalog':await loadCatalog('materials');await loadCatalog('services');await loadCatalog('machines');break;case'inventory':await loadInventory();break;case'production':await loadProduction();break;case'proofs':await loadProofs();break;case'deliveries':await loadDeliveries();break;case'finance':await loadFinance();break;case'accounting':await loadAccounting();break;case'team':await loadTeam();break;case'reports':await loadReports();break;}return true}catch(e){toast('فشل تحميل البيانات: '+e.message,true);return false}}
 
 document.body.addEventListener('click',async e=>{
  const a=e.target.closest('[data-action]');if(a){try{const act=a.dataset.action;switch(act){
