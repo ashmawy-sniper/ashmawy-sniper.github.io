@@ -1,8 +1,10 @@
-# SNIPER ERP
+# SNIPER ERP · Version 3.00
 **Precision in Every Print.**  
 Advertising & Printing Solutions.
 
 Arabic RTL, mobile-first operational ERP for an advertising and printing business.
+
+**Current release: v3.00 (17 December 2026).** Includes redesigned order entry, inline customer creation, catalogue-linked units and live order/payment totals.
 
 ## Live application
 https://ashmawy-sniper.github.io/
