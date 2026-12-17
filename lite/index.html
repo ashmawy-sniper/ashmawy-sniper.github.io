@@ -341,37 +341,62 @@ function openDialog(title,body,onSubmit,submitText="حفظ"){
 $("dlgClose").onclick=$("dlgCancel").onclick=()=>$("dlg").close();
 function customerDialog(id=null){
  const c=state.customers.find(x=>x.id===id);
- const body='<div class="formgrid"><div class="field wide"><label>اسم العميل *</label><input name="customer_name" required maxlength="180" value="'+esc(c?.customer_name||"")+'"></div><div class="field"><label>رقم الهاتف</label><input name="phone" value="'+esc(c?.phone||"")+'"></div><div class="field"><label>البريد الإلكتروني</label><input name="email" type="email" value="'+esc(c?.email||"")+'"></div><div class="field wide"><label>العنوان</label><input name="address" value="'+esc(c?.address||"")+'"></div><div class="field"><label>الرقم الضريبي</label><input name="tax_number" value="'+esc(c?.tax_number||"")+'"></div><div class="field wide"><label>ملاحظات</label><textarea name="notes">'+esc(c?.notes||"")+'</textarea></div></div>';
+ const body='<div class="formgrid">'+
+  '<div class="field wide"><label>اسم العميل *</label><input name="customer_name" required maxlength="180" value="'+esc(c?.customer_name||"")+'"></div>'+
+  '<div class="field wide"><label>الشركة / النشاط</label><input name="company_name" value="'+esc(c?.company_name||"")+'"></div>'+
+  '<div class="field"><label>الهاتف</label><input name="phone" type="tel" value="'+esc(c?.phone||"")+'"></div>'+
+  '<div class="field"><label>هاتف آخر</label><input name="phone2" type="tel" value="'+esc(c?.phone2||"")+'"></div>'+
+  '<div class="field wide"><label>البريد الإلكتروني</label><input name="email" type="email" value="'+esc(c?.email||"")+'"></div>'+
+  '<div class="field wide"><label>العنوان</label><input name="address" value="'+esc(c?.address||"")+'"></div>'+
+  '<div class="field"><label>الرقم الضريبي</label><input name="tax_number" value="'+esc(c?.tax_number||"")+'"></div>'+
+  '<div class="field wide"><label>ملاحظات</label><textarea name="notes">'+esc(c?.notes||"")+'</textarea></div></div>';
  openDialog(c?"تعديل بيانات العميل":"إضافة عميل",body,async f=>{
-  const payload={customer_name:f.get("customer_name").trim(),phone:f.get("phone"),email:f.get("email"),address:f.get("address"),tax_number:f.get("tax_number"),notes:f.get("notes")};
+  const payload={customer_name:f.get("customer_name").trim(),company_name:f.get("company_name"),phone:f.get("phone"),phone2:f.get("phone2"),email:f.get("email"),address:f.get("address"),tax_number:f.get("tax_number"),notes:f.get("notes")};
   const req=c?sb.from("lite_customers").update(payload).eq("id",id):sb.from("lite_customers").insert({...payload,org_id:org(),created_by:state.user.id});
   const {error}=await req;if(error)throw error;notify("تم حفظ بيانات العميل");
  });
 }
 $("newCustomerBtn").onclick=()=>customerDialog();
-const itemTemplate=(index)=>'<div class="item-row" data-item-row><div class="item-desc"><label>وصف الخدمة أو المنتج</label><input data-item-desc required placeholder="مثال: طباعة بنر"></div><div><label>الكمية</label><input data-item-qty type="number" min="0.001" step="0.001" value="1" required></div><div><label>الوحدة</label><input data-item-unit value="وحدة"></div><div><label>سعر البيع</label><input data-item-price type="number" min="0" step="0.01" value="0" required></div><div><label>الإجمالي</label><strong class="item-total">0.00</strong><button type="button" class="btn danger remove-item">حذف</button></div></div>';
-function bindItemRows(){
- $("itemRows").querySelectorAll("[data-item-row]").forEach(row=>{
-  const recalc=()=>{const q=Number(row.querySelector("[data-item-qty]").value||0),p=Number(row.querySelector("[data-item-price]").value||0);row.querySelector(".item-total").textContent=currency(q*p);calcItemsTotal();};
-  row.querySelectorAll("input").forEach(x=>x.oninput=recalc);
-  row.querySelector(".remove-item").onclick=()=>{if($("itemRows").querySelectorAll("[data-item-row]").length<=1){notify("لازم بند واحد على الأقل");return;}row.remove();calcItemsTotal();};
- });
-}
-function calcItemsTotal(){let total=0;$("itemRows").querySelectorAll("[data-item-row]").forEach(row=>total+=Number(row.querySelector("[data-item-qty]").value||0)*Number(row.querySelector("[data-item-price]").value||0));$("itemsGrandTotal").textContent=currency(total);}
-function orderDialog(){
+
+async function orderDialog(id=null,defaultCustomerId=null){
  if(!state.customers.length){notify("أضف العميل أولًا قبل إنشاء الطلب",true);setTab("customers");return;}
- const options=state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.customer_name)+'</option>').join("");
- const body='<div class="formgrid"><div class="field"><label>العميل *</label><select name="customer_id" required>'+options+'</select></div><div class="field"><label>تاريخ التسليم المتوقع</label><input name="due_date" type="date"></div><div class="field"><label>حالة الطلب</label><select name="status"><option value="new">جديد</option><option value="confirmed">مؤكد</option><option value="in_progress">قيد التنفيذ</option><option value="ready">جاهز</option><option value="delivered">تم التسليم</option></select></div><div class="field"><label>وصف مختصر</label><input name="description" placeholder="عنوان الطلب أو مرجع العميل"></div><div class="field wide"><label>ملاحظات</label><textarea name="notes"></textarea></div></div><div class="panel"><div class="panel-head"><h3>بنود الطلب</h3><button type="button" class="btn secondary" id="addItem">＋ بند</button></div><div id="itemRows">'+itemTemplate(0)+'</div><div class="totals"><div class="total-chip">إجمالي قيمة البيع: <strong id="itemsGrandTotal">0.00</strong></div></div></div>';
- openDialog("إنشاء طلب جديد",body,async f=>{
-  const items=[...$("itemRows").querySelectorAll("[data-item-row]")].map(r=>({description:r.querySelector("[data-item-desc]").value.trim(),quantity:Number(r.querySelector("[data-item-qty]").value),unit:r.querySelector("[data-item-unit]").value,unit_price:Number(r.querySelector("[data-item-price]").value)}));
-  if(items.some(i=>!i.description||i.quantity<=0||i.unit_price<0))throw new Error("راجع بيانات بنود الطلب");
-  const {data,error}=await sb.rpc("lite_create_order",{p_org_id:org(),p_customer_id:f.get("customer_id"),p_due_date:f.get("due_date")||null,p_status:f.get("status"),p_description:f.get("description"),p_notes:f.get("notes"),p_items:items});
-  if(error)throw error;notify("تم إنشاء الطلب "+data);
+ const o=state.orders.find(x=>x.id===id)||null;
+ let item={description:o?.description||"",quantity:1,unit:"وحدة",unit_price:0};
+ if(o){
+  const {data,error}=await sb.from("lite_order_items").select("description,quantity,unit,unit_price").eq("order_id",id).limit(1);
+  if(error)throw error;if(data?.[0])item=data[0];
+ }
+ const options=state.customers.map(c=>'<option value="'+c.id+'" '+((o?.customer_id||defaultCustomerId)===c.id?'selected':'')+'>'+esc(c.customer_name)+'</option>').join("");
+ const services=["لوحة إعلانية","طباعة","لافتة","تصميم","حملة سوشيال ميديا","تصوير","تغليف","هدايا دعائية","أخرى"];
+ const statuses=Object.entries(statusNames).map(([k,v])=>'<option value="'+k+'" '+((o?.status||"new")===k?'selected':'')+'>'+v+'</option>').join("");
+ const body='<div class="formgrid">'+
+  '<div class="field wide"><label>العميل *</label><select name="customer_id" required>'+options+'</select></div>'+
+  '<div class="field"><label>نوع الخدمة</label><select name="service_type">'+services.map(v=>'<option '+((o?.service_type||"لوحة إعلانية")===v?'selected':'')+'>'+v+'</option>').join("")+'</select></div>'+
+  '<div class="field"><label>حالة الطلب</label><select name="status">'+statuses+'</select></div>'+
+  '<div class="field wide"><label>تفاصيل الأوردر *</label><textarea name="description" required placeholder="المقاس، الخامة، المكان، تفاصيل التنفيذ">'+esc(item.description||"")+'</textarea></div>'+
+  '<div class="field"><label>الكمية</label><input name="quantity" type="number" min="0.001" step="0.001" value="'+esc(item.quantity||1)+'" required></div>'+
+  '<div class="field"><label>الوحدة</label><input name="unit" value="'+esc(item.unit||"وحدة")+'"></div>'+
+  '<div class="field"><label>سعر الوحدة</label><input name="unit_price" type="number" min="0" step="0.01" value="'+esc(item.unit_price||0)+'" required></div>'+
+  '<div class="field"><label>الخصم</label><input name="discount_amount" type="number" min="0" step="0.01" value="'+esc(o?.discount_amount||0)+'"></div>'+
+  '<div class="field"><label>تاريخ الطلب</label><input name="order_date" type="date" value="'+esc(o?.order_date||localToday())+'"></div>'+
+  '<div class="field"><label>موعد التسليم</label><input name="due_date" type="date" value="'+esc(o?.due_date||"")+'"></div>'+
+  '<div class="field wide"><label>ملاحظات</label><textarea name="notes">'+esc(o?.notes||"")+'</textarea></div>'+
+  '</div><div class="total-chip" style="margin-top:8px;text-align:center">الإجمالي بعد الخصم: <strong id="orderPreview">—</strong></div>';
+ openDialog(o?"تعديل أوردر #"+o.order_no:"أوردر جديد",body,async f=>{
+  const quantity=Number(f.get("quantity")),unitPrice=Number(f.get("unit_price")),discount=Number(f.get("discount_amount")||0);
+  const gross=quantity*unitPrice;
+  if(!f.get("description").trim()||quantity<=0||unitPrice<0||discount<0||discount>gross)throw new Error("راجع وصف الأوردر والكمية والسعر والخصم؛ الخصم لا يتجاوز الإجمالي.");
+  const params={p_customer_id:f.get("customer_id"),p_order_date:f.get("order_date")||null,p_due_date:f.get("due_date")||null,p_status:f.get("status"),p_service_type:f.get("service_type"),p_description:f.get("description"),p_notes:f.get("notes"),p_discount_amount:discount,p_items:[{description:f.get("description").trim(),quantity,unit:f.get("unit")||"وحدة",unit_price:unitPrice}]};
+  const result=o
+   ?await sb.rpc("lite_update_order",{p_order_id:o.id,...params})
+   :await sb.rpc("lite_create_order",{p_org_id:org(),...params});
+  if(result.error)throw result.error;notify(o?"تم تعديل الأوردر":"تم إنشاء الأوردر");
  });
- $("addItem").onclick=()=>{$("itemRows").insertAdjacentHTML("beforeend",itemTemplate(Date.now()));bindItemRows();};
- bindItemRows();calcItemsTotal();
+ const recalc=()=>{const q=Number($("dlgBody").querySelector('[name="quantity"]').value||0),p=Number($("dlgBody").querySelector('[name="unit_price"]').value||0),d=Number($("dlgBody").querySelector('[name="discount_amount"]').value||0);$("orderPreview").textContent=currency(Math.max(0,q*p-d));};
+ ["quantity","unit_price","discount_amount"].forEach(n=>$("dlgBody").querySelector('[name="'+n+'"]').oninput=recalc);recalc();
 }
-$("newOrderBtn").onclick=orderDialog;
+$("newOrderBtn").onclick=()=>orderDialog();
+
 async function viewOrder(id){
  const o=state.orders.find(x=>x.id===id);if(!o)return;const c=state.customers.find(x=>x.id===o.customer_id);
  const {data:items,error}=await sb.from("lite_order_items").select("description,quantity,unit,unit_price,line_total").eq("order_id",id);
