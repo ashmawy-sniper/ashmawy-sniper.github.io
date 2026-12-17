@@ -1,4 +1,4 @@
-const CACHE_NAME = "sniper-erp-shell-v27";
+const CACHE_NAME = "sniper-erp-shell-v28";
 const APP_SHELL = [
   "./",
   "./index.html",
