@@ -1532,12 +1532,12 @@ function showModalSaveError(message){
 }
 function openModal(title,body,onSubmit){
  $('modal-title').textContent=title;$('modal-body').innerHTML=body;$('modal').showModal();
- const form=$('modal-form'),draftKey=sniperDraftContextKey(title,body);
+ const form=$('modal-form'),draftKey=onSubmit?.disableDraft?null:sniperDraftContextKey(title,body);
  let draftTimer=null,modalActive=true;
  const persistDraft=async()=>{if(!draftKey)return;try{await sniperSaveModalDraft(draftKey,title,form)}catch(err){console.warn('SNIPER local draft:',err);toast('تعذر حفظ المسودة محليًا. لا تغلق هذه الشاشة.',true)}};
  const queueDraft=()=>{if(!draftKey)return;clearTimeout(draftTimer);draftTimer=setTimeout(()=>persistDraft(),450)};
  form.addEventListener('input',queueDraft);form.addEventListener('change',queueDraft);
- if(typeof onSubmit==='function'){
+ if(typeof onSubmit==='function'&&draftKey){
   (async()=>{
    try{
     const saved=await sniperDbGet('drafts',draftKey);
@@ -1555,13 +1555,14 @@ function openModal(title,body,onSubmit){
   // Keep a stable form reference before the first await.
   const submittedForm=e.currentTarget;
   if(!(submittedForm instanceof HTMLFormElement))return;
+  // Snapshot submitted values synchronously, before any await or draft operation.
+  const fd=new FormData(submittedForm);
   const submitButton=submittedForm.querySelector('button[type="submit"]');
   if(submitButton?.disabled)return;
   if(submitButton)submitButton.disabled=true;
   try{
    clearTimeout(draftTimer);await persistDraft();
    if(!navigator.onLine&&!onSubmit?.allowOfflineQueue){const message='لا يوجد اتصال بالإنترنت. تم حفظ المدخلات كمسودة محلية فقط؛ أعد الاتصال ثم استعد المسودة واضغط حفظ.';showModalSaveError(message);toast(message,true);return}
-   const fd=new FormData(submittedForm);
    await onSubmit(fd,submittedForm);
    await sniperDeleteModalDraft(draftKey);
    modalActive=false;$('modal').close();
@@ -1943,50 +1944,59 @@ function orderForm(){
 function quoteForm(orderId){openModal('إنشاء عرض سعر','<div class="formgrid">'+f('discount','الخصم الإجمالي ج.م','number',0)+f('tax','الضريبة ج.م','number',0)+f('valid_until','صالح حتى','date')+'</div><div class="notice">سيتم حساب إجمالي العرض من أسعار بنود الطلب. تأكد من إدخال أسعار البيع أولًا.</div>',async fd=>{await rpc('create_quotation',{p_order_id:orderId,p_discount:Number(fd.get('discount')||0),p_tax:Number(fd.get('tax')||0),p_valid_until:fd.get('valid_until')||null});toast('تم إنشاء عرض السعر')})}
 async function saveOrderStatusToServer(orderId,newStatus){
  const allowed=['inquiry','quoted','approved','design','proof_approval','production','quality_check','ready','delivered','invoiced','cancelled'];
- if(!allowed.includes(newStatus))throw new Error('حالة الطلب المختارة غير معروفة.');
+ newStatus=String(newStatus||'').trim();
+ if(!allowed.includes(newStatus))throw new Error('حالة الطلب المختارة غير معروفة أو لم يتم اختيار حالة.');
  const order=state.orders.find(x=>x.id===orderId);
  if(!order)throw new Error('الأوردر غير موجود في البيانات الحالية. حدّث القائمة ثم حاول مرة أخرى.');
  if(!navigator.onLine){await sniperQueueOrderStatus(orderId,newStatus,order);return}
+ const readServerOrder=async()=>{
+  const {data,error}=await state.sb.from('orders').select('id,org_id,branch_id,status,updated_at').eq('id',orderId).eq('org_id',state.orgId).maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error('تعذر العثور على الأوردر في قاعدة البيانات الحالية أو لا توجد صلاحية لقراءته.');
+  return data;
+ };
  const queueKey=sniperStatusQueueKey(orderId);
  const existing=await sniperDbGet('statusQueue',queueKey);
  if(existing){
   if(['conflict','blocked'].includes(existing.syncState)){
-   const {data:latest,error}=await state.sb.from('orders').select('id,status,updated_at').eq('id',orderId).maybeSingle();
-   if(error)throw error;if(!latest)throw new Error('تعذر قراءة الحالة الحالية من الخادم.');
+   const latest=await readServerOrder();
    await sniperDbDelete('statusQueue',queueKey);
-   order.status=latest.status;delete order._sniperOfflinePending;
+   Object.assign(order,latest);delete order._sniperOfflinePending;
   }else{
    await sniperSyncPendingStatusChanges(true,orderId);
    const left=await sniperDbGet('statusQueue',queueKey);
    if(left)throw new Error(left.lastError||'يوجد تغيير حالة مؤجل. اضغط مزامنة الآن قبل إجراء تغيير جديد.');
   }
  }
- const oldStatus=order.status;
- if(oldStatus===newStatus){toast('الحالة لم تتغير؛ الأوردر بالفعل '+(statusNames[newStatus]||newStatus));return}
- try{await rpc('set_order_status',{p_order_id:orderId,p_status:newStatus})}
- catch(err){
+ // Read the authoritative server value; do not decide from possibly stale UI memory.
+ let serverOrder=await readServerOrder();
+ if(serverOrder.status===newStatus){
+  Object.assign(order,serverOrder);delete order._sniperOfflinePending;
+  toast('تم التأكد من قاعدة البيانات: الأوردر بالفعل «'+(statusNames[newStatus]||newStatus)+'».');
+  return;
+ }
+ try{
+  await rpc('set_order_status',{p_order_id:orderId,p_status:newStatus});
+ }catch(err){
   if(sniperIsNetworkError(err)){await sniperQueueOrderStatus(orderId,newStatus,order);return}
   const detail=[err.message,err.code?'Code: '+err.code:'',err.details||'',err.hint||''].filter(Boolean).join(' · ');
   throw new Error('رفض الخادم حفظ حالة الأوردر: '+detail);
  }
- order.status=newStatus;order.updated_at=new Date().toISOString();delete order._sniperOfflinePending;
- toast('تم إرسال الحالة وحفظها على الخادم: '+(statusNames[newStatus]||newStatus));
- try{
-  const {data,error}=await state.sb.from('orders').select('id,status,updated_at').eq('id',orderId).maybeSingle();
-  if(error)throw error;
-  if(data&&data.status!==newStatus){order.status=data.status;throw new Error('الخادم أعاد الحالة '+(statusNames[data.status]||data.status)+' بدلاً من الحالة المطلوبة.')}
-  if(data)Object.assign(order,data);
- }catch(verifyError){
-  if(verifyError.message?.includes('بدلاً من الحالة المطلوبة'))throw verifyError;
-  console.warn('SNIPER status verification:',verifyError);
-  toast('تم إرسال التحديث بنجاح، لكن تعذر إعادة قراءة الحالة للتحقق. استخدم تحديث الشاشة للمراجعة.',true);
+ // A 204 RPC response only means the function call returned. Confirm the row itself.
+ serverOrder=await readServerOrder();
+ if(serverOrder.status!==newStatus){
+  Object.assign(order,serverOrder);delete order._sniperOfflinePending;
+  throw new Error('لم يتم اعتماد الحالة المطلوبة. الحالة الموجودة فعليًا على الخادم هي «'+(statusNames[serverOrder.status]||serverOrder.status)+'». لم نعرض التغيير على أنه ناجح.');
  }
+ Object.assign(order,serverOrder);delete order._sniperOfflinePending;
+ toast('تم حفظ الحالة وتأكيدها من قاعدة البيانات: '+(statusNames[serverOrder.status]||serverOrder.status));
+ return serverOrder;
 }
 function statusForm(orderId){
  const o=state.orders.find(x=>x.id===orderId);if(!o)throw new Error('الأوردر غير موجود. حدّث القائمة وحاول مرة أخرى.');
  const opts=['inquiry','quoted','approved','design','proof_approval','production','quality_check','ready','delivered','invoiced','cancelled'].map(s=>'<option value="'+s+'" '+(o.status===s?'selected':'')+'>'+(statusNames[s]||s)+'</option>').join('');
  const body='<div class="notice">الحالة الحالية: <b>'+(statusNames[o.status]||o.status)+'</b></div><div class="field"><label>الحالة الجديدة</label><select name="status" required>'+opts+'</select></div><div class="status-save-help">أونلاين: تحفظ مباشرة على الخادم. أوفلاين: تحفظ محليًا كعملية معلقة وتُرسل تلقائيًا عند عودة الاتصال.</div>';
- const submit=async fd=>{await saveOrderStatusToServer(orderId,String(fd.get('status')||''))};submit.allowOfflineQueue=true;openModal('تحديث حالة الطلب #'+esc(o.order_no),body,submit);
+ const submit=async fd=>{await saveOrderStatusToServer(orderId,String(fd.get('status')||''))};submit.allowOfflineQueue=true;submit.disableDraft=true;openModal('تحديث حالة الطلب #'+esc(o.order_no),body,submit);
 }
 
 
@@ -2440,7 +2450,7 @@ function liteStatusForm(id){
  const body='<div class="notice">الأوردر: <b>'+esc(o.order_no)+'</b> · الحالة الحالية: <b>'+(statusNames[o.status]||o.status)+'</b></div>'+
   '<div class="field"><label>الحالة الجديدة</label><select name="status" required>'+opts+'</select></div>'+
   '<div class="status-save-help">أونلاين: تحفظ مباشرة على الخادم. أوفلاين: تُحفظ محليًا في قائمة انتظار وتُرسل تلقائيًا عند عودة الاتصال.</div>';
- const submit=async fd=>{await saveOrderStatusToServer(id,String(fd.get('status')||''))};submit.allowOfflineQueue=true;
+ const submit=async fd=>{await saveOrderStatusToServer(id,String(fd.get('status')||''))};submit.allowOfflineQueue=true;submit.disableDraft=true;
  openModal('تحديث حالة الأوردر #'+esc(o.order_no),body,submit);
 }
 
