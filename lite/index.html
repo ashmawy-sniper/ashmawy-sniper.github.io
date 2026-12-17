@@ -54,7 +54,9 @@ footer{text-align:center;color:#8494aa;font-size:10px;padding:18px}
 
 <section id="activateView" class="panel login hidden">
  <div class="brand"><img src="../assets/sniper-logo.svg" alt=""><div><strong>تفعيل SNIPER Lite</strong><small>تهيئة المالك الأول</small></div></div>
- <p class="muted">هذا الحساب غير مرتبط بالمنظومة بعد. المالك الأول فقط يستخدم كود التفعيل لمرة واحدة. الموظفون تتم إضافتهم بواسطة المالك.</p>
+ <p class="muted">هذا الحساب غير مرتبط بالمنظومة بعد. المالك الأول فقط يستخدم كود التفعيل لمرة واحدة. الموظفون تتم إضافتهم بواسطة المالك باستخدام معرف المستخدم.</p>
+ <div class="field"><label>معرف حسابك لإرساله للمالك عند الحاجة</label><input id="activationUid" readonly></div>
+ <button class="btn secondary" id="copyActivationUid" type="button">نسخ معرف المستخدم</button>
  <div class="field"><label>كود تفعيل المالك</label><input id="setupCode" autocomplete="off" placeholder="أدخل كود التفعيل"></div>
  <button class="btn" id="activateBtn">تفعيل حساب المالك</button>
  <div id="activateMsg" class="notice hidden"></div>
@@ -167,9 +169,7 @@ async function boot(session){
  const {data:members,error}=await sb.from("lite_memberships").select("org_id,role,is_active").eq("user_id",session.user.id).eq("is_active",true);
  if(error)throw error;
  if(!members?.length){
-  const {data:setup}=await sb.from("lite_setup_state").select("claimed_at").limit(1);
-  // The setup-state table has no client read policy; the RPC decides whether first-owner claim is still open.
-  $("myUid").value=session.user.id; $("activateView").dataset.firstLogin="true";
+  $("myUid").value=session.user.id; $("activationUid").value=session.user.id; $("activateView").dataset.firstLogin="true";
   $("activateView").querySelector("p").textContent="لو ده أول حساب للمالك، أدخل كود التفعيل لمرة واحدة. لو أنت موظف، ابعت معرف المستخدم للمالك لإضافتك.";
   $("authView").classList.add("hidden");$("activateView").classList.remove("hidden");$("appView").classList.add("hidden");$("deniedView").classList.add("hidden");$("logoutBtn").classList.remove("hidden");
   $("activateBtn").textContent="تفعيل حساب المالك";
@@ -198,6 +198,7 @@ $("signUpBtn").onclick=async()=>{
  if(error){msg("authMsg",error.message,true);return;}
  if(data.session){await boot(data.session);}else{msg("authMsg","تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول لتفعيل المالك أو انتظار إضافتك من المالك.");}
 };
+$("copyActivationUid").onclick=async()=>{await navigator.clipboard.writeText($("activationUid").value);notify("تم نسخ معرف المستخدم");};
 $("activateBtn").onclick=async()=>{
  const code=$("setupCode").value.trim();
  if(!code){msg("activateMsg","اكتب كود التفعيل.",true);return;}
