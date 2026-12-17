@@ -223,7 +223,7 @@ async function reloadAll(){
   const [customers,orders,payments,balances]=await Promise.all([
    query("lite_customers","id,customer_name,phone,email,address,tax_number,notes,created_at"),
    query("lite_orders","id,customer_id,order_no,order_date,due_date,status,order_total,description,notes,created_at"),
-   can(["owner","admin","sales","accounting"])?query("lite_customer_payments","id,customer_id,payment_date,amount,method,reference,notes"):Promise.resolve([]),
+   can(["owner","admin","sales","accounting","viewer"])?query("lite_customer_payments","id,customer_id,payment_date,amount,method,reference,notes"):Promise.resolve([]),
    query("lite_customer_account_summary","id,customer_name,phone,orders_total,paid_total,outstanding_balance,orders_count")
   ]);
   state.customers=customers.sort((a,b)=>a.customer_name.localeCompare(b.customer_name,"ar"));
