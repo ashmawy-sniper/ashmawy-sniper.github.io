@@ -184,7 +184,7 @@ const SUPABASE_URL = "https://dudxaurqferdqiahcpjy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DPQZhe_ZbocidytBAJmTCA_B93IP1xI";
 const sb = createClient(SUPABASE_URL,SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-const state={session:null,user:null,orgId:null,role:null,customers:[],orders:[],items:[],payments:[],balances:[],tab:"orders"};
+const state={session:null,user:null,orgId:null,role:null,customers:[],orders:[],items:[],payments:[],balances:[],tab:"orders",orderFilter:"open",expandedCustomerId:null};
 const roleNames={owner:"مالك المنظومة",admin:"مدير",sales:"مبيعات",accounting:"حسابات",viewer:"مشاهدة فقط"};
 const statusNames={new:"جديد",confirmed:"مؤكد",in_progress:"قيد التنفيذ",ready:"جاهز",delivered:"تم التسليم",cancelled:"ملغي"};
 const currency=n=>new Intl.NumberFormat("ar-EG",{style:"currency",currency:"EGP",maximumFractionDigits:2}).format(Number(n||0));
@@ -247,7 +247,7 @@ $("copyUid").onclick=async()=>{await navigator.clipboard.writeText($("myUid").va
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 function setTab(tab){
- state.tab=tab;
+ state.tab=tab;$("quickAddBtn").classList.remove("hidden");$("quickAddBtn").textContent=tab==="customers"?"＋ عميل جديد":tab==="accounts"?"＋ دفعة عامة":"＋ أوردر جديد";
  for(const n of ["orders","customers","accounts"]){$(n+"Tab").classList.toggle("hidden",n!==tab);}
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  if(tab==="customers")renderCustomers();if(tab==="orders")renderOrders();if(tab==="accounts")renderAccounts();
@@ -255,45 +255,84 @@ function setTab(tab){
 async function reloadAll(){
  try{
   const [customers,orders,payments,balances]=await Promise.all([
-   query("lite_customers","id,customer_name,phone,email,address,tax_number,notes,created_at"),
-   query("lite_orders","id,customer_id,order_no,order_date,due_date,status,order_total,description,notes,created_at"),
-   can(["owner","admin","sales","accounting","viewer"])?query("lite_customer_payments","id,customer_id,payment_date,amount,method,reference,notes"):Promise.resolve([]),
-   query("lite_customer_account_summary","id,customer_name,phone,orders_total,paid_total,outstanding_balance,orders_count")
+   query("lite_customers","id,customer_name,company_name,phone,phone2,email,address,tax_number,notes,created_at"),
+   query("lite_orders","id,customer_id,order_no,order_date,due_date,status,service_type,discount_amount,order_total,description,notes,created_at"),
+   can(["owner","admin","sales","accounting","viewer"])?query("lite_customer_payments","id,customer_id,order_id,payment_date,amount,method,reference,notes"):Promise.resolve([]),
+   query("lite_customer_account_summary","id,customer_name,company_name,phone,phone2,orders_total,paid_total,outstanding_balance,orders_count")
   ]);
   state.customers=customers.sort((a,b)=>a.customer_name.localeCompare(b.customer_name,"ar"));
   state.orders=orders.sort((a,b)=>new Date(b.order_date)-new Date(a.order_date));
   state.payments=payments.sort((a,b)=>new Date(b.payment_date)-new Date(a.payment_date));
   state.balances=balances.sort((a,b)=>Number(b.outstanding_balance)-Number(a.outstanding_balance));
   renderOrders();renderCustomers();renderAccounts();
+  $("quickAddBtn").classList.remove("hidden");
+  $("quickAddBtn").textContent=state.tab==="customers"?"＋ عميل جديد":state.tab==="accounts"?"＋ دفعة عامة":"＋ أوردر جديد";
  }catch(e){notify("تعذر تحميل البيانات: "+e.message,true);}
 }
 function statusBadge(status){const c=status==="delivered"?"green":status==="cancelled"?"red":status==="ready"?"amber":"";return '<span class="badge '+c+'">'+esc(statusNames[status]||status)+'</span>';}
-function renderOrders(){
- const q=$("orderSearch").value.trim().toLowerCase(),st=$("orderStatus").value;
- const list=state.orders.filter(o=>(!st||o.status===st)&&(!q||o.order_no.toLowerCase().includes(q)||(state.customers.find(c=>c.id===o.customer_id)?.customer_name||"").toLowerCase().includes(q)));
- $("mOrders").textContent=state.orders.length;
- $("mActive").textContent=state.orders.filter(o=>!["delivered","cancelled"].includes(o.status)).length;
- $("mSales").textContent=currency(state.orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+Number(o.order_total),0));
- $("mPaid").textContent=currency(state.payments.reduce((s,p)=>s+Number(p.amount),0));
- if(!list.length){$("ordersTable").innerHTML='<div class="empty">لا توجد طلبات مطابقة. ابدأ بإنشاء أول طلب.</div>';return;}
- $("ordersTable").innerHTML='<table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>التاريخ</th><th>التسليم</th><th>القيمة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>'+list.map(o=>{
- const c=state.customers.find(x=>x.id===o.customer_id);
- const editable=can(["owner","admin","sales"]);
- return '<tr><td>'+esc(o.order_no)+'</td><td>'+esc(c?.customer_name||"—")+'</td><td>'+dateFmt(o.order_date)+'</td><td>'+dateFmt(o.due_date)+'</td><td>'+currency(o.order_total)+'</td><td>'+statusBadge(o.status)+'</td><td><div class="actions"><button class="btn secondary" data-view-order="'+o.id+'">عرض</button>'+(editable?'<button class="btn ghost" data-status-order="'+o.id+'">الحالة</button>':"")+'</div></td></tr>';
- }).join("")+'</tbody></table>';
- $("ordersTable").querySelectorAll("[data-view-order]").forEach(b=>b.onclick=()=>viewOrder(b.dataset.viewOrder));
- $("ordersTable").querySelectorAll("[data-status-order]").forEach(b=>b.onclick=()=>changeStatus(b.dataset.statusOrder));
+function localToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function orderPaymentTotal(orderId){return state.payments.filter(p=>p.order_id===orderId).reduce((s,p)=>s+Number(p.amount||0),0);}
+function nums(total,paid,due){
+ return '<div class="nums"><div><small>الإجمالي</small><b>'+currency(total)+'</b></div><div><small>المدفوع</small><b style="color:var(--green)">'+currency(paid)+'</b></div><div><small>المتبقي</small><b style="color:var(--red)">'+currency(due)+'</b></div></div>';
 }
-$("orderSearch").oninput=renderOrders;$("orderStatus").onchange=renderOrders;
+function isLateOrder(o){return !!o.due_date && o.due_date<localToday() && !["delivered","cancelled"].includes(o.status);}
+function renderOrders(){
+ const q=$("orderSearch").value.trim().toLowerCase();
+ const filters=[["open","غير مكتملة"],["late","متأخرة"],["done","مكتملة"],["all","الكل"]];
+ const open=state.orders.filter(o=>!["delivered","cancelled"].includes(o.status));
+ const late=state.orders.filter(isLateOrder);
+ const complete=state.orders.filter(o=>o.status==="delivered");
+ const counts={open:open.length,late:late.length,done:complete.length,all:state.orders.length};
+ $("mActive").textContent=open.length.toLocaleString("ar-EG");
+ $("mLate").textContent=late.length.toLocaleString("ar-EG");
+ $("mDue").textContent=currency(state.balances.reduce((s,c)=>s+Number(c.outstanding_balance||0),0));
+ $("orderFilters").innerHTML=filters.map(([v,label])=>'<button type="button" data-order-filter="'+v+'" class="'+(state.orderFilter===v?"active":"")+'">'+label+' ('+counts[v]+')</button>').join("");
+ $("orderFilters").querySelectorAll("[data-order-filter]").forEach(b=>b.onclick=()=>{state.orderFilter=b.dataset.orderFilter;renderOrders();});
+ const filtered=state.orders.filter(o=>{
+  const done=o.status==="delivered",lateFlag=isLateOrder(o);
+  const filterOK=state.orderFilter==="all" || (state.orderFilter==="open"&&!done&&o.status!=="cancelled") || (state.orderFilter==="late"&&lateFlag) || (state.orderFilter==="done"&&done);
+  const c=state.customers.find(x=>x.id===o.customer_id);
+  const search=[o.order_no,o.description,o.service_type,c?.customer_name,c?.company_name].join(" ").toLowerCase();
+  return filterOK&&(!q||search.includes(q));
+ }).sort((a,b)=>String(a.due_date||"9999").localeCompare(String(b.due_date||"9999")));
+ if(!filtered.length){$("ordersTable").innerHTML='<div class="empty">لا توجد أوردرات في هذا التصنيف.</div>';return;}
+ $("ordersTable").innerHTML=filtered.map(o=>{
+  const c=state.customers.find(x=>x.id===o.customer_id);
+  const paid=orderPaymentTotal(o.id),remaining=Number(o.order_total)-paid;
+  const done=o.status==="delivered",lateFlag=isLateOrder(o);
+  const dueLabel=done?"تم التسليم":!o.due_date?"بدون موعد":lateFlag?"متأخر":o.due_date===localToday()?"التسليم اليوم":"التسليم: "+dateFmt(o.due_date);
+  const dueClass=done?"ok":lateFlag?"late":o.due_date===localToday()?"today":"";
+  const editable=can(["owner","admin","sales"]),canPay=can(["owner","admin","accounting"]);
+  return '<article class="order-card"><div class="card-top"><div><div class="card-title">#'+esc(o.order_no)+' · '+esc(c?.customer_name||"عميل غير معروف")+'</div><div class="card-sub">'+esc(o.service_type||"خدمة")+'</div></div><span class="due-tag '+dueClass+'">'+dueLabel+'</span></div>'+
+   '<div class="card-meta">'+esc(o.description||"")+'<br>تاريخ الطلب: '+dateFmt(o.order_date)+' · التسليم: '+dateFmt(o.due_date)+'</div>'+
+   nums(Number(o.order_total),paid,remaining)+
+   '<div class="card-meta">الحالة: '+statusBadge(o.status)+(Number(o.discount_amount||0)>0?' · الخصم: '+currency(o.discount_amount):"")+'</div>'+
+   '<div class="actions" style="margin-top:9px">'+
+   (canPay?'<button class="btn secondary" data-pay-order="'+o.id+'">＋ دفعة</button>':"")+
+   (editable?'<button class="btn ghost" data-edit-order="'+o.id+'">تعديل</button>':"")+
+   (editable?'<button class="btn ghost" data-status-order="'+o.id+'">'+(done?"إعادة فتح":"تم التسليم ✓")+'</button>':"")+
+   '<button class="btn ghost" data-view-order="'+o.id+'">التفاصيل</button></div></article>';
+ }).join("");
+ $("ordersTable").querySelectorAll("[data-view-order]").forEach(b=>b.onclick=()=>viewOrder(b.dataset.viewOrder));
+ $("ordersTable").querySelectorAll("[data-edit-order]").forEach(b=>b.onclick=()=>orderDialog(b.dataset.editOrder));
+ $("ordersTable").querySelectorAll("[data-status-order]").forEach(b=>b.onclick=()=>changeStatus(b.dataset.statusOrder));
+ $("ordersTable").querySelectorAll("[data-pay-order]").forEach(b=>b.onclick=()=>paymentDialog(state.orders.find(o=>o.id===b.dataset.payOrder)?.customer_id,b.dataset.payOrder));
+}
+$("orderSearch").oninput=renderOrders;
 function renderCustomers(){
  const q=$("customerSearch").value.trim().toLowerCase();
- const list=state.balances.filter(c=>(c.customer_name+" "+(c.phone||"")).toLowerCase().includes(q));
- if(!list.length){$("customersTable").innerHTML='<div class="empty">لا يوجد عملاء حتى الآن.</div>';return;}
- $("customersTable").innerHTML='<table><thead><tr><th>العميل</th><th>الهاتف</th><th>عدد الطلبات</th><th>قيمة الطلبات</th><th>المتبقي</th><th>إجراء</th></tr></thead><tbody>'+list.map(c=>'<tr><td>'+esc(c.customer_name)+'</td><td>'+esc(c.phone||"—")+'</td><td>'+c.orders_count+'</td><td>'+currency(c.orders_total)+'</td><td><strong>'+currency(c.outstanding_balance)+'</strong></td><td><div class="actions"><button class="btn secondary" data-statement="'+c.id+'">كشف الحساب</button>'+(can(["owner","admin","sales"])?'<button class="btn ghost" data-edit-customer="'+c.id+'">تعديل</button>':"")+'</div></td></tr>').join("")+'</tbody></table>';
- $("customersTable").querySelectorAll("[data-statement]").forEach(b=>b.onclick=()=>{setTab("accounts");$("statementCustomer").value=b.dataset.statement;loadStatement();});
+ const list=state.balances.filter(c=>(c.customer_name+" "+(c.company_name||"")+" "+(c.phone||"")+" "+(c.phone2||"")).toLowerCase().includes(q));
+ if(!list.length){$("customersTable").innerHTML='<div class="empty">لا يوجد عملاء حتى الآن. أضف أول عميل للبدء.</div>';return;}
+ $("customersTable").innerHTML=list.map(c=>'<article class="customer-card"><div class="card-top"><div><div class="card-title">'+esc(c.customer_name)+'</div><div class="card-sub">'+esc(c.company_name||"")+'</div></div><span class="badge">'+c.orders_count+' أوردر</span></div>'+
+  '<div class="card-meta">'+(c.phone?"☎ "+esc(c.phone):"")+(c.phone2?" · "+esc(c.phone2):"")+(c.address?"<br>"+esc(c.address):"")+'</div>'+
+  '<div class="card-meta">المتبقي على العميل: <strong style="color:'+(Number(c.outstanding_balance)>0?'var(--red)':'var(--green)')+'">'+currency(c.outstanding_balance)+'</strong></div>'+
+  '<div class="actions" style="margin-top:9px">'+(can(["owner","admin","sales"])?'<button class="btn ghost" data-edit-customer="'+c.id+'">تعديل</button><button class="btn secondary" data-new-order-customer="'+c.id+'">＋ أوردر</button>':"")+'<button class="btn ghost" data-customer-statement="'+c.id+'">كشف الحساب</button></div></article>').join("");
  $("customersTable").querySelectorAll("[data-edit-customer]").forEach(b=>b.onclick=()=>customerDialog(b.dataset.editCustomer));
+ $("customersTable").querySelectorAll("[data-new-order-customer]").forEach(b=>b.onclick=()=>orderDialog(null,b.dataset.newOrderCustomer));
+ $("customersTable").querySelectorAll("[data-customer-statement]").forEach(b=>b.onclick=()=>{setTab("accounts");loadStatement(b.dataset.customerStatement);});
 }
 $("customerSearch").oninput=renderCustomers;
+
 function openDialog(title,body,onSubmit,submitText="حفظ"){
  $("dlgTitle").textContent=title;$("dlgBody").innerHTML=body;$("dlgSubmit").textContent=submitText;
  $("dlg").showModal();
