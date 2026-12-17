@@ -1,5 +1,5 @@
 name: Deploy SNIPER ERP to GitHub Pages
-run-name: Publish SNIPER ERP v3.18 · four themes & contrast · ${{ github.sha }}
+run-name: Publish SNIPER ERP v3.19 · fix CSS rendering · ${{ github.sha }}
 
 on:
   push:
