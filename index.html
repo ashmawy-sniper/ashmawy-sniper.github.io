@@ -1899,7 +1899,7 @@ function renderLiteOrders(){
   const invoiceActions=invoice?
    '<button type="button" class="lite-action-btn" data-lite-view="'+invoice.id+'">عرض الفاتورة</button>'+
    '<button type="button" class="lite-action-btn lite-action-whatsapp" data-lite-wa="'+invoice.id+'">واتساب PDF</button>'+
-   (can(['owner','admin','accounting'])&&paid<=0?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-invoice="'+invoice.id+'">حذف الفاتورة</button>':''):
+   (can(['owner','admin','accounting'])&&invoice.status!=='void'?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-invoice="'+invoice.id+'">إلغاء وعكس الحسابات</button>':''):
    (can(['owner','admin','accounting'])&&total>0?'<button type="button" class="lite-action-btn" data-lite-issue="'+o.id+'">إصدار فاتورة</button>':'');
   const details=items.map(i=>esc(i.description)+' · '+num(i.quantity)+' '+esc(i.unit)).join('<br>');
   return '<article class="lite-order-card">'+
