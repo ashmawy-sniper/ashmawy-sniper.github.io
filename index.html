@@ -1650,6 +1650,7 @@ function applyRoleVisibility(){
 }
 async function boot(session){state.user=session.user;const {data:ms,error}=await state.sb.from('org_memberships').select('org_id,role,branch_id').eq('user_id',session.user.id);if(error)throw error;if(!ms?.length){$('company-workspace').classList.add('hidden');$('mode-select').classList.add('hidden');$('lite-mode').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('auth-screen').classList.remove('hidden');$('login-screen').classList.remove('hidden');msgLogin('تم التحقق من كلمة المرور، لكن هذا الحساب غير مضاف إلى مؤسسة SNIPER. اطلب من المالك إضافته من المستخدمين والصلاحيات.');return}
 state.orgId=ms[0].org_id;state.role=ms.some(x=>x.role==='owner')?'owner':ms.some(x=>x.role==='admin')?'admin':ms[0].role;state.branchId=ms[0].branch_id;
+void sniperRefreshDraftCount();if(navigator.onLine)void sniperSyncPendingStatusChanges(true);
 applyRoleVisibility();
 const {data:org}=await state.sb.from('organizations').select('name,currency_code').eq('id',state.orgId).single();
 state.branches=await q('branches');const remembered=localStorage.getItem('sniper_active_branch');if(ms.some(x=>x.branch_id===null)){state.branchId=state.branches.some(b=>b.id===remembered)?remembered:(state.branches[0]?.id||null)}else{state.branchId=ms[0].branch_id}
