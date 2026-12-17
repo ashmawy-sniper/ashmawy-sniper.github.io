@@ -920,7 +920,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <div class="hero-chips"><span>إدارة الطلبات</span><span>التصميم والإنتاج</span><span>المخزون والتكلفة</span><span>الفواتير والتقارير</span></div>
 </div>
  <div class="grid">
-  <div class="card metric"><small>الطلبات غير المغلقة</small><strong id="m-orders">—</strong><em>استفسار حتى جاهز للتسليم</em></div>
+  <div class="card metric"><small>الأوردرات المفتوحة</small><strong id="m-orders">—</strong><em>حتى التسليم أو الإلغاء، حتى بعد إصدار الفاتورة</em></div>
   <div class="card metric"><small>طلبات قيد الإنتاج</small><strong id="m-production">—</strong><em>أوامر تشغيل نشطة</em></div>
   <div class="card metric"><small>أصناف المخزون</small><strong id="m-materials">—</strong><em>مواد فعالة مسجلة</em></div>
   <div class="card metric"><small>مستحقات العملاء</small><strong id="m-outstanding">—</strong><em>جنيه مصري</em></div>
@@ -1243,13 +1243,14 @@ $('save-branch').onclick=()=>{state.branchId=$('branch-select').value||null;if(s
 state.sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){state.user=null;state.orgId=null;state.role=null;state.branchId=null;state.mode='choose';$('company-workspace').classList.add('hidden');$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('lite-mode').classList.add('hidden');$('mode-select').classList.add('hidden');$('switch-mode').classList.add('hidden');$('auth-screen').classList.remove('hidden');$('login-screen').classList.remove('hidden');$('logout').classList.add('hidden')}});
 const initial=await state.sb.auth.getSession();if(initial.data.session){try{await boot(initial.data.session)}catch(e){msgLogin(e.message)}}
 
+function isOrderOpen(o){return !['delivered','cancelled'].includes(String(o?.status||''))}
 async function loadDashboard(){
  if(!state.orgId)return;
  try{
   const [orders,prod,materials,invoices,payments,outs,deliveries]=await Promise.all([
    q('orders'),q('production_jobs'),q('materials'),q('invoices'),q('payments'),q('outsourcing_jobs'),q('deliveries')
   ]);
-  const open=orders.filter(x=>!['delivered','invoiced','cancelled'].includes(x.status));
+  const open=orders.filter(isOrderOpen);
   const activeProd=prod.filter(x=>['queued','running','paused'].includes(x.status));
   const totalInvoices=invoices.filter(x=>x.status!=='void').reduce((a,x)=>a+Number(x.total||0),0);
   const collected=payments.reduce((a,x)=>a+Number(x.amount||0),0);
@@ -1719,7 +1720,28 @@ function liteOrderValue(id){return state.orderItems.filter(i=>i.order_id===id).r
 function litePhone(phone){let n=String(phone||'').replace(/\D/g,'');if(n.startsWith('0'))n='20'+n.slice(1);else if(n&&!n.startsWith('20'))n='20'+n;return n}
 async function loadLiteMode(){if(!state.orgId)return;$('lite-org').textContent=$('side-org').textContent||'SNIPER';try{const [customers,orders,items,services]=await Promise.all([q('customers'),q('orders','*,customers(name,phone)'),q('order_items'),q('services')]);state.customers=customers;state.orders=orders;state.orderItems=items;state.services=services;state.liteFinanceAvailable=true;try{state.invoices=await q('invoices')}catch(e){state.invoices=[];state.liteFinanceAvailable=false}try{state.payments=await q('payments')}catch(e){state.payments=[];state.liteFinanceAvailable=false}renderLiteMode()}catch(e){$('lite-orders-list').innerHTML='<div class="lite-empty">تعذر تحميل بيانات المتابعة: '+esc(e.message)+'</div>';toast('تعذر تحميل بيانات المتابعة: '+e.message,true)}}
 function liteInvoiceTotals(){const a=state.invoices.filter(i=>['issued','partially_paid','paid'].includes(i.status)),total=a.reduce((s,i)=>s+Number(i.total||0),0),paid=a.reduce((s,i)=>s+litePaid(i.id),0);return {total,paid,due:Math.max(0,total-paid)}}
-function renderLiteMode(){const open=state.orders.filter(o=>!['delivered','invoiced','cancelled'].includes(o.status)),today=new Date().toISOString().slice(0,10),late=state.orders.filter(o=>o.due_date&&o.due_date<today&&!['delivered','invoiced','cancelled'].includes(o.status)),tot=liteInvoiceTotals();$('lite-open-count').textContent=num(open.length);$('lite-late-count').textContent=num(late.length);$('lite-outstanding').textContent=state.liteFinanceAvailable?liteMoney(tot.due):'—';$('lite-invoice-total').textContent=state.liteFinanceAvailable?liteMoney(tot.total):'غير متاح';$('lite-paid-total').textContent=state.liteFinanceAvailable?liteMoney(tot.paid):'غير متاح';$('lite-due-total').textContent=state.liteFinanceAvailable?liteMoney(tot.due):'غير متاح';const alerts=[];for(const o of state.orders.filter(o=>o.due_date&&!['delivered','invoiced','cancelled'].includes(o.status))){const c=state.customers.find(x=>x.id===o.customer_id),d=Math.round((new Date(o.due_date+'T00:00:00')-new Date(today+'T00:00:00'))/86400000);if(d<0)alerts.push({late:true,text:'تأخير: '+(c?.name||'عميل')+' · أوردر '+o.order_no+' متأخر '+Math.abs(d)+' يوم'});else if(d<=2)alerts.push({late:false,text:'موعد قريب: '+(c?.name||'عميل')+' · أوردر '+o.order_no+' · '+(d===0?'التسليم اليوم':d===1?'غدًا':'خلال يومين')})}$('lite-alerts').innerHTML=alerts.length?alerts.slice(0,8).map(a=>'<div class="lite-alert '+(a.late?'late':'')+'">'+esc(a.text)+'</div>').join(''):'<div class="lite-alert ok">لا توجد تنبيهات تسليم عاجلة حاليًا.</div>';renderLiteOrders();renderLiteCustomers();renderLiteAccounts()}
+function renderLiteMode(){
+ const open=state.orders.filter(isOrderOpen);
+ const today=new Date().toISOString().slice(0,10);
+ const late=open.filter(o=>o.due_date&&o.due_date<today);
+ const totals=liteInvoiceTotals();
+ $('lite-open-count').textContent=num(open.length);
+ $('lite-late-count').textContent=num(late.length);
+ $('lite-outstanding').textContent=state.liteFinanceAvailable?liteMoney(totals.due):'—';
+ $('lite-invoice-total').textContent=state.liteFinanceAvailable?liteMoney(totals.total):'غير متاح';
+ $('lite-paid-total').textContent=state.liteFinanceAvailable?liteMoney(totals.paid):'غير متاح';
+ $('lite-due-total').textContent=state.liteFinanceAvailable?liteMoney(totals.due):'غير متاح';
+ const alerts=[];
+ for(const o of open.filter(o=>o.due_date)){
+  const c=state.customers.find(x=>x.id===o.customer_id);
+  const days=Math.round((new Date(o.due_date+'T00:00:00')-new Date(today+'T00:00:00'))/86400000);
+  if(days<0)alerts.push({late:true,text:'متأخر: '+(c?.name||'عميل')+' · أوردر '+o.order_no+' متأخر '+Math.abs(days)+' يوم'});
+  else if(days<=2)alerts.push({late:false,text:'موعد قريب: '+(c?.name||'عميل')+' · أوردر '+o.order_no+' · '+(days===0?'التسليم اليوم':days===1?'غدًا':'خلال يومين')});
+ }
+ $('lite-alerts').innerHTML=alerts.length?alerts.slice(0,8).map(a=>'<div class="lite-alert '+(a.late?'late':'')+'">'+esc(a.text)+'</div>').join(''):'<div class="lite-alert ok">لا توجد تنبيهات تسليم عاجلة حاليًا.</div>';
+ renderLiteOrders();renderLiteCustomers();renderLiteAccounts();
+}
+
 let liteOrderFilter='open';
 function renderLiteOrders(){
  const term=$('lite-order-search').value.trim().toLowerCase(),today=new Date().toISOString().slice(0,10),filters=[['open','مفتوحة'],['late','متأخرة'],['done','تم التسليم'],['all','الكل']],count={open:0,late:0,done:0,all:state.orders.length};
