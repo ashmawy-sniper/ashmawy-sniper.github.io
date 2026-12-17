@@ -1,5 +1,5 @@
 name: Deploy SNIPER ERP to GitHub Pages
-run-name: Publish SNIPER ERP v3.21 · integrated brand mark · ${{ github.sha }}
+run-name: Publish SNIPER ERP v3.22 · fix early session filter initialization · ${{ github.sha }}
 
 on:
   push:
