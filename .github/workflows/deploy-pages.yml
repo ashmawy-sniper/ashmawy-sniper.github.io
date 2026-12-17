@@ -1,5 +1,5 @@
 name: Deploy SNIPER ERP to GitHub Pages
-run-name: Publish SNIPER ERP v3.24 · voice search in quick workspace · ${{ github.sha }}
+run-name: Publish SNIPER ERP v3.25 · restore shared modal save button · ${{ github.sha }}
 
 on:
   push:
