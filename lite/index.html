@@ -489,10 +489,17 @@ function paymentDialog(customerId,orderId=null){
 }
 $("newPaymentBtn").onclick=()=>{
  if(!state.customers.length){notify("أضف عميلًا أولًا",true);return;}
- const body='<div class="field"><label>العميل *</label><select name="customer_id" required>'+state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.customer_name)+'</option>').join("")+'</select></div>';
- openDialog("دفعة عامة على حساب عميل",body,async f=>{const id=f.get("customer_id");$("dlg").close();paymentDialog(id,null);});
+ const body='<div class="formgrid"><div class="field wide"><label>العميل *</label><select name="customer_id" required>'+state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.customer_name)+'</option>').join("")+'</select></div>'+
+ '<div class="field"><label>المبلغ *</label><input name="amount" type="number" min="0.01" step="0.01" required></div>'+
+ '<div class="field"><label>التاريخ</label><input name="payment_date" type="date" value="'+localToday()+'"></div>'+
+ '<div class="field"><label>طريقة الدفع</label><select name="method"><option value="cash">نقدي</option><option value="bank">تحويل بنكي</option><option value="instapay">محفظة إلكترونية / إنستاباي</option><option value="other">شيك / أخرى</option></select></div>'+
+ '<div class="field"><label>رقم مرجعي</label><input name="reference"></div><div class="field wide"><label>ملاحظة</label><textarea name="notes"></textarea></div></div>';
+ openDialog("دفعة عامة على حساب عميل",body,async f=>{
+  const amount=Number(f.get("amount"));if(amount<=0)throw new Error("أدخل مبلغًا صحيحًا");
+  const {error}=await sb.from("lite_customer_payments").insert({org_id:org(),customer_id:f.get("customer_id"),order_id:null,amount,payment_date:f.get("payment_date")||localToday(),method:f.get("method"),reference:f.get("reference"),notes:f.get("notes"),created_by:state.user.id});
+  if(error)throw error;notify("تم تسجيل الدفعة العامة");
+ });
 };
-
 $("exportAccounts").onclick=()=>{
  const rows=[["العميل","الهاتف","عدد الطلبات","إجمالي الطلبات","المحصل","المتبقي"],...state.balances.map(c=>[c.customer_name,c.phone,c.orders_count,c.orders_total,c.paid_total,c.outstanding_balance])];
  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
