@@ -1,10 +1,10 @@
-# SNIPER ERP · Version 3.03
+# SNIPER ERP · Version 3.04
 **Precision in Every Print.**  
 Advertising & Printing Solutions.
 
 Arabic RTL, mobile-first operational ERP for an advertising and printing business.
 
-**Current release: v3.03 (17 December 2026).** Fixes invoice A4 layout alignment and adds attachment upload to payment collection, linked to the customer, invoice and payment. Adds a simple branded invoice, invoice viewer, editable presentation text, and WhatsApp PDF action. Adds modern invoice PDF export and WhatsApp file sharing, private customer document storage, and wallet / InstaPay / bank transfer receipt archiving.
+**Current release: v3.04 (17 December 2026).** Rebuilds the invoice to exact A4 width and removes the flex-based capture wrapper that could shrink it in a narrow browser pane. Fixes invoice A4 layout alignment and adds attachment upload to payment collection, linked to the customer, invoice and payment. Adds a simple branded invoice, invoice viewer, editable presentation text, and WhatsApp PDF action. Adds modern invoice PDF export and WhatsApp file sharing, private customer document storage, and wallet / InstaPay / bank transfer receipt archiving.
 
 ## Live application
 https://ashmawy-sniper.github.io/
