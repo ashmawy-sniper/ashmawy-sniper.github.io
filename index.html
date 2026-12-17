@@ -1813,7 +1813,45 @@ function renderLiteCustomers(){
  }).join(''):'<div class="lite-empty">لا يوجد عملاء يطابقون البحث.</div>';
 }
 
-function renderLiteAccounts(){const term=$('lite-account-search').value.trim().toLowerCase();if(!state.liteFinanceAvailable){$('lite-accounts-list').innerHTML='<div class="lite-empty">صلاحيتك الحالية لا تسمح بعرض الفواتير والتحصيلات.</div>';return}const rows=state.customers.map(c=>{const invs=state.invoices.filter(i=>i.customer_id===c.id&&['issued','partially_paid','paid'].includes(i.status)),total=invs.reduce((s,i)=>s+Number(i.total||0),0),paid=invs.reduce((s,i)=>s+litePaid(i.id),0);return {c,invs,total,paid,due:Math.max(0,total-paid)}}).filter(x=>(x.c.name+' '+(x.c.phone||'')).toLowerCase().includes(term)).sort((a,b)=>b.due-a.due);$('lite-accounts-list').innerHTML=rows.length?rows.map(x=>'<article class="lite-account-card"><div class="lite-card-top"><div><div class="lite-card-title">'+esc(x.c.name)+'</div><div class="lite-card-sub">'+esc(x.c.phone||'')+'</div></div><span class="lite-status '+(x.due>0?'late':'done')+'">'+(x.due>0?'عليه مستحقات':'مسدد')+'</span></div><div class="lite-pills"><div><small>إجمالي الفواتير</small><b>'+liteMoney(x.total)+'</b></div><div><small>المدفوع</small><b style="color:#23734c">'+liteMoney(x.paid)+'</b></div><div><small>المتبقي</small><b style="color:'+(x.due>0?'#a3333b':'#794779')+'">'+liteMoney(x.due)+'</b></div></div>'+(x.invs.length?x.invs.map(i=>'<div class="lite-card-meta" style="border-top:1px solid #eee7ee;padding-top:6px;margin-top:6px">فاتورة '+esc(i.invoice_no)+' · '+date(i.issued_at)+' · '+liteMoney(i.total)+' · '+esc(statusNames[i.status]||i.status)+' <span style="float:left;direction:rtl">'+(can(['owner','admin','accounting'])&&Number(i.total)>litePaid(i.id)?'<button class="lite-secondary" data-lite-pay="'+i.id+'">تحصيل</button>':'')+' <button class="lite-secondary" data-lite-view="'+i.id+'">عرض الفاتورة</button>'+'</span></div>').join(''):'<div class="lite-card-meta">لا توجد فواتير صادرة لهذا العميل.</div>')+'</article>').join(''):'<div class="lite-empty">لا توجد حسابات عملاء.</div>'}
+function renderLiteAccounts(){
+ const term=$('lite-account-search').value.trim().toLowerCase();
+ if(!state.liteFinanceAvailable){$('lite-accounts-list').innerHTML='<div class="lite-empty">صلاحيتك الحالية لا تسمح بعرض الفواتير والتحصيلات.</div>';return}
+ const customers=state.customers.map(customer=>{
+  const invoices=state.invoices.filter(i=>i.customer_id===customer.id&&['issued','partially_paid','paid'].includes(i.status));
+  const total=invoices.reduce((sum,i)=>sum+Number(i.total||0),0);
+  const paid=invoices.reduce((sum,i)=>sum+litePaid(i.id),0);
+  return {customer,invoices,total,paid,due:Math.max(0,total-paid)};
+ }).filter(x=>(x.customer.name+' '+(x.customer.phone||'')).toLowerCase().includes(term))
+  .sort((a,b)=>b.due-a.due);
+ $('lite-accounts-list').innerHTML=customers.length?customers.map(entry=>{
+  const customer=entry.customer;
+  const openOrders=state.orders.filter(o=>o.customer_id===customer.id&&isOrderOpen(o)).length;
+  const invoiceRows=entry.invoices.length?entry.invoices.map(invoice=>{
+   const paid=litePaid(invoice.id),due=Math.max(0,Number(invoice.total)-paid);
+   const label=invoice.status==='issued'?'صادرة':invoice.status==='partially_paid'?'مدفوعة جزئيًا':invoice.status==='paid'?'مسددة':(statusNames[invoice.status]||invoice.status);
+   const voidAction=can(['owner','admin','accounting'])?
+    (paid<=0?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-invoice="'+invoice.id+'">حذف الفاتورة</button>':'<button type="button" class="lite-action-btn" disabled title="لا يمكن حذف فاتورة عليها تحصيل مسجل">عليها تحصيل</button>'):'';
+   const payAction=can(['owner','admin','accounting'])&&due>0?'<button type="button" class="lite-action-btn lite-action-pay" data-lite-pay="'+invoice.id+'">＋ تسجيل تحصيل</button>':'';
+   const phoneAction=customer.phone?'<button type="button" class="lite-action-btn lite-action-whatsapp" data-lite-wa="'+invoice.id+'">واتساب PDF</button>':'<button type="button" class="lite-action-btn" disabled title="أضف رقم هاتف للعميل أولاً">واتساب PDF</button>';
+   return '<div class="lite-invoice-row">'+
+    '<div class="lite-invoice-head"><div><b>'+esc(invoice.invoice_no)+'</b><small>'+date(invoice.issued_at)+' · '+label+'</small></div><strong>'+liteMoney(invoice.total)+'</strong></div>'+
+    '<div class="lite-invoice-values"><span>المدفوع <b>'+liteMoney(paid)+'</b></span><span>المتبقي <b>'+liteMoney(due)+'</b></span></div>'+
+    '<div class="lite-invoice-actions"><button type="button" class="lite-action-btn" data-lite-view="'+invoice.id+'">عرض الفاتورة</button>'+phoneAction+payAction+voidAction+'</div>'+
+   '</div>';
+  }).join(''):'<div class="lite-card-empty">لا توجد فواتير صادرة لهذا العميل.</div>';
+  return '<article class="lite-account-card">'+
+   '<div class="lite-account-customer-head"><div class="lite-account-customer-info"><span class="lite-customer-avatar">'+esc((customer.name||'ع').trim().slice(0,1))+'</span><div><h3>'+esc(customer.name)+'</h3><small>'+esc(customer.phone||'بدون رقم هاتف')+' · '+num(openOrders)+' أوردر مفتوح</small></div></div>'+
+   '<span class="lite-status '+(entry.due>0?'late':'done')+'">'+(entry.due>0?'عليه مستحقات':'مسدد')+'</span></div>'+
+   '<div class="lite-pills"><div><small>إجمالي الفواتير</small><b>'+liteMoney(entry.total)+'</b></div><div><small>المدفوع</small><b>'+liteMoney(entry.paid)+'</b></div><div><small>المتبقي</small><b>'+liteMoney(entry.due)+'</b></div></div>'+
+   '<div class="lite-account-customer-actions">'+
+    (can(['owner','admin','sales'])?'<button type="button" class="lite-action-btn" data-lite-edit-customer="'+customer.id+'">تعديل بيانات العميل</button>':'')+
+    '<button type="button" class="lite-action-btn" data-lite-customer-files="'+customer.id+'">المرفقات</button>'+
+    (can(['owner','admin','sales'])?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-customer="'+customer.id+'">حذف العميل</button>':'')+
+   '</div><div class="lite-invoice-list">'+invoiceRows+'</div>'+
+  '</article>';
+ }).join(''):'<div class="lite-empty">لا توجد حسابات عملاء تطابق البحث.</div>';
+}
+
 function liteOrderForm(){
  if(!can(['owner','admin','sales'])){toast('لا تملك صلاحية إنشاء أوردر',true);return}
  const serviceOps=options(state.services.filter(x=>x.is_active),'id','name'),serviceTypes=['لوحة إعلانية','طباعة فليكس','طباعة وقص','أوفست','حفر ليزر','أكريليك','لافتة','تصميم','تغليف','هدايا دعائية','أخرى'],typeOps=serviceTypes.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
