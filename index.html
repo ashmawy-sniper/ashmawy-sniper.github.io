@@ -1744,27 +1744,54 @@ function renderLiteMode(){
 
 let liteOrderFilter='open';
 function renderLiteOrders(){
- const term=$('lite-order-search').value.trim().toLowerCase(),today=new Date().toISOString().slice(0,10),filters=[['open','مفتوحة'],['late','متأخرة'],['done','تم التسليم'],['all','الكل']],count={open:0,late:0,done:0,all:state.orders.length};
- for(const o of state.orders){const done=['delivered','invoiced','cancelled'].includes(o.status);if(!done)count.open++;if(o.due_date&&o.due_date<today&&!done)count.late++;if(o.status==='delivered')count.done++}
- $('lite-order-filters').innerHTML=filters.map(([k,n])=>'<button type="button" data-lite-filter="'+k+'" class="'+(liteOrderFilter===k?'active':'')+'">'+n+' ('+count[k]+')</button>').join('');
- $('lite-order-filters').querySelectorAll('[data-lite-filter]').forEach(b=>b.onclick=()=>{liteOrderFilter=b.dataset.liteFilter;renderLiteOrders()});
+ const term=$('lite-order-search').value.trim().toLowerCase();
+ const today=new Date().toISOString().slice(0,10);
+ const openRows=state.orders.filter(isOrderOpen);
+ const lateRows=openRows.filter(o=>o.due_date&&o.due_date<today);
+ const closedRows=state.orders.filter(o=>!isOrderOpen(o));
+ const filters=[['open','مفتوحة',openRows.length],['late','متأخرة',lateRows.length],['done','مغلقة',closedRows.length],['all','الكل',state.orders.length]];
+ $('lite-order-filters').innerHTML=filters.map(([key,label,count])=>
+  '<button type="button" data-lite-filter="'+key+'" class="'+(liteOrderFilter===key?'active':'')+'">'+label+' <b>'+num(count)+'</b></button>'
+ ).join('');
+ $('lite-order-filters').querySelectorAll('[data-lite-filter]').forEach(button=>button.onclick=()=>{liteOrderFilter=button.dataset.liteFilter;renderLiteOrders()});
  const rows=state.orders.filter(o=>{
-  const c=state.customers.find(x=>x.id===o.customer_id),done=['delivered','invoiced','cancelled'].includes(o.status),late=o.due_date&&o.due_date<today&&!done;
-  const ok=liteOrderFilter==='all'||(liteOrderFilter==='open'&&!done)||(liteOrderFilter==='late'&&late)||(liteOrderFilter==='done'&&o.status==='delivered');
-  const s=[o.order_no,o.title,c?.name,c?.phone,...state.orderItems.filter(i=>i.order_id===o.id).map(i=>i.description)].join(' ').toLowerCase();
-  return ok&&(!term||s.includes(term));
+  const customer=state.customers.find(x=>x.id===o.customer_id);
+  const late=o.due_date&&o.due_date<today&&isOrderOpen(o);
+  const matchesFilter=liteOrderFilter==='all'||
+   (liteOrderFilter==='open'&&isOrderOpen(o))||
+   (liteOrderFilter==='late'&&late)||
+   (liteOrderFilter==='done'&&!isOrderOpen(o));
+  const haystack=[o.order_no,o.title,customer?.name,customer?.phone,...state.orderItems.filter(i=>i.order_id===o.id).map(i=>i.description)].join(' ').toLowerCase();
+  return matchesFilter&&(!term||haystack.includes(term));
  }).sort((a,b)=>String(a.due_date||'9999').localeCompare(String(b.due_date||'9999')));
  if(!rows.length){$('lite-orders-list').innerHTML='<div class="lite-empty">لا توجد أوردرات في هذا التصنيف.</div>';return}
  $('lite-orders-list').innerHTML=rows.map(o=>{
-  const c=state.customers.find(x=>x.id===o.customer_id),items=state.orderItems.filter(i=>i.order_id===o.id),inv=liteInvoiceForOrder(o.id);
-  const total=inv?Number(inv.total):liteOrderValue(o.id),paid=inv&&state.liteFinanceAvailable?litePaid(inv.id):0,due=Math.max(0,total-paid);
-  const done=['delivered','invoiced','cancelled'].includes(o.status),late=!!(o.due_date&&o.due_date<today&&!done),st=statusNames[o.status]||o.status;
-  const invBtn=inv?'<button type="button" class="lite-secondary" data-lite-view="'+inv.id+'">عرض الفاتورة</button>':(can(['owner','admin','accounting'])&&total>0?'<button type="button" class="lite-secondary" data-lite-issue="'+o.id+'">إصدار فاتورة</button>':'');
-  const financeValues=state.liteFinanceAvailable?'<div class="lite-pills"><div><small>قيمة الطلب</small><b>'+liteMoney(total)+'</b></div><div><small>المدفوع</small><b style="color:#23734c">'+liteMoney(paid)+'</b></div><div><small>المتبقي</small><b style="color:'+(due>0?'#a3333b':'#23734c')+'">'+liteMoney(due)+'</b></div></div>':'<div class="lite-pills"><div><small>قيمة الطلب</small><b>'+liteMoney(total)+'</b></div><div><small>المدفوع</small><b>—</b></div><div><small>المتبقي</small><b>—</b></div></div>';
-  const financeNote=!inv?'<div class="lite-card-meta">طلب غير مفوتر: المتبقي المعروض هو قيمة الطلب، وليس رصيدًا محاسبيًا مرحّلًا. أصدر الفاتورة لتسجيل التحصيل رسميًا.</div>':'';
-  return '<article class="lite-order-card"><div class="lite-card-top"><div><div class="lite-card-title">#'+esc(o.order_no)+' · '+esc(c?.name||'بدون عميل')+'</div><div class="lite-card-sub">'+esc(o.title)+'</div></div><span class="lite-status '+(late?'late':done?'done':'')+'">'+esc(st)+'</span></div><div class="lite-card-meta">'+items.map(i=>esc(i.description)+' · '+num(i.quantity)+' '+esc(i.unit)).join('<br>')+'<br>موعد التسليم: '+date(o.due_date)+'</div>'+financeValues+financeNote+'<div class="lite-card-actions">'+(can(['owner','admin','sales','production'])?'<button type="button" class="lite-secondary" data-lite-status="'+o.id+'">تحديث الحالة</button>':'')+invBtn+'</div></article>';
+  const customer=state.customers.find(x=>x.id===o.customer_id);
+  const items=state.orderItems.filter(i=>i.order_id===o.id);
+  const invoice=liteInvoiceForOrder(o.id);
+  const total=invoice?Number(invoice.total):liteOrderValue(o.id);
+  const paid=invoice&&state.liteFinanceAvailable?litePaid(invoice.id):0;
+  const due=Math.max(0,total-paid);
+  const open=isOrderOpen(o),late=!!(o.due_date&&o.due_date<today&&open);
+  const label=statusNames[o.status]||o.status;
+  const finance=state.liteFinanceAvailable?
+   '<div class="lite-pills"><div><small>قيمة الطلب</small><b>'+liteMoney(total)+'</b></div><div><small>المدفوع</small><b>'+liteMoney(paid)+'</b></div><div><small>المتبقي</small><b>'+liteMoney(due)+'</b></div></div>':
+   '<div class="lite-pills"><div><small>قيمة الطلب</small><b>'+liteMoney(total)+'</b></div><div><small>المدفوع</small><b>—</b></div><div><small>المتبقي</small><b>—</b></div></div>';
+  const invoiceActions=invoice?
+   '<button type="button" class="lite-action-btn" data-lite-view="'+invoice.id+'">عرض الفاتورة</button>'+
+   '<button type="button" class="lite-action-btn lite-action-whatsapp" data-lite-wa="'+invoice.id+'">واتساب PDF</button>'+
+   (can(['owner','admin','accounting'])&&paid<=0?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-invoice="'+invoice.id+'">حذف الفاتورة</button>':''):
+   (can(['owner','admin','accounting'])&&total>0?'<button type="button" class="lite-action-btn" data-lite-issue="'+o.id+'">إصدار فاتورة</button>':'');
+  const details=items.map(i=>esc(i.description)+' · '+num(i.quantity)+' '+esc(i.unit)).join('<br>');
+  return '<article class="lite-order-card">'+
+   '<div class="lite-card-top"><div><div class="lite-card-title">#'+esc(o.order_no)+' · '+esc(customer?.name||'بدون عميل')+'</div><div class="lite-card-sub">'+esc(o.title)+'</div></div><span class="lite-status '+(late?'late':!open?'done':'')+'">'+esc(label)+'</span></div>'+
+   '<div class="lite-card-meta">'+(details||'لا توجد بنود مسجلة')+'<br>موعد التسليم: '+date(o.due_date)+'</div>'+
+   finance+
+   '<div class="lite-card-actions">'+(can(['owner','admin','sales','production'])?'<button type="button" class="lite-action-btn" data-lite-status="'+o.id+'">تحديث الحالة</button>':'')+invoiceActions+'</div>'+
+  '</article>';
  }).join('');
 }
+
 function renderLiteCustomers(){
  const term=$('lite-customer-search').value.trim().toLowerCase(),rows=state.customers.filter(c=>(c.name+' '+(c.phone||'')+' '+(c.email||'')).toLowerCase().includes(term));
  $('lite-customers-list').innerHTML=rows.length?rows.map(c=>{
