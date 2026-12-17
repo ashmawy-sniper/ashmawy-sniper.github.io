@@ -209,9 +209,44 @@ tbody tr:hover{background:#152338}
  .lite-head-btn{font-size:9px;padding:6px}
  .lite-brand small{max-width:118px}
 }
+
+/* Isolated app roots: login, quick operations, and company ERP */
+.auth-screen{min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#1a2940 0,transparent 38%),linear-gradient(145deg,#050a12,#101b2b 62%,#0a111d)}
+.auth-screen .loginwrap{width:100%;min-height:calc(100svh - 48px);display:grid;place-items:center;padding:12px}
+.auth-screen .loginbox{width:min(440px,100%);margin:auto;border:1px solid #334259;border-radius:20px;box-shadow:0 24px 75px #0008}
+.company-workspace.hidden,.auth-screen.hidden,.mode-gate.hidden,.lite-shell.hidden{display:none!important}
+.company-workspace{min-height:100svh}
+.company-workspace .shell{min-height:100svh}
+.mode-gate,.lite-shell{position:relative;z-index:2}
+#modal{z-index:100}
+.toast{z-index:110}
+@media(max-width:620px){
+ .auth-screen{min-height:100svh;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+ .auth-screen .loginwrap{min-height:calc(100svh - 24px);padding:8px}
+ .auth-screen .loginbox{width:100%;max-width:430px;padding:20px 16px;border-radius:18px}
+ .auth-screen .loginbox h1{font-size:21px;line-height:1.5}
+ .auth-screen .loginbox input{min-height:48px;font-size:16px}
+ .auth-screen #sign-in{width:100%;min-height:50px;font-weight:700}
+}
 </style>
 </head>
 <body>
+<section id="auth-screen" class="auth-screen" aria-label="تسجيل الدخول">
+<div id="login-screen" class="loginwrap">
+ <div class="card loginbox">
+  <div class="login-brand"><img src="./assets/sniper-original-logo.webp" alt="SNIPER ERP قناصة"><div><b>SNIPER ERP</b><small>قناصة · Precision in Every Print</small></div></div>
+  <h1>تسجيل الدخول إلى المنظومة</h1>
+  <p>اتصل بقاعدة بيانات SNIPER وسجّل الدخول بحسابك المعتمد. لا توجد بيانات تشغيل تجريبية.</p>
+  <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"></div>
+  <div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div>
+  <button class="btn" id="sign-in" style="width:100%">تسجيل الدخول</button>
+  <div id="login-msg" class="notice hidden"></div>
+  
+ </div>
+</div>
+</section>
+
+<section id="company-workspace" class="company-workspace hidden" aria-label="وضع الشركة الاحترافي">
 <div class="shell">
 <aside class="sidebar" id="sidebar">
  <div class="brand brand-premium"><img src="./assets/sniper-original-logo.webp" alt="SNIPER ERP قناصة"><div><b>SNIPER ERP</b><small>PRECISION IN EVERY PRINT</small><em>قناصة</em></div></div>
@@ -239,23 +274,6 @@ tbody tr:hover{background:#152338}
  <div class="topname"><button class="btn secondary small mobilebrand" id="menuBtn" aria-label="فتح القائمة">☰</button><img class="topbar-logo" src="./assets/sniper-original-logo.webp" alt=""><div><b>SNIPER ERP <span class="brand-red">قناصة</span></b><small id="top-org">إدارة أعمال الطباعة والدعاية والإعلان</small></div></div>
  <div class="topactions"><span class="pill" id="connection"><i class="dot"></i>غير متصل</span><button id="switch-mode" class="btn secondary small hidden" type="button">تغيير الوضع</button><button id="install-btn" class="btn install-btn" type="button">⇩ تثبيت التطبيق</button><button id="logout" class="btn secondary small hidden">خروج</button></div>
 </header>
-
-<div id="login-screen" class="loginwrap">
- <div class="card loginbox">
-  <div class="login-brand"><img src="./assets/sniper-original-logo.webp" alt="SNIPER ERP قناصة"><div><b>SNIPER ERP</b><small>قناصة · Precision in Every Print</small></div></div>
-  <h1>تسجيل الدخول إلى المنظومة</h1>
-  <p>اتصل بقاعدة بيانات SNIPER وسجّل الدخول بحسابك المعتمد. لا توجد بيانات تشغيل تجريبية.</p>
-  <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"></div>
-  <div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div>
-  <button class="btn" id="sign-in" style="width:100%">تسجيل الدخول</button>
-  <div id="login-msg" class="notice hidden"></div>
-  <details style="margin-top:16px"><summary style="font-size:12px;cursor:pointer">إعداد الاتصال (للمسؤول)</summary>
-   <div class="field"><label>Supabase Project URL</label><input id="sb-url" placeholder="https://project.supabase.co"></div>
-   <div class="field"><label>Publishable key</label><input id="sb-key" placeholder="sb_publishable_..." autocomplete="off"></div>
-   <button class="btn secondary" id="save-config">حفظ إعداد الاتصال</button>
-  </details>
- </div>
-</div>
 
 <div id="app" class="hidden">
 <div class="content">
@@ -376,6 +394,7 @@ tbody tr:hover{background:#152338}
 </div>
 </main>
 </div>
+</section>
 
 <section id="mode-select" class="mode-gate hidden" aria-label="اختيار واجهة SNIPER">
  <div class="mode-card"><div class="mode-brand"><img src="./assets/sniper-original-logo.webp" alt="SNIPER Advertising"><div><b>SNIPER ERP</b><small>اختار واجهة العمل المناسبة</small></div></div>
@@ -463,7 +482,7 @@ function applyRoleVisibility(){
  };
  document.querySelectorAll('[data-action]').forEach(b=>{const allowed=actionRoles[b.dataset.action];b.classList.toggle('hidden',!!allowed&&!can(allowed))});
 }
-async function boot(session){state.user=session.user;const {data:ms,error}=await state.sb.from('org_memberships').select('org_id,role,branch_id').eq('user_id',session.user.id);if(error)throw error;if(!ms?.length){$('login-screen').classList.remove('hidden');$('app').classList.add('hidden');msgLogin('هذا الحساب ليس عضوًا في مؤسسة SNIPER. اطلب من المالك إضافته من شاشة المستخدمين.');return}
+async function boot(session){state.user=session.user;const {data:ms,error}=await state.sb.from('org_memberships').select('org_id,role,branch_id').eq('user_id',session.user.id);if(error)throw error;if(!ms?.length){$('company-workspace').classList.add('hidden');$('mode-select').classList.add('hidden');$('lite-mode').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('auth-screen').classList.remove('hidden');$('login-screen').classList.remove('hidden');msgLogin('تم التحقق من كلمة المرور، لكن هذا الحساب غير مضاف إلى مؤسسة SNIPER. اطلب من المالك إضافته من المستخدمين والصلاحيات.');return}
 state.orgId=ms[0].org_id;state.role=ms.some(x=>x.role==='owner')?'owner':ms.some(x=>x.role==='admin')?'admin':ms[0].role;state.branchId=ms[0].branch_id;
 applyRoleVisibility();
 const {data:org}=await state.sb.from('organizations').select('name,currency_code').eq('id',state.orgId).single();
@@ -471,7 +490,7 @@ state.branches=await q('branches');const remembered=localStorage.getItem('sniper
 $('side-org').textContent=org?.name||'SNIPER';$('top-org').textContent=(org?.name||'SNIPER')+' · '+(roleNames[role()]||role());
 $('setting-org').textContent=org?.name||'SNIPER';$('setting-user').textContent=session.user.email||'—';$('setting-role').textContent=roleNames[role()]||role();
 $('branch-select').innerHTML=options(state.branches,'id','name',state.branchId,'كل الفروع');$('setting-branch').textContent=state.branches.find(x=>x.id===state.branchId)?.name||'كل الفروع';
-$('login-screen').classList.add('hidden');$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('logout').classList.add('hidden');$('mode-select').classList.remove('hidden');$('lite-mode').classList.add('hidden');$('switch-mode').classList.add('hidden');state.mode='choose';
+$('auth-screen').classList.add('hidden');$('company-workspace').classList.add('hidden');$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('logout').classList.add('hidden');$('mode-select').classList.remove('hidden');$('lite-mode').classList.add('hidden');$('switch-mode').classList.add('hidden');state.mode='choose';
 }
 async function signIn(){
  if(!connect())return;
@@ -488,10 +507,10 @@ async function signIn(){
  finally{button.disabled=false;button.textContent='تسجيل الدخول'}
 }
 $('sign-in').onclick=signIn;
-$('logout').onclick=async()=>{await state.sb.auth.signOut();state.user=null;state.orgId=null;state.mode='choose';$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('lite-mode').classList.add('hidden');$('mode-select').classList.add('hidden');$('switch-mode').classList.add('hidden');$('login-screen').classList.remove('hidden');$('logout').classList.add('hidden');toast('تم تسجيل الخروج')};
+$('logout').onclick=async()=>{await state.sb.auth.signOut();state.user=null;state.orgId=null;state.role=null;state.branchId=null;state.mode='choose';$('company-workspace').classList.add('hidden');$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('lite-mode').classList.add('hidden');$('mode-select').classList.add('hidden');$('switch-mode').classList.add('hidden');$('auth-screen').classList.remove('hidden');$('login-screen').classList.remove('hidden');$('logout').classList.add('hidden');toast('تم تسجيل الخروج')};
 $('refresh-app').onclick=()=>reloadCurrent();
 $('save-branch').onclick=()=>{state.branchId=$('branch-select').value||null;if(state.branchId)localStorage.setItem('sniper_active_branch',state.branchId);else localStorage.removeItem('sniper_active_branch');$('setting-branch').textContent=state.branches.find(x=>x.id===state.branchId)?.name||'كل الفروع';toast('تم تغيير الفرع النشط على هذا الجهاز');reloadCurrent()};
-state.sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){state.user=null;state.orgId=null;state.role=null;state.branchId=null;state.mode='choose';$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('lite-mode').classList.add('hidden');$('mode-select').classList.add('hidden');$('switch-mode').classList.add('hidden');$('login-screen').classList.remove('hidden');$('logout').classList.add('hidden')}});
+state.sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){state.user=null;state.orgId=null;state.role=null;state.branchId=null;state.mode='choose';$('company-workspace').classList.add('hidden');$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('lite-mode').classList.add('hidden');$('mode-select').classList.add('hidden');$('switch-mode').classList.add('hidden');$('auth-screen').classList.remove('hidden');$('login-screen').classList.remove('hidden');$('logout').classList.add('hidden')}});
 const initial=await state.sb.auth.getSession();if(initial.data.session){try{await boot(initial.data.session)}catch(e){msgLogin(e.message)}}
 
 async function loadDashboard(){
@@ -778,8 +797,31 @@ async function loadReports(){
  '<div class="notice bad">ما زال ترحيل تكلفة الخامات والعمل تحت التشغيل وتكلفة المبيعات إلى دفتر الأستاذ غير مكتمل. لا تعتمد هذه الأرقام لإقفال حسابات الشركة أو إصدار قائمة دخل رسمية.</div>';
 }
 // SNIPER simple tracking mode
-function showModeChooser(){state.mode='choose';$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('lite-mode').classList.add('hidden');$('mode-select').classList.remove('hidden');$('switch-mode').classList.add('hidden');$('logout').classList.add('hidden')}
-async function startMode(mode){if(!state.user||!state.orgId)return;state.mode=mode;$('mode-select').classList.add('hidden');if(mode==='company'){$('lite-mode').classList.add('hidden');$('app').classList.remove('hidden');$('mobile-nav').classList.remove('hidden');$('switch-mode').classList.remove('hidden');await loadDashboard()}else{$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('switch-mode').classList.add('hidden');$('lite-new-order').classList.toggle('hidden',!can(['owner','admin','sales']));$('lite-new-customer').classList.toggle('hidden',!can(['owner','admin','sales']));$('lite-mode').classList.remove('hidden');await loadLiteMode()}}
+function showModeChooser(){if(!state.user||!state.orgId)return;state.mode='choose';$('company-workspace').classList.add('hidden');$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('lite-mode').classList.add('hidden');$('mode-select').classList.remove('hidden');$('switch-mode').classList.add('hidden');$('logout').classList.add('hidden')}
+async function startMode(mode){
+ if(!state.user||!state.orgId)return;
+ if(!['company','tracking'].includes(mode))return;
+ state.mode=mode;
+ $('mode-select').classList.add('hidden');
+ if(mode==='company'){
+  $('lite-mode').classList.add('hidden');
+  $('company-workspace').classList.remove('hidden');
+  $('app').classList.remove('hidden');
+  $('mobile-nav').classList.remove('hidden');
+  $('switch-mode').classList.remove('hidden');
+  $('logout').classList.remove('hidden');
+  await loadDashboard();
+ }else{
+  $('company-workspace').classList.add('hidden');
+  $('app').classList.add('hidden');
+  $('mobile-nav').classList.add('hidden');
+  $('switch-mode').classList.add('hidden');
+  $('lite-new-order').classList.toggle('hidden',!can(['owner','admin','sales']));
+  $('lite-new-customer').classList.toggle('hidden',!can(['owner','admin','sales']));
+  $('lite-mode').classList.remove('hidden');
+  await loadLiteMode();
+ }
+}
 function liteTab(name){document.querySelectorAll('[data-lite-tab]').forEach(b=>b.classList.toggle('active',b.dataset.liteTab===name));['orders','customers','accounts'].forEach(k=>$('lite-tab-'+k).classList.toggle('hidden',k!==name))}
 function liteMoney(v){return money(Number(v||0))}
 function litePaid(id){return state.payments.filter(p=>p.invoice_id===id).reduce((s,p)=>s+Number(p.amount||0),0)}
