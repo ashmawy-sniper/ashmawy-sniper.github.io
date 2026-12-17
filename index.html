@@ -955,6 +955,14 @@ th{background:#1b304a;color:#d0dbe8}td{color:#e5edf5}tbody tr:hover{background:#
  .lite-action-btn{min-height:40px;padding:8px 6px;font-size:10px}.lite-invoice-row{padding:10px}
 }
 @media(prefers-reduced-motion:reduce){.lite-welcome,.lite-metrics>div,.lite-order-card,.lite-customer-card,.lite-account-card{animation:none!important;transition:none!important}}
+
+.invoice-void-stamp{display:block;margin:14px 0 7px;padding:10px 14px;border:2px solid #c9364f;border-radius:9px;background:#fff1f3;color:#b1263e;text-align:center;font-size:17px;font-weight:900;letter-spacing:.35px}
+.invoice-void-meta{margin:0 0 15px;padding:8px 11px;border-right:3px solid #d4485c;background:#fff7f8;color:#763344;font-size:10px;line-height:1.8;overflow-wrap:anywhere}
+.invoice-void-warning{background:#fff1f3!important;border-color:#d4485c!important;color:#9e2940!important;font-weight:800}
+:root[data-appearance="dark"] .invoice-void-stamp,:root[data-appearance="dark"] .invoice-void-meta{color:#9e2940}
+.lite-invoice-row.is-void{border-color:#a84a5b;background:rgba(110,25,43,.12)}
+:root[data-appearance="light"] .lite-invoice-row.is-void{background:#fff4f5;border-color:#df9aa5}
+
 </style>
 </head>
 <body>
@@ -2046,12 +2054,14 @@ async function loadInvoiceDocumentData(id){
   inv.customer_id?state.sb.from('customers').select('*').eq('id',inv.customer_id).maybeSingle():Promise.resolve({data:null,error:null}),
   inv.order_id?state.sb.from('orders').select('*').eq('id',inv.order_id).maybeSingle():Promise.resolve({data:null,error:null}),
   inv.order_id?state.sb.from('order_items').select('*').eq('order_id',inv.order_id).order('created_at',{ascending:true}):Promise.resolve({data:[],error:null}),
-  state.sb.from('payments').select('amount,payment_method,paid_at,reference_no').eq('invoice_id',id).order('paid_at',{ascending:true}),
+  state.sb.from('payments').select('amount,payment_method,paid_at,reference_no,reversed_at,reversal_reason').eq('invoice_id',id).order('paid_at',{ascending:true}),
   state.sb.from('invoice_document_settings').select('*').eq('invoice_id',id).maybeSingle()
  ]);
  for(const result of [customerRes,orderRes,itemsRes,paymentsRes,settingsRes])if(result.error)throw result.error;
- const items=itemsRes.data||[],payments=paymentsRes.data||[],paid=payments.reduce((sum,p)=>sum+Number(p.amount||0),0);
- return {inv,customer:customerRes.data,order:orderRes.data,items,payments,paid,due:Math.max(0,Number(inv.total)-paid),settings:settingsRes.data||{}};
+ const items=itemsRes.data||[],payments=paymentsRes.data||[];
+ const reversedPaid=payments.filter(p=>p.reversed_at).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const paid=inv.status==='void'?0:payments.filter(p=>!p.reversed_at).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ return {inv,customer:customerRes.data,order:orderRes.data,items,payments,paid,reversedPaid,due:inv.status==='void'?0:Math.max(0,Number(inv.total)-paid),settings:settingsRes.data||{}};
 }
 
 function invoiceWhatsAppText(d){
@@ -2083,10 +2093,11 @@ function invoicePdfMarkup(d,mode='preview'){
  const note=d.settings?.customer_note?'<div class="invoice-note"><b>ملاحظات:</b> '+esc(d.settings.customer_note)+'</div>':'';
  const footer=esc(d.settings?.footer_note||'شكرًا لثقتكم في SNIPER Advertising & Printing.');
  const logo=location.origin+'/assets/sniper-original-logo.webp';
- const invoiceStatus=d.due<=0?'مدفوعة بالكامل':d.paid>0?'مدفوعة جزئيًا':'بانتظار السداد';
+ const invoiceStatus=d.inv.status==='void'?'ملغاة ومعكوسة':d.due<=0?'مدفوعة بالكامل':d.paid>0?'مدفوعة جزئيًا':'بانتظار السداد';
+ const voidStamp=d.inv.status==='void'?'<div class="invoice-void-stamp">فاتورة ملغاة - لا تستخدم للتحصيل</div><div class="invoice-void-meta">سبب الإلغاء: '+esc(d.inv.void_reason||'—')+' · تاريخ الإلغاء: '+esc(date(d.inv.voided_at))+' · التحصيلات المعكوسة: '+cash(d.reversedPaid||0)+'</div>':'';
  const modeClass=isPdf?'is-pdf':'is-preview';
  return '<article class="sniper-invoice-sheet '+modeClass+'" dir="rtl">'+
-  '<div class="invoice-top-accent"></div>'+
+  '<div class="invoice-top-accent"></div>'+voidStamp+
   '<header class="invoice-brand-row">'+
    '<div class="invoice-brand-copy"><div class="invoice-brand-name">SNIPER</div><div class="invoice-brand-subtitle">ADVERTISING &amp; PRINTING</div><div class="invoice-brand-tagline">Precision in Every Print</div></div>'+
    '<img class="invoice-brand-logo" src="'+logo+'" alt="SNIPER Advertising">'+
@@ -2116,19 +2127,28 @@ function invoicePdfMarkup(d,mode='preview'){
 async function openInvoiceView(id){
  try{
   const d=await loadInvoiceDocumentData(id);
-  const body='<div class="invoice-view-actions">'+
-   '<button type="button" class="btn secondary" id="invoice-view-edit">✎ تعديل بيانات العرض</button>'+
-   '<button type="button" class="btn" id="invoice-view-send">إرسال واتساب PDF</button>'+
-   '<button type="button" class="btn dark" id="invoice-view-download">تنزيل PDF</button>'+
-  '</div><div class="invoice-view-note">معاينة الفاتورة قبل إرسالها للعميل. البنود والمبالغ المعروضة هي نفس القيم المسجلة محاسبيًا.</div>'+
-  '<div class="invoice-view-preview">'+invoicePdfMarkup(d,'preview')+'</div>';
-  openModal('عرض الفاتورة · '+esc(d.inv.invoice_no),body,async()=>{});
+  const isVoid=d.inv.status==='void';
+  const actionBar=isVoid?
+   '<div class="invoice-view-actions"><button type="button" class="btn dark" id="invoice-view-download">تنزيل نسخة أرشيفية PDF</button></div>':
+   '<div class="invoice-view-actions">'+
+    '<button type="button" class="btn secondary" id="invoice-view-edit">✎ تعديل بيانات العرض</button>'+
+    '<button type="button" class="btn" id="invoice-view-send">إرسال واتساب PDF</button>'+
+    '<button type="button" class="btn dark" id="invoice-view-download">تنزيل PDF</button>'+
+   '</div>';
+  const note=isVoid?
+   '<div class="invoice-view-note invoice-void-warning">هذه الفاتورة ملغاة وتم عكس قيودها والتحصيلات المرتبطة بها. المعاينة التالية نسخة أرشيفية فقط وليست مطالبة سداد.</div>':
+   '<div class="invoice-view-note">معاينة الفاتورة قبل إرسالها للعميل. البنود والمبالغ المعروضة هي نفس القيم المسجلة محاسبيًا.</div>';
+  const body=actionBar+note+'<div class="invoice-view-preview">'+invoicePdfMarkup(d,'preview')+'</div>';
+  openModal((isVoid?'سجل فاتورة ملغاة · ':'عرض الفاتورة · ')+esc(d.inv.invoice_no),body,async()=>{});
   $('modal-form').querySelector('button[type="submit"]').classList.add('hidden');
-  $('invoice-view-edit').onclick=()=>{$('modal').close();editInvoicePresentation(id,d)};
-  $('invoice-view-send').onclick=()=>{$('modal').close();createInvoicePdf(id,true)};
+  if(!isVoid){
+   $('invoice-view-edit').onclick=()=>{$('modal').close();editInvoicePresentation(id,d)};
+   $('invoice-view-send').onclick=()=>{$('modal').close();createInvoicePdf(id,true)};
+  }
   $('invoice-view-download').onclick=()=>{$('modal').close();createInvoicePdf(id,false)};
  }catch(err){toast(err.message||'تعذر فتح الفاتورة',true)}
 }
+
 function editInvoicePresentation(id,d){
  const settings=d.settings||{};
  const body='<div class="notice">يمكن تعديل عنوان الفاتورة وملاحظات العميل والتذييل فقط. تعديل الكميات أو الأسعار بعد إصدار الفاتورة يغيّر مستندًا ماليًا مرحّلًا، لذلك لا يتم من هنا؛ يلزم إجراء محاسبي صحيح ثم إصدار فاتورة بديلة.</div>'+
@@ -2308,6 +2328,7 @@ async function createInvoicePdf(id,share=false){
  try{
   toast('جارٍ تجهيز الفاتورة بمقاس A4...');
   const d=await loadInvoiceDocumentData(id);
+  if(share&&d.inv.status==='void')throw new Error('لا يمكن إرسال فاتورة ملغاة للعميل. يمكنك تنزيل نسخة أرشيفية تحمل علامة ملغاة.');
   await ensureInvoicePdfLibraries();
   const fileName='SNIPER-'+String(d.inv.invoice_no||id).replace(/[^a-zA-Z0-9_-]/g,'_')+'.pdf';
   const blob=await buildInvoicePdfBlob(d,fileName);
