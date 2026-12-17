@@ -1,7 +1,9 @@
-const CACHE_NAME = "sniper-erp-shell-v30";
+const CACHE_NAME = "sniper-erp-shell-v31";
 const APP_SHELL = [
   "./",
   "./index.html",
+  "./guide.html",
+  "./assets/sanad-digital-logo.svg",
   "./manifest.webmanifest",
   "./assets/sniper-logo.svg",
   "./assets/sniper-original-logo.webp",
