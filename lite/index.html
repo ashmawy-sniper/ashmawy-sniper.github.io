@@ -217,6 +217,7 @@ async function boot(session){
  $("newPaymentBtn").classList.toggle("hidden",!can(["owner","admin","accounting"]));
  $("teamControls").classList.toggle("hidden",!can(["owner","admin"]));
  $("teamReadOnly").classList.toggle("hidden",can(["owner","admin"]));
+ $("teamPanel").classList.toggle("hidden",!can(["owner","admin"]));
  showApp();await reloadAll();
 }
 async function signIn(){
@@ -247,7 +248,7 @@ $("copyUid").onclick=async()=>{await navigator.clipboard.writeText($("myUid").va
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 function setTab(tab){
- state.tab=tab;$("quickAddBtn").classList.remove("hidden");$("quickAddBtn").textContent=tab==="customers"?"＋ عميل جديد":tab==="accounts"?"＋ دفعة عامة":"＋ أوردر جديد";
+ state.tab=tab;const quickAllowed=tab==="orders"?can(["owner","admin","sales"]):tab==="customers"?can(["owner","admin","sales"]):can(["owner","admin","accounting"]);$("quickAddBtn").classList.toggle("hidden",!quickAllowed);$("quickAddBtn").textContent=tab==="customers"?"＋ عميل جديد":tab==="accounts"?"＋ دفعة عامة":"＋ أوردر جديد";
  for(const n of ["orders","customers","accounts"]){$(n+"Tab").classList.toggle("hidden",n!==tab);}
  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
  if(tab==="customers")renderCustomers();if(tab==="orders")renderOrders();if(tab==="accounts")renderAccounts();
@@ -264,9 +265,7 @@ async function reloadAll(){
   state.orders=orders.sort((a,b)=>new Date(b.order_date)-new Date(a.order_date));
   state.payments=payments.sort((a,b)=>new Date(b.payment_date)-new Date(a.payment_date));
   state.balances=balances.sort((a,b)=>Number(b.outstanding_balance)-Number(a.outstanding_balance));
-  renderOrders();renderCustomers();renderAccounts();
-  $("quickAddBtn").classList.remove("hidden");
-  $("quickAddBtn").textContent=state.tab==="customers"?"＋ عميل جديد":state.tab==="accounts"?"＋ دفعة عامة":"＋ أوردر جديد";
+  renderOrders();renderCustomers();renderAccounts();setTab(state.tab);
  }catch(e){notify("تعذر تحميل البيانات: "+e.message,true);}
 }
 function statusBadge(status){const c=status==="delivered"?"green":status==="cancelled"?"red":status==="ready"?"amber":"";return '<span class="badge '+c+'">'+esc(statusNames[status]||status)+'</span>';}
@@ -513,6 +512,13 @@ $("installBtn").onclick=()=>{if(isStandalone()){notify("التطبيق مثبت 
 let installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("installBtn").onclick=async()=>{installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;};});
 window.addEventListener("appinstalled",()=>{$("installBtn").textContent="✓ مثبت";});
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
+
+$("quickAddBtn").onclick=()=>{if(state.tab==="customers")customerDialog();else if(state.tab==="accounts")$("newPaymentBtn").click();else orderDialog();};
+$("shareBtn").onclick=()=>{const data={title:"SNIPER Advertising Lite",text:"إدارة الأوردرات والعملاء وحساباتهم",url:location.href};if(navigator.share)navigator.share(data).catch(()=>{});else{navigator.clipboard.writeText(location.href);notify("تم نسخ رابط المنظومة");}};
+const themeKey="sniper-lite-theme";
+function setTheme(theme){document.documentElement.dataset.theme=theme;$("themeBtn").textContent=theme==="dark"?"☀":"☾";$("themeBtn").setAttribute("aria-label",theme==="dark"?"الوضع الفاتح":"الوضع الداكن");}
+setTheme(localStorage.getItem(themeKey)||"light");
+$("themeBtn").onclick=()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";localStorage.setItem(themeKey,next);setTheme(next);};
 const init=await sb.auth.getSession();if(init.data.session){try{await boot(init.data.session);}catch(e){notify(e.message,true);}}
 sb.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_IN"&&session){try{await boot(session);}catch(e){notify(e.message,true);}}if(event==="SIGNED_OUT"){state.session=null;showAuth();}});
 </script>
