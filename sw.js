@@ -1,4 +1,4 @@
-const CACHE_NAME = "sniper-erp-shell-v29";
+const CACHE_NAME = "sniper-erp-shell-v30";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,30 +10,51 @@ const APP_SHELL = [
   "./assets/sniper-icon-192.png",
   "./assets/sniper-icon-512.png"
 ];
+const SUPABASE_MODULE = "https://esm.sh/@supabase/supabase-js@2?bundle";
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE_NAME);
+    await cache.addAll(APP_SHELL);
+    try{await cache.add(SUPABASE_MODULE)}catch(error){console.warn("Optional Supabase module pre-cache skipped",error)}
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(key=>key.startsWith("sniper-erp-shell-")&&key!==CACHE_NAME).map(key=>caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 self.addEventListener("fetch", event => {
-  const request = event.request;
-  if (request.method !== "GET") return;
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-  if (request.mode === "navigate" || url.pathname.endsWith("/index.html")) {
-    event.respondWith(fetch(request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
+  const request=event.request;
+  if(request.method!=="GET")return;
+  const url=new URL(request.url);
+  const isSupabaseModule=url.hostname==="esm.sh";
+  const isOwnOrigin=url.origin===self.location.origin;
+  if(!isOwnOrigin&&!isSupabaseModule)return;
+  if(isSupabaseModule){
+    event.respondWith((async()=>{
+      const cache=await caches.open(CACHE_NAME),cached=await cache.match(request);
+      if(cached)return cached;
+      const response=await fetch(request);
+      if(response.ok&&response.type!=="opaque")await cache.put(request,response.clone());
       return response;
-    }).catch(() => caches.match("./index.html")));
+    })());
     return;
   }
-  event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-    if (response.ok) {
-      const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-    }
+  if(request.mode==="navigate"||url.pathname.endsWith("/index.html")){
+    event.respondWith(fetch(request).then(response=>{
+      if(response.ok)caches.open(CACHE_NAME).then(cache=>cache.put("./index.html",response.clone()));
+      return response;
+    }).catch(async()=> (await caches.match("./index.html"))||Response.error()));
+    return;
+  }
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE_NAME),cached=await cache.match(request);
+    if(cached)return cached;
+    const response=await fetch(request);
+    if(response.ok)await cache.put(request,response.clone());
     return response;
-  })));
+  })());
 });
