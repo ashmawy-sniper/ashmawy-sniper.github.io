@@ -1551,27 +1551,31 @@ function openModal(title,body,onSubmit){
  }
  form.onsubmit=async e=>{
   e.preventDefault();
-  const submitButton=form.querySelector('button[type="submit"]');
+  // currentTarget is only reliable during the synchronous event dispatch.
+  // Keep a stable form reference before the first await.
+  const submittedForm=e.currentTarget;
+  if(!(submittedForm instanceof HTMLFormElement))return;
+  const submitButton=submittedForm.querySelector('button[type="submit"]');
   if(submitButton?.disabled)return;
   if(submitButton)submitButton.disabled=true;
-  clearTimeout(draftTimer);await persistDraft();
-  if(!navigator.onLine&&!onSubmit?.allowOfflineQueue){const message='لا يوجد اتصال بالإنترنت. تم حفظ المدخلات كمسودة محلية فقط؛ أعد الاتصال ثم استعد المسودة واضغط حفظ.';showModalSaveError(message);toast(message,true);if(submitButton)submitButton.disabled=false;return}
-  const fd=new FormData(e.currentTarget);
   try{
-   await onSubmit(fd,e.currentTarget);
+   clearTimeout(draftTimer);await persistDraft();
+   if(!navigator.onLine&&!onSubmit?.allowOfflineQueue){const message='لا يوجد اتصال بالإنترنت. تم حفظ المدخلات كمسودة محلية فقط؛ أعد الاتصال ثم استعد المسودة واضغط حفظ.';showModalSaveError(message);toast(message,true);return}
+   const fd=new FormData(submittedForm);
+   await onSubmit(fd,submittedForm);
    await sniperDeleteModalDraft(draftKey);
    modalActive=false;$('modal').close();
+   try{
+    if(state.mode==='tracking')await loadLiteMode();else await reloadCurrent();
+    if(state.pendingInvoiceView){const invoiceId=state.pendingInvoiceView;state.pendingInvoiceView=null;await openInvoiceView(invoiceId)}
+   }catch(refreshError){toast('تم الحفظ، لكن تعذر تحديث الشاشة: '+(refreshError.message||String(refreshError)),true)}
   }catch(err){
    await persistDraft();const message=err.message||String(err);
    showModalSaveError(message);
    toast(message,true);
-   if(submitButton)submitButton.disabled=false;
-   return;
+  }finally{
+   if(submitButton&&$('modal')?.open)submitButton.disabled=false;
   }
-  try{
-   if(state.mode==='tracking')await loadLiteMode();else await reloadCurrent();
-   if(state.pendingInvoiceView){const invoiceId=state.pendingInvoiceView;state.pendingInvoiceView=null;await openInvoiceView(invoiceId)}
-  }catch(refreshError){toast('تم الحفظ، لكن تعذر تحديث الشاشة: '+(refreshError.message||String(refreshError)),true)}
  };
 }
 function f(name,label,type='text',value='',opts=''){return '<div class="field"><label>'+label+'</label>'+(type==='textarea'?'<textarea name="'+name+'">'+esc(value)+'</textarea>':type==='select'?'<select name="'+name+'">'+opts+'</select>':'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'">')+'</div>'}
