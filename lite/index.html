@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="../assets/sniper-icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="../assets/sniper-icon-192.png">
-<title>SNIPER Lite | قناصة</title>
+<link rel="icon" href="./app-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./app-icon.svg">
+<title>SNIPER Lite | SNIPER Advertising</title>
 <style>
 :root{--bg:#070c15;--panel:#101b2b;--panel2:#15243a;--line:#2b3a50;--text:#f0f4fa;--muted:#a8b5c8;--red:#f32642;--red2:#ad1029;--green:#27c58b;--amber:#f2b24d;--shadow:0 15px 40px #0008}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(120deg,#050911ee,#091322f0),url("../assets/sniper-wallpaper.svg") center/cover fixed;color:var(--text);font-family:Tahoma,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
@@ -34,16 +34,50 @@ dialog{width:min(780px,calc(100vw - 18px));max-height:92dvh;background:#0d1929;c
 .account-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #28384d;font-size:12px}.account-line:last-child{border:0}
 footer{text-align:center;color:#8494aa;font-size:10px;padding:18px}
 @media(max-width:760px){header{padding:8px 11px}.brand img{width:42px;height:42px}.brand strong{font-size:14px}.who{display:none}.wrap{padding:12px 10px 100px}.hero{padding:13px;min-height:120px}.hero h1{font-size:18px}.hero p{font-size:10px}.hero img{width:70px;height:70px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:11px}.metric strong{font-size:20px}.nav{gap:7px}.nav button{padding:10px 4px;font-size:11px}.nav button span{font-size:21px}.formgrid{grid-template-columns:1fr}.field.wide{grid-column:auto}.item-row{grid-template-columns:1fr 1fr;align-items:end}.item-row .item-desc{grid-column:1/-1}.item-row .item-total{grid-column:1/-1}.item-row button{justify-self:start}.panel{padding:11px}.panel-head{align-items:flex-start}.tablewrap{max-width:calc(100vw - 44px)}}
+:root{--bg:#f5f4f1;--panel:#fff;--panel2:#f0eeeb;--line:#e2e0d9;--text:#252326;--muted:#77737b;--purple:#7a4478;--gold:#f5a81c;--red:#a12d35;--green:#167447;--amber:#946a18;--shadow:0 5px 18px rgba(37,27,44,.07);color-scheme:light}
+:root[data-theme="dark"]{--bg:#17151a;--panel:#242027;--panel2:#302b33;--line:#46404a;--text:#f6f2f7;--muted:#b6adb9;--purple:#e4b64d;--gold:#f5a81c;--red:#ff8a86;--green:#68cf9c;--amber:#f0c46a;--shadow:0 8px 22px #0006;color-scheme:dark}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+header{background:var(--panel);border-bottom:1px solid var(--line);padding:8px 13px;box-shadow:0 2px 12px #00000008}
+.brand img{width:112px;height:62px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}.brand strong{font-size:14px;color:var(--purple);letter-spacing:.2px}.brand small{color:var(--muted);font-size:10px}
+.header-actions{gap:5px}.header-actions .btn{padding:8px 9px;min-width:36px}.who{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.wrap{width:min(760px,100%);padding:12px 13px 116px}.hero{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:16px;padding:10px 12px;margin-bottom:10px;min-height:82px}
+.hero-copy{gap:10px}.hero img{width:122px;height:68px;object-fit:contain;background:#fff;border-radius:9px}.hero h1{font-size:18px;color:var(--purple);margin:0 0 3px}.hero p{font-size:11px;color:var(--muted)}
+.badge{background:#f1e9f1;color:#70416f;border:1px solid #dfcfe0}:root[data-theme="dark"] .badge{background:#3d303e;color:#f0c86c;border-color:#6a536b}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}.metric,.panel{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px}
+.metric{padding:9px 7px;text-align:center}.metric small{font-size:11px;color:var(--muted)}.metric strong{font-size:19px;color:var(--purple);margin-top:4px}.metric em{display:none}
+.panel{padding:12px;margin-bottom:10px}.panel h2{font-size:16px;color:var(--text)}.panel-head{align-items:center;margin-bottom:9px}.muted{color:var(--muted);font-size:11px}
+.btn{background:var(--purple);border:1px solid var(--purple);color:#fff;box-shadow:0 3px 10px #7a447822;border-radius:11px;padding:9px 13px;font-size:12px}.btn.secondary{background:var(--panel2);color:var(--purple);border:1px solid var(--line);box-shadow:none}.btn.ghost{background:transparent;color:var(--purple);border:1px solid var(--line);box-shadow:none}.btn.danger{background:transparent;color:var(--red);border-color:var(--red)}
+.field{margin:8px 0}.field label{color:var(--muted);font-size:12px}.field input,.field select,.field textarea,.toolbar input,.toolbar select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px;color-scheme:inherit}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px color-mix(in srgb,var(--purple) 14%,transparent)}
+.toolbar{margin:8px 0}.toolbar input{font-size:14px}
+.nav{position:fixed;z-index:30;bottom:0;left:0;right:0;width:min(760px,100%);margin:auto;display:flex;gap:0;padding:4px 0 env(safe-area-inset-bottom,0px);background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -4px 18px #0000000b}
+.nav button{flex:1;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--muted);font-size:13px;padding:9px 3px;font-weight:500}.nav button span{display:block;color:var(--purple);font-size:20px;margin-bottom:1px}
+.nav button.active{background:transparent;border:0;box-shadow:none;color:var(--purple);font-weight:800;position:relative}.nav button.active:before{content:"";position:absolute;top:0;right:32%;left:32%;height:3px;background:var(--gold);border-radius:9px}
+.chips{display:flex;gap:7px;overflow:auto;padding:6px 0 8px;scrollbar-width:none}.chips button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:20px;padding:7px 12px;white-space:nowrap;font-size:12px}.chips button.active{background:var(--purple);border-color:var(--purple);color:#fff}
+.order-card,.customer-card,.account-card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;margin:9px 0;box-shadow:var(--shadow)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:9px}.card-title{font-size:14px;font-weight:800;line-height:1.6;color:var(--text)}.card-sub{font-size:12px;color:var(--muted);line-height:1.8}.card-meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.8}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;margin:9px 0 7px}.nums div{background:var(--panel2);border-radius:10px;padding:7px 3px;min-width:0}.nums small{display:block;color:var(--muted);font-size:10px}.nums b{font-size:14px;word-break:break-word}
+.actions{gap:6px}.actions .btn{flex:1;min-width:0;padding:8px 6px;font-size:11px}
+.due-tag{border:1px solid var(--line);border-radius:9px;padding:3px 7px;font-size:10px;white-space:nowrap}.due-tag.late{color:var(--red);border-color:var(--red)}.due-tag.today{color:var(--amber);border-color:var(--amber)}.due-tag.ok{color:var(--green);border-color:var(--green)}
+.total-chip{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.total-chip strong{color:var(--purple)}
+.tablewrap{border-color:var(--line);background:var(--panel)}table{color:var(--text)}th{background:var(--panel2);color:var(--muted)}td,th{border-bottom-color:var(--line)}
+dialog{background:var(--bg);color:var(--text);border-color:var(--line)}.dlg-head,.dlg-foot{background:var(--panel);border-color:var(--line);color:var(--text)}.dlg-head h2{color:var(--purple)}.dlg-body{background:var(--bg)}
+.item-row{border-color:var(--line)}.item-row input{background:var(--panel);border-color:var(--line);color:var(--text)}
+.login{background:var(--panel);border:1px solid var(--line)}.login .brand img{width:140px;height:82px}
+.notice{background:#fff3e6;color:#6b3e20;border-color:#e9c9a6}.notice.good{background:#e8f4ee;color:#145c37;border-color:#b6dcc7}.notice.bad{background:#fff0ef;color:#8e2525;border-color:#efc0c0}
+.fab{position:fixed;z-index:25;left:14px;bottom:calc(78px + env(safe-area-inset-bottom,0px));border-radius:28px;padding:12px 18px;box-shadow:0 5px 18px #7a447844}#quickAddBtn.hidden{display:none!important}
+@media(max-width:760px){header{padding:7px 9px}.brand img{width:94px;height:54px}.brand strong{font-size:13px}.brand small{font-size:9px}.who{display:none}.wrap{padding:10px 10px 112px}.hero{padding:9px;margin-bottom:9px}.hero img{width:106px;height:60px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.metric{padding:8px 4px}.metric strong{font-size:17px}.panel{padding:10px}.formgrid{grid-template-columns:1fr}.field.wide{grid-column:auto}.nav button{font-size:12px;padding:8px 2px}.nav button span{font-size:19px}.actions .btn{font-size:10px}.order-card,.customer-card,.account-card{padding:11px}.login{margin:4vh auto;padding:16px}}
+@media(max-width:390px){.brand img{width:80px;height:49px}.header-actions .btn{padding:7px 8px}.hero h1{font-size:16px}.metric small{font-size:10px}.metric strong{font-size:15px}}
 </style>
 </head>
 <body>
 <header>
- <div class="brand"><img src="../assets/sniper-logo.svg" alt="قناصة"><div><strong>SNIPER Lite</strong><small>الطلبات · العملاء · الحسابات</small></div></div>
- <div class="header-actions"><span class="who" id="who"></span><button id="installBtn" class="btn secondary">⇩ تثبيت</button><button id="logoutBtn" class="btn ghost hidden">خروج</button></div>
+ <div class="brand"><img src="./brand-logo.svg" alt="SNIPER Advertising"><div><strong>SNIPER Lite</strong><small>إدارة الدعاية والإعلان</small></div></div>
+ <div class="header-actions"><span class="who" id="who"></span><button id="shareBtn" class="btn ghost" type="button" aria-label="مشاركة">↗</button><button id="themeBtn" class="btn ghost" type="button" aria-label="تغيير المظهر">☾</button><button id="installBtn" class="btn secondary">⇩ تثبيت</button><button id="logoutBtn" class="btn ghost hidden">خروج</button></div>
 </header>
 
 <section id="authView" class="panel login">
- <div class="brand"><img src="../assets/sniper-logo.svg" alt=""><div><strong>SNIPER Lite</strong><small>نسخة مبسطة ومستقلة</small></div></div>
+ <div class="brand"><img src="./brand-logo.svg" alt=""><div><strong>SNIPER Lite</strong><small>نسخة مبسطة ومستقلة</small></div></div>
  <h2>الدخول إلى المنظومة</h2>
  <p class="muted">ثلاث واجهات لإدارة الطلبات والعملاء وحساباتهم، بدون مخزون أو تكاليف إنتاج.</p>
  <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"></div>
@@ -53,7 +87,7 @@ footer{text-align:center;color:#8494aa;font-size:10px;padding:18px}
 </section>
 
 <section id="activateView" class="panel login hidden">
- <div class="brand"><img src="../assets/sniper-logo.svg" alt=""><div><strong>تفعيل SNIPER Lite</strong><small>تهيئة المالك الأول</small></div></div>
+ <div class="brand"><img src="./brand-logo.svg" alt=""><div><strong>تفعيل SNIPER Lite</strong><small>تهيئة المالك الأول</small></div></div>
  <p class="muted">هذا الحساب غير مرتبط بالمنظومة بعد. المالك الأول فقط يستخدم كود التفعيل لمرة واحدة. الموظفون تتم إضافتهم بواسطة المالك باستخدام معرف المستخدم.</p>
  <div class="field"><label>معرف حسابك لإرساله للمالك عند الحاجة</label><input id="activationUid" readonly></div>
  <button class="btn secondary" id="copyActivationUid" type="button">نسخ معرف المستخدم</button>
@@ -74,8 +108,8 @@ footer{text-align:center;color:#8494aa;font-size:10px;padding:18px}
 <div id="appView" class="hidden">
  <main class="wrap">
   <section class="hero">
-   <div class="hero-copy"><img src="../assets/sniper-logo.svg" alt=""><div><h1>SNIPER Lite <span>قناصة</span></h1><p>إدارة أوردراتك وعملائك وحساباتهم من مكان واحد.<br>واجهة خفيفة وسريعة على الكمبيوتر والموبايل.</p></div></div>
-   <div><span class="badge green" id="roleBadge">—</span></div>
+   <div class="hero-copy"><img src="./brand-logo.svg" alt="SNIPER Advertising"><div><h1>SNIPER Lite</h1><p>الأوردرات · العملاء · الحسابات</p></div></div>
+   <div><span class="badge" id="roleBadge">—</span></div>
   </section>
   <nav class="nav" aria-label="واجهات التطبيق">
    <button class="active" data-tab="orders"><span>▤</span>الطلبات</button>
@@ -84,14 +118,13 @@ footer{text-align:center;color:#8494aa;font-size:10px;padding:18px}
   </nav>
   <section id="ordersTab">
    <div class="grid">
-    <div class="metric"><small>كل الطلبات</small><strong id="mOrders">—</strong><em>داخل المؤسسة</em></div>
-    <div class="metric"><small>قيد التنفيذ</small><strong id="mActive">—</strong><em>طلبات غير مسلمة</em></div>
-    <div class="metric"><small>إجمالي قيمة الطلبات</small><strong id="mSales">—</strong><em>قيمة البيع فقط</em></div>
-    <div class="metric"><small>المبالغ المحصلة</small><strong id="mPaid">—</strong><em>دفعات العملاء</em></div>
+    <div class="metric"><small>قيد التنفيذ</small><strong id="mActive">—</strong></div>
+    <div class="metric"><small>متأخرة</small><strong id="mLate">—</strong></div>
+    <div class="metric"><small>المتبقي للتحصيل</small><strong id="mDue">—</strong></div>
    </div>
    <div class="panel">
     <div class="panel-head"><div><h2>سجل الطلبات</h2><div class="muted">طلبات البيع ومتابعة الحالة والتسليم</div></div><button class="btn" id="newOrderBtn">＋ طلب جديد</button></div>
-    <div class="toolbar"><input class="grow" id="orderSearch" placeholder="بحث برقم الطلب أو اسم العميل"><select id="orderStatus"><option value="">كل الحالات</option><option value="new">جديد</option><option value="confirmed">مؤكد</option><option value="in_progress">قيد التنفيذ</option><option value="ready">جاهز</option><option value="delivered">تم التسليم</option><option value="cancelled">ملغي</option></select></div>
+    <div id="orderFilters" class="chips"></div><div class="toolbar"><input class="grow" id="orderSearch" placeholder="بحث بالعميل أو الرقم أو التفاصيل"><select id="orderStatus" class="hidden"><option value="">كل الحالات</option><option value="new">جديد</option><option value="confirmed">مؤكد</option><option value="in_progress">قيد التنفيذ</option><option value="ready">جاهز</option><option value="delivered">تم التسليم</option><option value="cancelled">ملغي</option></select></div>
     <div id="ordersTable" class="tablewrap"><div class="empty">تحميل الطلبات…</div></div>
    </div>
   </section>
@@ -99,7 +132,7 @@ footer{text-align:center;color:#8494aa;font-size:10px;padding:18px}
   <section id="customersTab" class="hidden">
    <div class="panel">
     <div class="panel-head"><div><h2>العملاء</h2><div class="muted">بيانات الاتصال وسجل التعاملات</div></div><button class="btn" id="newCustomerBtn">＋ عميل جديد</button></div>
-    <div class="toolbar"><input id="customerSearch" class="grow" placeholder="ابحث باسم العميل أو الهاتف"></div>
+    <div class="toolbar"><input id="customerSearch" class="grow" placeholder="بحث بالاسم أو الهاتف أو الشركة"></div>
     <div id="customersTable" class="tablewrap"><div class="empty">تحميل العملاء…</div></div>
    </div>
   </section>
@@ -131,8 +164,9 @@ footer{text-align:center;color:#8494aa;font-size:10px;padding:18px}
     <div id="teamReadOnly" class="muted">إدارة المستخدمين متاحة للمالك أو المدير فقط.</div>
    </div>
   </section>
-  <footer>SNIPER Lite · نسخة مستقلة · لا تشمل حساب تكاليف الإنتاج أو المخزون</footer>
+  <footer>SNIPER Advertising · إدارة الأوردرات والعملاء والتحصيل · بدون حساب تكاليف الإنتاج</footer>
  </main>
+<button id="quickAddBtn" class="btn fab hidden" type="button">＋ أوردر جديد</button>
 </div>
 
 <dialog id="dlg">
