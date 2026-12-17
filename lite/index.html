@@ -401,47 +401,99 @@ async function viewOrder(id){
  const o=state.orders.find(x=>x.id===id);if(!o)return;const c=state.customers.find(x=>x.id===o.customer_id);
  const {data:items,error}=await sb.from("lite_order_items").select("description,quantity,unit,unit_price,line_total").eq("order_id",id);
  if(error){notify(error.message,true);return;}
- const body='<div class="account-line"><span>رقم الطلب</span><strong>'+esc(o.order_no)+'</strong></div><div class="account-line"><span>العميل</span><strong>'+esc(c?.customer_name||"—")+'</strong></div><div class="account-line"><span>الحالة</span>'+statusBadge(o.status)+'</div><div class="account-line"><span>موعد التسليم</span><strong>'+dateFmt(o.due_date)+'</strong></div><div class="tablewrap"><table><thead><tr><th>البند</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+esc(i.description)+'</td><td>'+i.quantity+' '+esc(i.unit)+'</td><td>'+currency(i.unit_price)+'</td><td>'+currency(i.line_total)+'</td></tr>').join("")+'</tbody></table></div><div class="totals"><div class="total-chip">إجمالي البيع: <strong>'+currency(o.order_total)+'</strong></div></div>';
+ const paid=orderPaymentTotal(id),remaining=Number(o.order_total)-paid;
+ const orderPays=state.payments.filter(p=>p.order_id===id);
+ const body='<div class="account-line"><span>رقم الأوردر</span><strong>'+esc(o.order_no)+'</strong></div>'+
+ '<div class="account-line"><span>العميل</span><strong>'+esc(c?.customer_name||"—")+'</strong></div>'+
+ '<div class="account-line"><span>نوع الخدمة</span><strong>'+esc(o.service_type||"—")+'</strong></div>'+
+ '<div class="account-line"><span>تاريخ الطلب</span><strong>'+dateFmt(o.order_date)+'</strong></div>'+
+ '<div class="account-line"><span>موعد التسليم</span><strong>'+dateFmt(o.due_date)+'</strong></div>'+
+ '<div class="account-line"><span>الحالة</span>'+statusBadge(o.status)+'</div>'+
+ '<div class="tablewrap"><table><thead><tr><th>البند</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+esc(i.description)+'</td><td>'+i.quantity+' '+esc(i.unit)+'</td><td>'+currency(i.unit_price)+'</td><td>'+currency(i.line_total)+'</td></tr>').join("")+'</tbody></table></div>'+
+ '<div class="nums"><div><small>إجمالي البنود</small><b>'+currency(items.reduce((s,i)=>s+Number(i.line_total),0))+'</b></div><div><small>الخصم</small><b>'+currency(o.discount_amount)+'</b></div><div><small>الإجمالي النهائي</small><b>'+currency(o.order_total)+'</b></div></div>'+
+ nums(Number(o.order_total),paid,remaining)+
+ '<h3 style="margin-top:12px">دفعات الأوردر</h3>'+
+ (orderPays.length?orderPays.map(p=>'<div class="account-line"><span>'+dateFmt(p.payment_date)+' · '+esc(p.method||"")+'</span><strong>'+currency(p.amount)+'</strong></div>').join(""):'<div class="empty">لا توجد دفعات مرتبطة بهذا الأوردر.</div>')+
+ '<div class="actions" style="margin-top:12px">'+
+ (can(["owner","admin","sales"])?'<button type="button" class="btn secondary" id="detailEdit">تعديل الأوردر</button>':"")+
+ (can(["owner","admin","accounting"])?'<button type="button" class="btn" id="detailPay">＋ دفعة</button>':"")+'</div>';
  openDialog("تفاصيل "+o.order_no,body,async()=>{},"إغلاق");
  $("dlgSubmit").onclick=e=>{e.preventDefault();$("dlg").close();};$("dlgForm").onsubmit=e=>{e.preventDefault();$("dlg").close();};
+ $("detailEdit")?.addEventListener("click",()=>{$("dlg").close();orderDialog(id);});
+ $("detailPay")?.addEventListener("click",()=>{$("dlg").close();paymentDialog(o.customer_id,id);});
 }
 async function changeStatus(id){
  const o=state.orders.find(x=>x.id===id);if(!o)return;
- const body='<div class="field"><label>حالة الطلب</label><select name="status">'+Object.entries(statusNames).map(([k,v])=>'<option value="'+k+'" '+(o.status===k?'selected':'')+'>'+v+'</option>').join("")+'</select></div>';
- openDialog("تحديث حالة الطلب",body,async f=>{const {error}=await sb.from("lite_orders").update({status:f.get("status")}).eq("id",id);if(error)throw error;notify("تم تحديث حالة الطلب");});
+ const newStatus=o.status==="delivered"?"in_progress":"delivered";
+ const {error}=await sb.from("lite_orders").update({status:newStatus}).eq("id",id);
+ if(error){notify(error.message,true);return;}
+ notify(newStatus==="delivered"?"تم تسجيل التسليم":"تم إعادة فتح الأوردر");await reloadAll();
 }
 function renderAccounts(){
  const sales=state.orders.filter(x=>x.status!=="cancelled").reduce((s,x)=>s+Number(x.order_total),0);
  const paid=state.payments.reduce((s,x)=>s+Number(x.amount),0);
- $("aSales").textContent=currency(sales);$("aPaid").textContent=currency(paid);$("aDue").textContent=currency(sales-paid);$("aCustomers").textContent=state.customers.length;
+ const due=state.balances.reduce((s,x)=>s+Number(x.outstanding_balance),0);
+ $("aSales").textContent=currency(sales);$("aPaid").textContent=currency(paid);$("aDue").textContent=currency(due);$("aCustomers").textContent=state.customers.length;
  $("statementCustomer").innerHTML='<option value="">اختر العميل</option>'+state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.customer_name)+'</option>').join("");
- $("accountsTable").innerHTML=state.balances.length?'<table><thead><tr><th>العميل</th><th>طلبات</th><th>قيمة الطلبات</th><th>المدفوع</th><th>الرصيد</th><th>كشف</th></tr></thead><tbody>'+state.balances.map(c=>'<tr><td>'+esc(c.customer_name)+'</td><td>'+c.orders_count+'</td><td>'+currency(c.orders_total)+'</td><td>'+currency(c.paid_total)+'</td><td><strong>'+currency(c.outstanding_balance)+'</strong></td><td><button class="btn secondary" data-statement="'+c.id+'">عرض</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">لا توجد حسابات بعد.</div>';
- $("accountsTable").querySelectorAll("[data-statement]").forEach(b=>{b.onclick=()=>{$("statementCustomer").value=b.dataset.statement;loadStatement();};});
+ $("accountsTable").innerHTML=state.balances.length?state.balances.map(c=>{
+  const expanded=state.expandedCustomerId===c.id;
+  const customerOrders=state.orders.filter(o=>o.customer_id===c.id&&o.status!=="cancelled");
+  const customerPays=state.payments.filter(p=>p.customer_id===c.id);
+  return '<article class="account-card"><div class="card-top"><div><div class="card-title">'+esc(c.customer_name)+'</div><div class="card-sub">'+esc(c.company_name||"")+'</div></div><button type="button" class="btn ghost" data-expand-account="'+c.id+'">'+(expanded?"▲ إخفاء":"▼ التفاصيل")+'</button></div>'+
+   nums(c.orders_total,c.paid_total,c.outstanding_balance)+
+   (expanded?'<div class="sub2"><h3>أوردرات العميل</h3>'+
+    (customerOrders.map(o=>'<div class="account-line"><span>#'+esc(o.order_no)+' · '+esc(o.service_type||o.description||"أوردر")+'</span><strong>'+currency(o.order_total)+'</strong><button class="btn sm secondary" data-open-order="'+o.id+'">عرض</button></div>').join("")||'<div class="empty">لا توجد أوردرات.</div>')+
+    '<h3 style="margin-top:12px">التحصيلات</h3>'+
+    (customerPays.map(p=>'<div class="account-line"><span>'+dateFmt(p.payment_date)+' · '+(p.order_id?"دفعة أوردر":"دفعة عامة")+' · '+esc(p.method||"")+'</span><strong>'+currency(p.amount)+'</strong>'+(can(["owner","admin","accounting"])?'<button class="btn sm danger" data-delete-payment="'+p.id+'">حذف</button>':"")+'</div>').join("")||'<div class="empty">لا توجد تحصيلات.</div>')+'</div>':"")+
+   '<div class="actions" style="margin-top:8px"><button class="btn secondary" data-account-statement="'+c.id+'">كشف الحساب</button>'+(can(["owner","admin","accounting"])?'<button class="btn" data-general-pay="'+c.id+'">＋ دفعة عامة</button>':"")+'</div></article>';
+ }).join(""):'<div class="empty">لا توجد حسابات بعد.</div>';
+ $("accountsTable").querySelectorAll("[data-expand-account]").forEach(b=>b.onclick=()=>{state.expandedCustomerId=state.expandedCustomerId===b.dataset.expandAccount?null:b.dataset.expandAccount;renderAccounts();});
+ $("accountsTable").querySelectorAll("[data-open-order]").forEach(b=>b.onclick=()=>viewOrder(b.dataset.openOrder));
+ $("accountsTable").querySelectorAll("[data-account-statement]").forEach(b=>b.onclick=()=>loadStatement(b.dataset.accountStatement));
+ $("accountsTable").querySelectorAll("[data-general-pay]").forEach(b=>b.onclick=()=>paymentDialog(b.dataset.generalPay,null));
+ $("accountsTable").querySelectorAll("[data-delete-payment]").forEach(b=>b.onclick=async()=>{if(!confirm("تأكيد حذف التحصيل؟"))return;const {error}=await sb.from("lite_customer_payments").delete().eq("id",b.dataset.deletePayment);if(error){notify(error.message,true);return;}notify("تم حذف التحصيل");await reloadAll();});
 }
-$("statementCustomer").onchange=loadStatement;
-async function loadStatement(){
- const id=$("statementCustomer").value;if(!id){$("statementBox").classList.add("hidden");return;}
+$("statementCustomer").onchange=()=>loadStatement();
+async function loadStatement(customerId=null){
+ const id=customerId||$("statementCustomer").value;if(!id){$("statementBox").classList.add("hidden");return;}
+ $("statementCustomer").value=id;
  const c=state.customers.find(x=>x.id===id);if(!c)return;
  const orders=state.orders.filter(o=>o.customer_id===id&&o.status!=="cancelled");
  const pays=state.payments.filter(p=>p.customer_id===id);
  const bal=state.balances.find(x=>x.id===id);
- const rows=[...orders.map(o=>({date:o.order_date,type:"طلب "+o.order_no,amount:Number(o.order_total),kind:"debit"})),...pays.map(p=>({date:p.payment_date,type:"تحصيل "+p.method,amount:Number(p.amount),kind:"credit"}))].sort((a,b)=>a.date.localeCompare(b.date));
+ const rows=[...orders.map(o=>({date:o.order_date,type:"أوردر #"+o.order_no+" · "+(o.service_type||""),amount:Number(o.order_total),kind:"debit"})),...pays.map(p=>({date:p.payment_date,type:(p.order_id?"دفعة أوردر":"دفعة عامة")+" · "+p.method,amount:Number(p.amount),kind:"credit"}))].sort((a,b)=>a.date.localeCompare(b.date));
  $("statementBox").classList.remove("hidden");
- $("statementBox").innerHTML='<div class="panel-head"><div><h3>كشف حساب: '+esc(c.customer_name)+'</h3><div class="muted">'+esc(c.phone||"")+'</div></div><strong>'+currency(bal?.outstanding_balance||0)+'</strong></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+dateFmt(r.date)+'</td><td>'+esc(r.type)+'</td><td>'+(r.kind==="debit"?currency(r.amount):"—")+'</td><td>'+(r.kind==="credit"?currency(r.amount):"—")+'</td></tr>').join("")+'</tbody></table></div><div class="totals"><div class="total-chip">الرصيد الحالي: <strong>'+currency(bal?.outstanding_balance||0)+'</strong></div><button class="btn secondary" id="printStatement">طباعة الكشف</button></div>';
+ $("statementBox").innerHTML='<div class="panel-head"><div><h3>كشف حساب: '+esc(c.customer_name)+'</h3><div class="muted">'+esc(c.company_name||"")+' · '+esc(c.phone||"")+'</div></div><strong>'+currency(bal?.outstanding_balance||0)+'</strong></div>'+
+ '<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+dateFmt(r.date)+'</td><td>'+esc(r.type)+'</td><td>'+(r.kind==="debit"?currency(r.amount):"—")+'</td><td>'+(r.kind==="credit"?currency(r.amount):"—")+'</td></tr>').join("")+'</tbody></table></div>'+
+ '<div class="totals"><div class="total-chip">الرصيد الحالي: <strong>'+currency(bal?.outstanding_balance||0)+'</strong></div><button class="btn secondary" id="printStatement">طباعة الكشف</button><button class="btn ghost" id="shareStatement">مشاركة</button></div>';
  $("printStatement").onclick=()=>printStatement(c,rows,bal);
+ $("shareStatement").onclick=()=>{const text="SNIPER Advertising — كشف حساب\n"+c.customer_name+"\n"+rows.map(r=>r.date+" · "+r.type+" · "+currency(r.amount)).join("\n")+"\nالرصيد: "+currency(bal?.outstanding_balance||0);if(navigator.share)navigator.share({title:"كشف حساب العميل",text}).catch(()=>{});else{navigator.clipboard.writeText(text);notify("تم نسخ كشف الحساب");}};
 }
 function printStatement(c,rows,bal){
  const w=window.open("","_blank","width=900,height=700");if(!w){notify("اسمح بالنوافذ المنبثقة لطباعة الكشف",true);return;}
- w.document.write('<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - '+esc(c.customer_name)+'</title><style>body{font-family:Tahoma,Arial;padding:25px;color:#111}h2{margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #bbb;padding:10px;text-align:right}.sum{margin-top:20px;font-weight:bold}</style></head><body><h2>SNIPER Lite - كشف حساب عميل</h2><div>'+esc(c.customer_name)+' · '+esc(c.phone||"")+'</div><table><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+dateFmt(r.date)+'</td><td>'+esc(r.type)+'</td><td>'+(r.kind==="debit"?currency(r.amount):"—")+'</td><td>'+(r.kind==="credit"?currency(r.amount):"—")+'</td></tr>').join("")+'</tbody></table><div class="sum">الرصيد الحالي: '+currency(bal?.outstanding_balance||0)+'</div><script>window.print()<\\/script></body></html>');w.document.close();
+ w.document.write('<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - '+esc(c.customer_name)+'</title><style>body{font-family:Tahoma,Arial;padding:25px;color:#111}h2{margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #bbb;padding:10px;text-align:right}.sum{margin-top:20px;font-weight:bold}</style></head><body><h2>SNIPER Advertising - كشف حساب عميل</h2><div>'+esc(c.customer_name)+' · '+esc(c.company_name||"")+' · '+esc(c.phone||"")+'</div><table><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+dateFmt(r.date)+'</td><td>'+esc(r.type)+'</td><td>'+(r.kind==="debit"?currency(r.amount):"—")+'</td><td>'+(r.kind==="credit"?currency(r.amount):"—")+'</td></tr>').join("")+'</tbody></table><div class="sum">الرصيد الحالي: '+currency(bal?.outstanding_balance||0)+'</div><script>window.print()<\\/script></body></html>');w.document.close();
+}
+function paymentDialog(customerId,orderId=null){
+ const c=state.customers.find(x=>x.id===customerId);if(!c)return;
+ const order=orderId?state.orders.find(x=>x.id===orderId):null;
+ const remaining=order?Number(order.order_total)-orderPaymentTotal(orderId):0;
+ const body='<div class="muted">'+esc(c.customer_name)+(order?' · أوردر #'+esc(order.order_no):' · دفعة عامة على حساب العميل')+'</div>'+
+ '<div class="field"><label>المبلغ *</label><input name="amount" type="number" min="0.01" step="0.01" value="'+(remaining>0?remaining:"")+'" required></div>'+
+ '<div class="formgrid"><div class="field"><label>التاريخ</label><input name="payment_date" type="date" value="'+localToday()+'"></div>'+
+ '<div class="field"><label>طريقة الدفع</label><select name="method"><option value="cash">نقدي</option><option value="bank">تحويل بنكي</option><option value="instapay">محفظة إلكترونية / إنستاباي</option><option value="other">شيك / أخرى</option></select></div></div>'+
+ '<div class="field"><label>رقم مرجعي</label><input name="reference"></div><div class="field"><label>ملاحظة</label><textarea name="notes"></textarea></div>';
+ openDialog(order?"دفعة على الأوردر":"دفعة عامة على الحساب",body,async f=>{
+  const amount=Number(f.get("amount"));if(amount<=0)throw new Error("أدخل مبلغًا صحيحًا");
+  const payload={org_id:org(),customer_id:customerId,order_id:orderId||null,amount,payment_date:f.get("payment_date")||localToday(),method:f.get("method"),reference:f.get("reference"),notes:f.get("notes"),created_by:state.user.id};
+  const {error}=await sb.from("lite_customer_payments").insert(payload);if(error)throw error;notify("تم تسجيل التحصيل");
+ });
 }
 $("newPaymentBtn").onclick=()=>{
  if(!state.customers.length){notify("أضف عميلًا أولًا",true);return;}
- const body='<div class="formgrid"><div class="field wide"><label>العميل *</label><select name="customer_id" required>'+state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.customer_name)+'</option>').join("")+'</select></div><div class="field"><label>المبلغ *</label><input name="amount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>تاريخ التحصيل</label><input name="payment_date" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div><div class="field"><label>طريقة الدفع</label><select name="method"><option value="cash">نقدي</option><option value="bank">تحويل بنكي</option><option value="instapay">إنستاباي</option><option value="other">أخرى</option></select></div><div class="field"><label>رقم مرجعي</label><input name="reference"></div><div class="field wide"><label>ملاحظات</label><textarea name="notes"></textarea></div></div>';
- openDialog("تسجيل تحصيل عميل",body,async f=>{
-  const payload={org_id:org(),customer_id:f.get("customer_id"),amount:Number(f.get("amount")),payment_date:f.get("payment_date")||null,method:f.get("method"),reference:f.get("reference"),notes:f.get("notes"),created_by:state.user.id};
-  const {error}=await sb.from("lite_customer_payments").insert(payload);if(error)throw error;notify("تم تسجيل التحصيل");
- });
+ const body='<div class="field"><label>العميل *</label><select name="customer_id" required>'+state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.customer_name)+'</option>').join("")+'</select></div>';
+ openDialog("دفعة عامة على حساب عميل",body,async f=>{const id=f.get("customer_id");$("dlg").close();paymentDialog(id,null);});
 };
+
 $("exportAccounts").onclick=()=>{
  const rows=[["العميل","الهاتف","عدد الطلبات","إجمالي الطلبات","المحصل","المتبقي"],...state.balances.map(c=>[c.customer_name,c.phone,c.orders_count,c.orders_total,c.paid_total,c.outstanding_balance])];
  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
