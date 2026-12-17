@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090f1a">
+<meta name="description" content="SNIPER Lite - إدارة الطلبات والعملاء وحساباتهم">
+<meta name="application-name" content="SNIPER Lite">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="../assets/sniper-icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/sniper-icon-192.png">
+<title>SNIPER Lite | قناصة</title>
+<style>
+:root{--bg:#070c15;--panel:#101b2b;--panel2:#15243a;--line:#2b3a50;--text:#f0f4fa;--muted:#a8b5c8;--red:#f32642;--red2:#ad1029;--green:#27c58b;--amber:#f2b24d;--shadow:0 15px 40px #0008}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(120deg,#050911ee,#091322f0),url("../assets/sniper-wallpaper.svg") center/cover fixed;color:var(--text);font-family:Tahoma,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(15px,calc((100vw - 1300px)/2));background:#080f1ded;border-bottom:1px solid #38475e;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand img{width:53px;height:53px;object-fit:contain}.brand strong{display:block;font-size:17px;letter-spacing:.6px}.brand small{display:block;color:#ff7180;font-size:11px;margin-top:4px}.header-actions{display:flex;align-items:center;gap:8px}.who{font-size:11px;color:#b9c6d8}
+.wrap{width:min(1280px,100%);margin:auto;padding:20px 16px 110px}.hero{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:18px 20px;margin-bottom:15px;border:1px solid #703347;border-radius:17px;background:linear-gradient(110deg,#0b1422f2,#192239e8),url("../assets/sniper-wallpaper.svg") center/cover;box-shadow:var(--shadow)}.hero h1{font-size:24px;margin:0 0 6px}.hero h1 span{color:#ff435b}.hero p{margin:0;color:#b7c4d7;font-size:12px;line-height:1.8}.hero img{width:100px;height:100px;object-fit:contain}.hero-copy{display:flex;align-items:center;gap:12px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:15px}.nav button{border:1px solid #3a4b62;border-radius:13px;padding:14px 8px;color:#dce5f2;background:linear-gradient(145deg,#15243a,#0d1727);font-weight:bold;box-shadow:0 8px 20px #0004}.nav button span{display:block;color:#ff5268;font-size:24px;margin-bottom:6px}.nav button.active{background:linear-gradient(145deg,#54172a,#1c1e30);border-color:#e63851;box-shadow:inset 0 -3px #f32642,0 8px 24px #e20b2c22;color:white}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.metric,.panel{background:linear-gradient(145deg,#132137f5,#0c1523f7);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.metric{padding:14px}.metric small{display:block;color:#abb9cc;font-size:11px}.metric strong{display:block;font-size:24px;margin-top:9px}.metric em{font-size:10px;color:#98a9be;font-style:normal}
+.panel{padding:15px;margin-bottom:13px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panel h2,.panel h3{font-size:15px;margin:0}.muted{color:var(--muted);font-size:11px;line-height:1.8}
+.btn{border:1px solid #ff6074;border-radius:9px;padding:9px 13px;background:linear-gradient(135deg,#ff3f56,#b10d27);color:white;font-weight:bold;font-size:12px;box-shadow:0 6px 18px #e20b2c28}.btn.secondary{background:#192941;border-color:#495b74;box-shadow:none;color:#e7effb}.btn.ghost{background:transparent;border-color:#40536c;color:#dce5f2;box-shadow:none}.btn.danger{background:#541c2a;border-color:#9b3045}.btn:disabled{opacity:.55;cursor:not-allowed}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.field{display:grid;gap:6px;margin:9px 0}.field.wide{grid-column:1/-1}.field label{font-size:11px;color:#bac7d9}.field input,.field select,.field textarea{width:100%;min-width:0;background:#080f1b;border:1px solid #3a4c64;border-radius:8px;padding:10px;color:#f4f7fb;outline:none;color-scheme:dark}.field textarea{min-height:65px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:#f32642;box-shadow:0 0 0 2px #f3264222}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.toolbar input,.toolbar select{background:#091321;border:1px solid #3a4a61;color:#eaf0f8;border-radius:8px;padding:9px;min-width:0}.toolbar .grow{flex:1;min-width:140px}
+.tablewrap{width:100%;overflow:auto;border:1px solid #2b3a50;border-radius:10px}table{width:100%;border-collapse:collapse;min-width:620px;font-size:11px}th,td{text-align:right;padding:10px;border-bottom:1px solid #27364a;white-space:nowrap}th{background:#1b2a40;color:#bbc9dc}tr:last-child td{border-bottom:0}tbody tr:hover{background:#18273b}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;background:#24344a;color:#d7e1ef}.badge.green{background:#103a31;color:#91eccd}.badge.red{background:#4a1a28;color:#ffb7c2}.badge.amber{background:#43321a;color:#ffdb97}
+.empty{padding:25px;text-align:center;color:#9baac0;font-size:12px;line-height:1.9}.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.totals{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.total-chip{border:1px solid #3b4c62;border-radius:9px;padding:9px 12px;background:#091321;font-size:12px}.total-chip strong{color:#ff6477}
+dialog{width:min(780px,calc(100vw - 18px));max-height:92dvh;background:#0d1929;color:#eef3fa;border:1px solid #465770;border-radius:15px;padding:0;box-shadow:0 25px 90px #000b}dialog::backdrop{background:#020610d9;backdrop-filter:blur(3px)}.dlg-head,.dlg-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;background:#0d1929;border-bottom:1px solid #2b3b51}.dlg-foot{border:0;border-top:1px solid #2b3b51;justify-content:flex-start}.dlg-head h2{font-size:15px;margin:0}.dlg-body{padding:14px 16px;overflow:auto;max-height:calc(92dvh - 125px)}
+.item-row{display:grid;grid-template-columns:2fr .7fr .8fr 1fr auto;gap:7px;align-items:end;border-bottom:1px solid #28384e;padding:8px 0}.item-row input,.item-row select{width:100%;background:#080f1b;border:1px solid #3a4c64;border-radius:7px;padding:8px;color:white;min-width:0}.item-row label{display:block;font-size:10px;color:#9eafc5;margin-bottom:5px}
+.toast{position:fixed;bottom:88px;left:15px;z-index:50;max-width:min(420px,calc(100vw - 30px));padding:12px 15px;border-radius:10px;background:#17283e;border:1px solid #52647d;color:#fff;box-shadow:var(--shadow);font-size:12px;display:none}.toast.show{display:block}.login{width:min(450px,calc(100% - 28px));margin:8vh auto;padding:20px}.login .brand{margin-bottom:12px}.login .brand img{width:88px;height:88px}.notice{border:1px solid #83513d;background:#33251d;color:#ffdbbd;border-radius:10px;padding:11px;font-size:11px;line-height:1.8;margin:10px 0}.notice.good{background:#10352e;border-color:#28715a;color:#a2ecd0}.notice.bad{background:#481b27;border-color:#8b3548;color:#ffbec8}
+.account-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #28384d;font-size:12px}.account-line:last-child{border:0}
+footer{text-align:center;color:#8494aa;font-size:10px;padding:18px}
+@media(max-width:760px){header{padding:8px 11px}.brand img{width:42px;height:42px}.brand strong{font-size:14px}.who{display:none}.wrap{padding:12px 10px 100px}.hero{padding:13px;min-height:120px}.hero h1{font-size:18px}.hero p{font-size:10px}.hero img{width:70px;height:70px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:11px}.metric strong{font-size:20px}.nav{gap:7px}.nav button{padding:10px 4px;font-size:11px}.nav button span{font-size:21px}.formgrid{grid-template-columns:1fr}.field.wide{grid-column:auto}.item-row{grid-template-columns:1fr 1fr;align-items:end}.item-row .item-desc{grid-column:1/-1}.item-row .item-total{grid-column:1/-1}.item-row button{justify-self:start}.panel{padding:11px}.panel-head{align-items:flex-start}.tablewrap{max-width:calc(100vw - 44px)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><img src="../assets/sniper-logo.svg" alt="قناصة"><div><strong>SNIPER Lite</strong><small>الطلبات · العملاء · الحسابات</small></div></div>
+ <div class="header-actions"><span class="who" id="who"></span><button id="installBtn" class="btn secondary">⇩ تثبيت</button><button id="logoutBtn" class="btn ghost hidden">خروج</button></div>
+</header>
+
+<section id="authView" class="panel login">
+ <div class="brand"><img src="../assets/sniper-logo.svg" alt=""><div><strong>SNIPER Lite</strong><small>نسخة مبسطة ومستقلة</small></div></div>
+ <h2>الدخول إلى المنظومة</h2>
+ <p class="muted">ثلاث واجهات لإدارة الطلبات والعملاء وحساباتهم، بدون مخزون أو تكاليف إنتاج.</p>
+ <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"></div>
+ <div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div>
+ <div class="actions"><button class="btn" id="signInBtn">تسجيل الدخول</button><button class="btn secondary" id="signUpBtn">إنشاء حساب</button></div>
+ <div id="authMsg" class="notice hidden"></div>
+</section>
+
+<section id="activateView" class="panel login hidden">
+ <div class="brand"><img src="../assets/sniper-logo.svg" alt=""><div><strong>تفعيل SNIPER Lite</strong><small>تهيئة المالك الأول</small></div></div>
+ <p class="muted">هذا الحساب غير مرتبط بالمنظومة بعد. المالك الأول فقط يستخدم كود التفعيل لمرة واحدة. الموظفون تتم إضافتهم بواسطة المالك.</p>
+ <div class="field"><label>كود تفعيل المالك</label><input id="setupCode" autocomplete="off" placeholder="أدخل كود التفعيل"></div>
+ <button class="btn" id="activateBtn">تفعيل حساب المالك</button>
+ <div id="activateMsg" class="notice hidden"></div>
+ <button class="btn ghost" id="backToAuth" style="margin-top:8px">رجوع</button>
+</section>
+
+<section id="deniedView" class="panel login hidden">
+ <h2>الحساب غير مضاف</h2>
+ <p class="muted">تم تسجيل الدخول، لكن لم تتم إضافتك إلى مؤسسة SNIPER Lite. أرسل معرف المستخدم التالي إلى مالك المنظومة ليضيفك بالصلاحية المناسبة.</p>
+ <div class="field"><label>معرف المستخدم</label><input id="myUid" readonly></div>
+ <button class="btn secondary" id="copyUid">نسخ المعرف</button>
+ <button class="btn ghost" id="deniedLogout" style="margin-top:8px">تسجيل الخروج</button>
+</section>
+
+<div id="appView" class="hidden">
+ <main class="wrap">
+  <section class="hero">
+   <div class="hero-copy"><img src="../assets/sniper-logo.svg" alt=""><div><h1>SNIPER Lite <span>قناصة</span></h1><p>إدارة أوردراتك وعملائك وحساباتهم من مكان واحد.<br>واجهة خفيفة وسريعة على الكمبيوتر والموبايل.</p></div></div>
+   <div><span class="badge green" id="roleBadge">—</span></div>
+  </section>
+  <nav class="nav" aria-label="واجهات التطبيق">
+   <button class="active" data-tab="orders"><span>▤</span>الطلبات</button>
+   <button data-tab="customers"><span>♙</span>العملاء</button>
+   <button data-tab="accounts"><span>ج.م</span>حسابات العملاء</button>
+  </nav>
+  <section id="ordersTab">
+   <div class="grid">
+    <div class="metric"><small>كل الطلبات</small><strong id="mOrders">—</strong><em>داخل المؤسسة</em></div>
+    <div class="metric"><small>قيد التنفيذ</small><strong id="mActive">—</strong><em>طلبات غير مسلمة</em></div>
+    <div class="metric"><small>إجمالي قيمة الطلبات</small><strong id="mSales">—</strong><em>قيمة البيع فقط</em></div>
+    <div class="metric"><small>المبالغ المحصلة</small><strong id="mPaid">—</strong><em>دفعات العملاء</em></div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><div><h2>سجل الطلبات</h2><div class="muted">طلبات البيع ومتابعة الحالة والتسليم</div></div><button class="btn" id="newOrderBtn">＋ طلب جديد</button></div>
+    <div class="toolbar"><input class="grow" id="orderSearch" placeholder="بحث برقم الطلب أو اسم العميل"><select id="orderStatus"><option value="">كل الحالات</option><option value="new">جديد</option><option value="confirmed">مؤكد</option><option value="in_progress">قيد التنفيذ</option><option value="ready">جاهز</option><option value="delivered">تم التسليم</option><option value="cancelled">ملغي</option></select></div>
+    <div id="ordersTable" class="tablewrap"><div class="empty">تحميل الطلبات…</div></div>
+   </div>
+  </section>
+
+  <section id="customersTab" class="hidden">
+   <div class="panel">
+    <div class="panel-head"><div><h2>العملاء</h2><div class="muted">بيانات الاتصال وسجل التعاملات</div></div><button class="btn" id="newCustomerBtn">＋ عميل جديد</button></div>
+    <div class="toolbar"><input id="customerSearch" class="grow" placeholder="ابحث باسم العميل أو الهاتف"></div>
+    <div id="customersTable" class="tablewrap"><div class="empty">تحميل العملاء…</div></div>
+   </div>
+  </section>
+
+  <section id="accountsTab" class="hidden">
+   <div class="panel">
+    <div class="panel-head"><div><h2>حسابات العملاء والتحصيل</h2><div class="muted">قيمة الطلبات − الدفعات = الرصيد المستحق</div></div><button class="btn" id="newPaymentBtn">＋ تسجيل تحصيل</button></div>
+    <div class="grid">
+     <div class="metric"><small>إجمالي المبيعات</small><strong id="aSales">—</strong></div>
+     <div class="metric"><small>إجمالي التحصيلات</small><strong id="aPaid">—</strong></div>
+     <div class="metric"><small>المتبقي على العملاء</small><strong id="aDue">—</strong></div>
+     <div class="metric"><small>عدد العملاء</small><strong id="aCustomers">—</strong></div>
+    </div>
+    <div class="field"><label>كشف حساب عميل</label><select id="statementCustomer"><option value="">اختر العميل</option></select></div>
+    <div id="statementBox" class="panel hidden"></div>
+    <div class="panel-head" style="margin-top:14px"><h3>أرصدة العملاء</h3><button class="btn secondary" id="exportAccounts">تصدير CSV</button></div>
+    <div id="accountsTable" class="tablewrap"><div class="empty">تحميل الحسابات…</div></div>
+   </div>
+   <div class="panel" id="teamPanel">
+    <div class="panel-head"><div><h3>إدارة صلاحيات المستخدمين</h3><div class="muted">للمالك والمدير فقط · أضف مستخدمًا مسجلًا بواسطة معرفه</div></div></div>
+    <div id="teamControls" class="hidden">
+     <div class="formgrid">
+      <div class="field"><label>معرف مستخدم Supabase</label><input id="memberUid" placeholder="UUID"></div>
+      <div class="field"><label>الصلاحية</label><select id="memberRole"><option value="sales">مبيعات</option><option value="accounting">حسابات</option><option value="admin">مدير</option><option value="viewer">مشاهدة فقط</option></select></div>
+     </div>
+     <button class="btn secondary" id="addMemberBtn">إضافة أو تحديث الصلاحية</button>
+     <div class="muted" style="margin-top:8px">المستخدم ينشئ حسابًا أولًا، ثم يرسل معرفه للمالك لإسناد الصلاحية.</div>
+    </div>
+    <div id="teamReadOnly" class="muted">إدارة المستخدمين متاحة للمالك أو المدير فقط.</div>
+   </div>
+  </section>
+  <footer>SNIPER Lite · نسخة مستقلة · لا تشمل حساب تكاليف الإنتاج أو المخزون</footer>
+ </main>
+</div>
+
+<dialog id="dlg">
+ <form id="dlgForm">
+  <div class="dlg-head"><h2 id="dlgTitle">بيانات</h2><button type="button" class="btn ghost" id="dlgClose">إغلاق ×</button></div>
+  <div class="dlg-body" id="dlgBody"></div>
+  <div class="dlg-foot"><button class="btn" id="dlgSubmit" type="submit">حفظ</button><button type="button" class="btn secondary" id="dlgCancel">إلغاء</button></div>
+ </form>
+</dialog>
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const SUPABASE_URL = "https://dudxaurqferdqiahcpjy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DPQZhe_ZbocidytBAJmTCA_B93IP1xI";
+const sb = createClient(SUPABASE_URL,SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const state={session:null,user:null,orgId:null,role:null,customers:[],orders:[],items:[],payments:[],balances:[],tab:"orders"};
+const roleNames={owner:"مالك المنظومة",admin:"مدير",sales:"مبيعات",accounting:"حسابات",viewer:"مشاهدة فقط"};
+const statusNames={new:"جديد",confirmed:"مؤكد",in_progress:"قيد التنفيذ",ready:"جاهز",delivered:"تم التسليم",cancelled:"ملغي"};
+const currency=n=>new Intl.NumberFormat("ar-EG",{style:"currency",currency:"EGP",maximumFractionDigits:2}).format(Number(n||0));
+const dateFmt=d=>d?new Date(d+"T00:00:00").toLocaleDateString("ar-EG"):"—";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const notify=(message,bad=false)=>{const e=$("toast");e.textContent=message;e.style.borderColor=bad?"#a83b50":"#52647d";e.classList.add("show");setTimeout(()=>e.classList.remove("show"),3200)};
+const msg=(id,text,bad=false)=>{const e=$(id);e.textContent=text;e.classList.remove("hidden","good","bad");e.classList.add("notice",bad?"bad":"good")};
+const can=roles=>roles.includes(state.role);
+const org=()=>state.orgId;
+async function query(table,columns="*"){const {data,error}=await sb.from(table).select(columns);if(error)throw error;return data||[]}
+function showAuth(){ $("authView").classList.remove("hidden");$("activateView").classList.add("hidden");$("deniedView").classList.add("hidden");$("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden"); }
+function showApp(){ $("authView").classList.add("hidden");$("activateView").classList.add("hidden");$("deniedView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden"); }
+function openActivation(){ $("authView").classList.add("hidden");$("activateView").classList.remove("hidden");$("deniedView").classList.add("hidden");$("appView").classList.add("hidden");$("logoutBtn").classList.remove("hidden"); }
+async function boot(session){
+ state.session=session;state.user=session.user;
+ const {data:members,error}=await sb.from("lite_memberships").select("org_id,role,is_active").eq("user_id",session.user.id).eq("is_active",true);
+ if(error)throw error;
+ if(!members?.length){
+  const {data:setup}=await sb.from("lite_setup_state").select("claimed_at").limit(1);
+  // The setup-state table has no client read policy; the RPC decides whether first-owner claim is still open.
+  $("myUid").value=session.user.id; $("activateView").dataset.firstLogin="true";
+  $("activateView").querySelector("p").textContent="لو ده أول حساب للمالك، أدخل كود التفعيل لمرة واحدة. لو أنت موظف، ابعت معرف المستخدم للمالك لإضافتك.";
+  $("authView").classList.add("hidden");$("activateView").classList.remove("hidden");$("appView").classList.add("hidden");$("deniedView").classList.add("hidden");$("logoutBtn").classList.remove("hidden");
+  $("activateBtn").textContent="تفعيل حساب المالك";
+  return;
+ }
+ const membership=members[0];state.orgId=membership.org_id;state.role=membership.role;
+ $("who").textContent=session.user.email||"";
+ $("roleBadge").textContent=roleNames[state.role]||state.role;
+ $("newCustomerBtn").classList.toggle("hidden",!can(["owner","admin","sales"]));
+ $("newOrderBtn").classList.toggle("hidden",!can(["owner","admin","sales"]));
+ $("newPaymentBtn").classList.toggle("hidden",!can(["owner","admin","accounting"]));
+ $("teamControls").classList.toggle("hidden",!can(["owner","admin"]));
+ $("teamReadOnly").classList.toggle("hidden",can(["owner","admin"]));
+ showApp();await reloadAll();
+}
+async function signIn(){
+ const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error){msg("authMsg",error.message,true);return;}
+ try{await boot(data.session);}catch(e){msg("authMsg",e.message,true);}
+}
+$("signInBtn").onclick=signIn;
+$("signUpBtn").onclick=async()=>{
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||password.length<8){msg("authMsg","أدخل بريدًا صحيحًا وكلمة مرور 8 أحرف على الأقل.",true);return;}
+ const {data,error}=await sb.auth.signUp({email,password});
+ if(error){msg("authMsg",error.message,true);return;}
+ if(data.session){await boot(data.session);}else{msg("authMsg","تم إنشاء الحساب. أكّد بريدك الإلكتروني ثم سجّل الدخول لتفعيل المالك أو انتظار إضافتك من المالك.");}
+};
+$("activateBtn").onclick=async()=>{
+ const code=$("setupCode").value.trim();
+ if(!code){msg("activateMsg","اكتب كود التفعيل.",true);return;}
+ const {data,error}=await sb.rpc("lite_claim_initial_owner",{p_setup_code:code});
+ if(error){msg("activateMsg",error.message,true);return;}
+ $("setupCode").value="";notify("تم تفعيل حساب المالك بنجاح");await boot(state.session);
+};
+$("backToAuth").onclick=showAuth;
+$("logoutBtn").onclick=async()=>{await sb.auth.signOut();state.session=null;state.user=null;state.orgId=null;state.role=null;showAuth();};
+$("deniedLogout").onclick=()=>$("logoutBtn").click();
+$("copyUid").onclick=async()=>{await navigator.clipboard.writeText($("myUid").value);notify("تم نسخ معرف المستخدم");};
+
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+function setTab(tab){
+ state.tab=tab;
+ for(const n of ["orders","customers","accounts"]){$(n+"Tab").classList.toggle("hidden",n!==tab);}
+ document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ if(tab==="customers")renderCustomers();if(tab==="orders")renderOrders();if(tab==="accounts")renderAccounts();
+}
+async function reloadAll(){
+ try{
+  const [customers,orders,payments,balances]=await Promise.all([
+   query("lite_customers","id,customer_name,phone,email,address,tax_number,notes,created_at"),
+   query("lite_orders","id,customer_id,order_no,order_date,due_date,status,order_total,description,notes,created_at"),
+   can(["owner","admin","sales","accounting"])?query("lite_customer_payments","id,customer_id,payment_date,amount,method,reference,notes"):Promise.resolve([]),
+   query("lite_customer_account_summary","id,customer_name,phone,orders_total,paid_total,outstanding_balance,orders_count")
+  ]);
+  state.customers=customers.sort((a,b)=>a.customer_name.localeCompare(b.customer_name,"ar"));
+  state.orders=orders.sort((a,b)=>new Date(b.order_date)-new Date(a.order_date));
+  state.payments=payments.sort((a,b)=>new Date(b.payment_date)-new Date(a.payment_date));
+  state.balances=balances.sort((a,b)=>Number(b.outstanding_balance)-Number(a.outstanding_balance));
+  renderOrders();renderCustomers();renderAccounts();
+ }catch(e){notify("تعذر تحميل البيانات: "+e.message,true);}
+}
+function statusBadge(status){const c=status==="delivered"?"green":status==="cancelled"?"red":status==="ready"?"amber":"";return '<span class="badge '+c+'">'+esc(statusNames[status]||status)+'</span>';}
+function renderOrders(){
+ const q=$("orderSearch").value.trim().toLowerCase(),st=$("orderStatus").value;
+ const list=state.orders.filter(o=>(!st||o.status===st)&&(!q||o.order_no.toLowerCase().includes(q)||(state.customers.find(c=>c.id===o.customer_id)?.customer_name||"").toLowerCase().includes(q)));
+ $("mOrders").textContent=state.orders.length;
+ $("mActive").textContent=state.orders.filter(o=>!["delivered","cancelled"].includes(o.status)).length;
+ $("mSales").textContent=currency(state.orders.filter(o=>o.status!=="cancelled").reduce((s,o)=>s+Number(o.order_total),0));
+ $("mPaid").textContent=currency(state.payments.reduce((s,p)=>s+Number(p.amount),0));
+ if(!list.length){$("ordersTable").innerHTML='<div class="empty">لا توجد طلبات مطابقة. ابدأ بإنشاء أول طلب.</div>';return;}
+ $("ordersTable").innerHTML='<table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>التاريخ</th><th>التسليم</th><th>القيمة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>'+list.map(o=>{
+ const c=state.customers.find(x=>x.id===o.customer_id);
+ const editable=can(["owner","admin","sales"]);
+ return '<tr><td>'+esc(o.order_no)+'</td><td>'+esc(c?.customer_name||"—")+'</td><td>'+dateFmt(o.order_date)+'</td><td>'+dateFmt(o.due_date)+'</td><td>'+currency(o.order_total)+'</td><td>'+statusBadge(o.status)+'</td><td><div class="actions"><button class="btn secondary" data-view-order="'+o.id+'">عرض</button>'+(editable?'<button class="btn ghost" data-status-order="'+o.id+'">الحالة</button>':"")+'</div></td></tr>';
+ }).join("")+'</tbody></table>';
+ $("ordersTable").querySelectorAll("[data-view-order]").forEach(b=>b.onclick=()=>viewOrder(b.dataset.viewOrder));
+ $("ordersTable").querySelectorAll("[data-status-order]").forEach(b=>b.onclick=()=>changeStatus(b.dataset.statusOrder));
+}
+$("orderSearch").oninput=renderOrders;$("orderStatus").onchange=renderOrders;
+function renderCustomers(){
+ const q=$("customerSearch").value.trim().toLowerCase();
+ const list=state.balances.filter(c=>(c.customer_name+" "+(c.phone||"")).toLowerCase().includes(q));
+ if(!list.length){$("customersTable").innerHTML='<div class="empty">لا يوجد عملاء حتى الآن.</div>';return;}
+ $("customersTable").innerHTML='<table><thead><tr><th>العميل</th><th>الهاتف</th><th>عدد الطلبات</th><th>قيمة الطلبات</th><th>المتبقي</th><th>إجراء</th></tr></thead><tbody>'+list.map(c=>'<tr><td>'+esc(c.customer_name)+'</td><td>'+esc(c.phone||"—")+'</td><td>'+c.orders_count+'</td><td>'+currency(c.orders_total)+'</td><td><strong>'+currency(c.outstanding_balance)+'</strong></td><td><div class="actions"><button class="btn secondary" data-statement="'+c.id+'">كشف الحساب</button>'+(can(["owner","admin","sales"])?'<button class="btn ghost" data-edit-customer="'+c.id+'">تعديل</button>':"")+'</div></td></tr>').join("")+'</tbody></table>';
+ $("customersTable").querySelectorAll("[data-statement]").forEach(b=>b.onclick=()=>{setTab("accounts");$("statementCustomer").value=b.dataset.statement;loadStatement();});
+ $("customersTable").querySelectorAll("[data-edit-customer]").forEach(b=>b.onclick=()=>customerDialog(b.dataset.editCustomer));
+}
+$("customerSearch").oninput=renderCustomers;
+function openDialog(title,body,onSubmit,submitText="حفظ"){
+ $("dlgTitle").textContent=title;$("dlgBody").innerHTML=body;$("dlgSubmit").textContent=submitText;
+ $("dlg").showModal();
+ $("dlgForm").onsubmit=async e=>{e.preventDefault();$("dlgSubmit").disabled=true;try{await onSubmit(new FormData($("dlgForm")));$("dlg").close();await reloadAll();}catch(err){notify(err.message||"حدث خطأ",true);}finally{$("dlgSubmit").disabled=false;}};
+}
+$("dlgClose").onclick=$("dlgCancel").onclick=()=>$("dlg").close();
+function customerDialog(id=null){
+ const c=state.customers.find(x=>x.id===id);
+ const body='<div class="formgrid"><div class="field wide"><label>اسم العميل *</label><input name="customer_name" required maxlength="180" value="'+esc(c?.customer_name||"")+'"></div><div class="field"><label>رقم الهاتف</label><input name="phone" value="'+esc(c?.phone||"")+'"></div><div class="field"><label>البريد الإلكتروني</label><input name="email" type="email" value="'+esc(c?.email||"")+'"></div><div class="field wide"><label>العنوان</label><input name="address" value="'+esc(c?.address||"")+'"></div><div class="field"><label>الرقم الضريبي</label><input name="tax_number" value="'+esc(c?.tax_number||"")+'"></div><div class="field wide"><label>ملاحظات</label><textarea name="notes">'+esc(c?.notes||"")+'</textarea></div></div>';
+ openDialog(c?"تعديل بيانات العميل":"إضافة عميل",body,async f=>{
+  const payload={customer_name:f.get("customer_name").trim(),phone:f.get("phone"),email:f.get("email"),address:f.get("address"),tax_number:f.get("tax_number"),notes:f.get("notes")};
+  const req=c?sb.from("lite_customers").update(payload).eq("id",id):sb.from("lite_customers").insert({...payload,org_id:org(),created_by:state.user.id});
+  const {error}=await req;if(error)throw error;notify("تم حفظ بيانات العميل");
+ });
+}
+$("newCustomerBtn").onclick=()=>customerDialog();
+const itemTemplate=(index)=>'<div class="item-row" data-item-row><div class="item-desc"><label>وصف الخدمة أو المنتج</label><input data-item-desc required placeholder="مثال: طباعة بنر"></div><div><label>الكمية</label><input data-item-qty type="number" min="0.001" step="0.001" value="1" required></div><div><label>الوحدة</label><input data-item-unit value="وحدة"></div><div><label>سعر البيع</label><input data-item-price type="number" min="0" step="0.01" value="0" required></div><div><label>الإجمالي</label><strong class="item-total">0.00</strong><button type="button" class="btn danger remove-item">حذف</button></div></div>';
+function bindItemRows(){
+ $("itemRows").querySelectorAll("[data-item-row]").forEach(row=>{
+  const recalc=()=>{const q=Number(row.querySelector("[data-item-qty]").value||0),p=Number(row.querySelector("[data-item-price]").value||0);row.querySelector(".item-total").textContent=currency(q*p);calcItemsTotal();};
+  row.querySelectorAll("input").forEach(x=>x.oninput=recalc);
+  row.querySelector(".remove-item").onclick=()=>{if($("itemRows").querySelectorAll("[data-item-row]").length<=1){notify("لازم بند واحد على الأقل");return;}row.remove();calcItemsTotal();};
+ });
+}
+function calcItemsTotal(){let total=0;$("itemRows").querySelectorAll("[data-item-row]").forEach(row=>total+=Number(row.querySelector("[data-item-qty]").value||0)*Number(row.querySelector("[data-item-price]").value||0));$("itemsGrandTotal").textContent=currency(total);}
+function orderDialog(){
+ if(!state.customers.length){notify("أضف العميل أولًا قبل إنشاء الطلب",true);setTab("customers");return;}
+ const options=state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.customer_name)+'</option>').join("");
+ const body='<div class="formgrid"><div class="field"><label>العميل *</label><select name="customer_id" required>'+options+'</select></div><div class="field"><label>تاريخ التسليم المتوقع</label><input name="due_date" type="date"></div><div class="field"><label>حالة الطلب</label><select name="status"><option value="new">جديد</option><option value="confirmed">مؤكد</option><option value="in_progress">قيد التنفيذ</option><option value="ready">جاهز</option><option value="delivered">تم التسليم</option></select></div><div class="field"><label>وصف مختصر</label><input name="description" placeholder="عنوان الطلب أو مرجع العميل"></div><div class="field wide"><label>ملاحظات</label><textarea name="notes"></textarea></div></div><div class="panel"><div class="panel-head"><h3>بنود الطلب</h3><button type="button" class="btn secondary" id="addItem">＋ بند</button></div><div id="itemRows">'+itemTemplate(0)+'</div><div class="totals"><div class="total-chip">إجمالي قيمة البيع: <strong id="itemsGrandTotal">0.00</strong></div></div></div>';
+ openDialog("إنشاء طلب جديد",body,async f=>{
+  const items=[...$("itemRows").querySelectorAll("[data-item-row]")].map(r=>({description:r.querySelector("[data-item-desc]").value.trim(),quantity:Number(r.querySelector("[data-item-qty]").value),unit:r.querySelector("[data-item-unit]").value,unit_price:Number(r.querySelector("[data-item-price]").value)}));
+  if(items.some(i=>!i.description||i.quantity<=0||i.unit_price<0))throw new Error("راجع بيانات بنود الطلب");
+  const {data,error}=await sb.rpc("lite_create_order",{p_org_id:org(),p_customer_id:f.get("customer_id"),p_due_date:f.get("due_date")||null,p_status:f.get("status"),p_description:f.get("description"),p_notes:f.get("notes"),p_items:items});
+  if(error)throw error;notify("تم إنشاء الطلب "+data);
+ });
+ $("addItem").onclick=()=>{$("itemRows").insertAdjacentHTML("beforeend",itemTemplate(Date.now()));bindItemRows();};
+ bindItemRows();calcItemsTotal();
+}
+$("newOrderBtn").onclick=orderDialog;
+async function viewOrder(id){
+ const o=state.orders.find(x=>x.id===id);if(!o)return;const c=state.customers.find(x=>x.id===o.customer_id);
+ const {data:items,error}=await sb.from("lite_order_items").select("description,quantity,unit,unit_price,line_total").eq("order_id",id);
+ if(error){notify(error.message,true);return;}
+ const body='<div class="account-line"><span>رقم الطلب</span><strong>'+esc(o.order_no)+'</strong></div><div class="account-line"><span>العميل</span><strong>'+esc(c?.customer_name||"—")+'</strong></div><div class="account-line"><span>الحالة</span>'+statusBadge(o.status)+'</div><div class="account-line"><span>موعد التسليم</span><strong>'+dateFmt(o.due_date)+'</strong></div><div class="tablewrap"><table><thead><tr><th>البند</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>'+items.map(i=>'<tr><td>'+esc(i.description)+'</td><td>'+i.quantity+' '+esc(i.unit)+'</td><td>'+currency(i.unit_price)+'</td><td>'+currency(i.line_total)+'</td></tr>').join("")+'</tbody></table></div><div class="totals"><div class="total-chip">إجمالي البيع: <strong>'+currency(o.order_total)+'</strong></div></div>';
+ openDialog("تفاصيل "+o.order_no,body,async()=>{},"إغلاق");
+ $("dlgSubmit").onclick=e=>{e.preventDefault();$("dlg").close();};$("dlgForm").onsubmit=e=>{e.preventDefault();$("dlg").close();};
+}
+async function changeStatus(id){
+ const o=state.orders.find(x=>x.id===id);if(!o)return;
+ const body='<div class="field"><label>حالة الطلب</label><select name="status">'+Object.entries(statusNames).map(([k,v])=>'<option value="'+k+'" '+(o.status===k?'selected':'')+'>'+v+'</option>').join("")+'</select></div>';
+ openDialog("تحديث حالة الطلب",body,async f=>{const {error}=await sb.from("lite_orders").update({status:f.get("status")}).eq("id",id);if(error)throw error;notify("تم تحديث حالة الطلب");});
+}
+function renderAccounts(){
+ const sales=state.orders.filter(x=>x.status!=="cancelled").reduce((s,x)=>s+Number(x.order_total),0);
+ const paid=state.payments.reduce((s,x)=>s+Number(x.amount),0);
+ $("aSales").textContent=currency(sales);$("aPaid").textContent=currency(paid);$("aDue").textContent=currency(sales-paid);$("aCustomers").textContent=state.customers.length;
+ $("statementCustomer").innerHTML='<option value="">اختر العميل</option>'+state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.customer_name)+'</option>').join("");
+ $("accountsTable").innerHTML=state.balances.length?'<table><thead><tr><th>العميل</th><th>طلبات</th><th>قيمة الطلبات</th><th>المدفوع</th><th>الرصيد</th><th>كشف</th></tr></thead><tbody>'+state.balances.map(c=>'<tr><td>'+esc(c.customer_name)+'</td><td>'+c.orders_count+'</td><td>'+currency(c.orders_total)+'</td><td>'+currency(c.paid_total)+'</td><td><strong>'+currency(c.outstanding_balance)+'</strong></td><td><button class="btn secondary" data-statement="'+c.id+'">عرض</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">لا توجد حسابات بعد.</div>';
+ $("accountsTable").querySelectorAll("[data-statement]").forEach(b=>{b.onclick=()=>{$("statementCustomer").value=b.dataset.statement;loadStatement();};});
+}
+$("statementCustomer").onchange=loadStatement;
+async function loadStatement(){
+ const id=$("statementCustomer").value;if(!id){$("statementBox").classList.add("hidden");return;}
+ const c=state.customers.find(x=>x.id===id);if(!c)return;
+ const orders=state.orders.filter(o=>o.customer_id===id&&o.status!=="cancelled");
+ const pays=state.payments.filter(p=>p.customer_id===id);
+ const bal=state.balances.find(x=>x.id===id);
+ const rows=[...orders.map(o=>({date:o.order_date,type:"طلب "+o.order_no,amount:Number(o.order_total),kind:"debit"})),...pays.map(p=>({date:p.payment_date,type:"تحصيل "+p.method,amount:Number(p.amount),kind:"credit"}))].sort((a,b)=>a.date.localeCompare(b.date));
+ $("statementBox").classList.remove("hidden");
+ $("statementBox").innerHTML='<div class="panel-head"><div><h3>كشف حساب: '+esc(c.customer_name)+'</h3><div class="muted">'+esc(c.phone||"")+'</div></div><strong>'+currency(bal?.outstanding_balance||0)+'</strong></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+dateFmt(r.date)+'</td><td>'+esc(r.type)+'</td><td>'+(r.kind==="debit"?currency(r.amount):"—")+'</td><td>'+(r.kind==="credit"?currency(r.amount):"—")+'</td></tr>').join("")+'</tbody></table></div><div class="totals"><div class="total-chip">الرصيد الحالي: <strong>'+currency(bal?.outstanding_balance||0)+'</strong></div><button class="btn secondary" id="printStatement">طباعة الكشف</button></div>';
+ $("printStatement").onclick=()=>printStatement(c,rows,bal);
+}
+function printStatement(c,rows,bal){
+ const w=window.open("","_blank","width=900,height=700");if(!w){notify("اسمح بالنوافذ المنبثقة لطباعة الكشف",true);return;}
+ w.document.write('<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب - '+esc(c.customer_name)+'</title><style>body{font-family:Tahoma,Arial;padding:25px;color:#111}h2{margin-bottom:4px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #bbb;padding:10px;text-align:right}.sum{margin-top:20px;font-weight:bold}</style></head><body><h2>SNIPER Lite - كشف حساب عميل</h2><div>'+esc(c.customer_name)+' · '+esc(c.phone||"")+'</div><table><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+dateFmt(r.date)+'</td><td>'+esc(r.type)+'</td><td>'+(r.kind==="debit"?currency(r.amount):"—")+'</td><td>'+(r.kind==="credit"?currency(r.amount):"—")+'</td></tr>').join("")+'</tbody></table><div class="sum">الرصيد الحالي: '+currency(bal?.outstanding_balance||0)+'</div><script>window.print()<\\/script></body></html>');w.document.close();
+}
+$("newPaymentBtn").onclick=()=>{
+ if(!state.customers.length){notify("أضف عميلًا أولًا",true);return;}
+ const body='<div class="formgrid"><div class="field wide"><label>العميل *</label><select name="customer_id" required>'+state.customers.map(c=>'<option value="'+c.id+'">'+esc(c.customer_name)+'</option>').join("")+'</select></div><div class="field"><label>المبلغ *</label><input name="amount" type="number" min="0.01" step="0.01" required></div><div class="field"><label>تاريخ التحصيل</label><input name="payment_date" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div><div class="field"><label>طريقة الدفع</label><select name="method"><option value="cash">نقدي</option><option value="bank">تحويل بنكي</option><option value="instapay">إنستاباي</option><option value="other">أخرى</option></select></div><div class="field"><label>رقم مرجعي</label><input name="reference"></div><div class="field wide"><label>ملاحظات</label><textarea name="notes"></textarea></div></div>';
+ openDialog("تسجيل تحصيل عميل",body,async f=>{
+  const payload={org_id:org(),customer_id:f.get("customer_id"),amount:Number(f.get("amount")),payment_date:f.get("payment_date")||null,method:f.get("method"),reference:f.get("reference"),notes:f.get("notes"),created_by:state.user.id};
+  const {error}=await sb.from("lite_customer_payments").insert(payload);if(error)throw error;notify("تم تسجيل التحصيل");
+ });
+};
+$("exportAccounts").onclick=()=>{
+ const rows=[["العميل","الهاتف","عدد الطلبات","إجمالي الطلبات","المحصل","المتبقي"],...state.balances.map(c=>[c.customer_name,c.phone,c.orders_count,c.orders_total,c.paid_total,c.outstanding_balance])];
+ const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const a=document.createElement("a"),u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=u;a.download="SNIPER-Lite-customer-balances.csv";a.click();URL.revokeObjectURL(u);
+};
+$("addMemberBtn").onclick=async()=>{
+ const uid=$("memberUid").value.trim(),role=$("memberRole").value;
+ if(!uid){notify("أدخل معرف المستخدم",true);return;}
+ const {error}=await sb.rpc("lite_admin_add_member",{p_org_id:org(),p_user_id:uid,p_role:role});
+ if(error){notify(error.message,true);return;} $("memberUid").value="";notify("تمت إضافة المستخدم وتعيين الصلاحية");
+};
+function openTeamUser(id){
+}
+window.addEventListener("error",e=>notify("خطأ بالواجهة: "+e.message,true));
+const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+$("installBtn").onclick=()=>{if(isStandalone()){notify("التطبيق مثبت بالفعل");return;}if(/iphone|ipad|ipod/i.test(navigator.userAgent)){alert("افتح الموقع من Safari ثم المشاركة ثم إضافة إلى الشاشة الرئيسية.");}else{alert("افتح الموقع في Chrome أو Edge ثم قائمة المتصفح واختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.");}};
+let installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("installBtn").onclick=async()=>{installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;};});
+window.addEventListener("appinstalled",()=>{$("installBtn").textContent="✓ مثبت";});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
+const init=await sb.auth.getSession();if(init.data.session){try{await boot(init.data.session);}catch(e){notify(e.message,true);}}
+sb.auth.onAuthStateChange(async(event,session)=>{if(event==="SIGNED_IN"&&session){try{await boot(session);}catch(e){notify(e.message,true);}}if(event==="SIGNED_OUT"){state.session=null;showAuth();}});
+</script>
+</body>
+</html>
