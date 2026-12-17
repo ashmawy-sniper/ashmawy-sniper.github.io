@@ -1250,7 +1250,30 @@ const money=v=>(Number(v||0)).toLocaleString('ar-EG',{maximumFractionDigits:2})+
 const num=v=>Number(v||0).toLocaleString('ar-EG',{maximumFractionDigits:3});
 const date=v=>v?new Date(v).toLocaleDateString('ar-EG'):'—';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const status=s=>'<span class="tag '+(['paid','approved','delivered','completed','accepted'].includes(s)?'green':(['cancelled','rejected','void'].includes(s)?'red':(['production','running','dispatched','issued'].includes(s)?'orange':'')))+'">'+esc(statusNames[s]||s||'—')+'</span>';
+const orderStatusVisuals={
+ inquiry:{icon:'○',label:'استفسار'},
+ quoted:{icon:'↗',label:'تم التسعير'},
+ approved:{icon:'✓',label:'معتمد'},
+ design:{icon:'✎',label:'تصميم'},
+ proof_approval:{icon:'◉',label:'اعتماد البروفة'},
+ production:{icon:'⚙',label:'إنتاج'},
+ quality_check:{icon:'⌕',label:'فحص جودة'},
+ ready:{icon:'★',label:'جاهز'},
+ delivered:{icon:'✓✓',label:'تم التسليم'},
+ invoiced:{icon:'▤',label:'مفوتر'},
+ cancelled:{icon:'×',label:'ملغي'}
+};
+function status(s,lite=false,extraClass=''){
+ const value=String(s||''),visual=orderStatusVisuals[value];
+ const fallback=['paid','approved','delivered','completed','accepted'].includes(value)?'green':(['cancelled','rejected','void'].includes(value)?'red':(['production','running','dispatched','issued'].includes(value)?'orange':''));
+ const classes=[lite?'lite-status':'tag status-badge',visual?'stage-'+value:fallback,extraClass].filter(Boolean).join(' ');
+ const icon=visual?.icon||(['paid','completed','accepted'].includes(value)?'✓':(['cancelled','rejected','void'].includes(value)?'×':'•'));
+ return '<span class="'+classes+'"><span class="status-icon" aria-hidden="true">'+icon+'</span>'+esc(visual?.label||statusNames[value]||value||'—')+'</span>';
+}
+function orderStatusLegend(lite=false){
+ const keys=['inquiry','quoted','approved','design','proof_approval','production','quality_check','ready','delivered','invoiced','cancelled'];
+ return '<div class="order-status-legend'+(lite?' lite-order-status-legend':'')+'"><b>دليل الحالات</b>'+keys.map(key=>status(key,lite)).join('')+'</div>';
+}
 function toast(t,bad=false){$('toast').textContent=t;$('toast').style.background=bad?'#982c25':'#17283f';$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3500)}
 function cfg(){return {url:localStorage.getItem('sniper_sb_url')||DEFAULT_URL,key:localStorage.getItem('sniper_sb_key')||DEFAULT_KEY}}
 
@@ -1847,7 +1870,7 @@ async function loadOrders(){
   v.cost+=Number(it.estimated_total_cost||Number(it.quantity)*Number(it.estimated_unit_cost||0));
   v.actual+=Number(it.actual_total_cost||0);
  }
- $('orders-list').innerHTML=table(['رقم الطلب','العميل','وصف الطلب','البنود','قيمة البيع','تكلفة تقديرية','تكلفة فعلية','الحالة','إجراءات'],
+ $('orders-list').innerHTML=orderStatusLegend()+table(['رقم الطلب','العميل','وصف الطلب','البنود','قيمة البيع','تكلفة تقديرية','تكلفة فعلية','الحالة','إجراءات'],
   orders.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(o=>{
    const t=itemTotals[o.id]||{count:0,price:0,cost:0,actual:0};
    const costButtons=can(['owner','admin','sales','production'])?'<button class="btn secondary small" data-order-estimate="'+o.id+'">حساب التكلفة</button>':'';
@@ -2290,7 +2313,7 @@ function renderLiteOrders(){
   return matchesFilter&&(!term||haystack.includes(term));
  }).sort((a,b)=>String(a.due_date||'9999').localeCompare(String(b.due_date||'9999')));
  if(!rows.length){$('lite-orders-list').innerHTML='<div class="lite-empty">لا توجد أوردرات في هذا التصنيف.</div>';return}
- $('lite-orders-list').innerHTML=rows.map(o=>{
+ $('lite-orders-list').innerHTML=orderStatusLegend(true)+rows.map(o=>{
   const customer=state.customers.find(x=>x.id===o.customer_id);
   const items=state.orderItems.filter(i=>i.order_id===o.id);
   const invoice=liteInvoiceForOrder(o.id);
@@ -2309,7 +2332,7 @@ function renderLiteOrders(){
    (can(['owner','admin','accounting'])&&total>0?'<button type="button" class="lite-action-btn" data-lite-issue="'+o.id+'">إصدار فاتورة</button>':'');
   const details=items.map(i=>esc(i.description)+' · '+num(i.quantity)+' '+esc(i.unit)).join('<br>');
   return '<article class="lite-order-card">'+
-   '<div class="lite-card-top"><div><div class="lite-card-title">#'+esc(o.order_no)+' · '+esc(customer?.name||'بدون عميل')+'</div><div class="lite-card-sub">'+esc(o.title)+'</div></div><span class="lite-status '+(late?'late':!open?'done':'')+'">'+esc(label)+'</span></div>'+
+   '<div class="lite-card-top"><div><div class="lite-card-title">#'+esc(o.order_no)+' · '+esc(customer?.name||'بدون عميل')+'</div><div class="lite-card-sub">'+esc(o.title)+'</div></div>'+status(o.status,true,late?'late':!open?'done':'')+'</div>'+
    '<div class="lite-card-meta">'+(details||'لا توجد بنود مسجلة')+'<br>موعد التسليم: '+date(o.due_date)+(o._sniperOfflinePending?'<br><span class="offline-pending-tag">● محفوظ محليًا · بانتظار المزامنة</span>':'')+'</div>'+
    finance+
    '<div class="lite-card-actions">'+(can(['owner','admin','sales','production'])?'<button type="button" class="lite-action-btn" data-lite-status="'+o.id+'">تحديث الحالة</button>':'')+invoiceActions+'</div>'+
@@ -2843,5 +2866,38 @@ if("serviceWorker" in navigator){
 }
 
 </script>
+<style id="sniper-order-status-colors">
+/* SNIPER order workflow status colors and visual legend */
+.order-status-legend{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 13px;padding:10px 12px;border:1px solid #34445b;border-radius:12px;background:#101d30}
+.order-status-legend>b{font-size:11px;color:#d7e1ef;margin-left:5px;white-space:nowrap}
+.status-badge{display:inline-flex!important;align-items:center;gap:5px;font-weight:800!important;white-space:nowrap;border:1px solid transparent!important}
+.status-icon{display:inline-grid;place-items:center;min-width:13px;font-size:12px;line-height:1;font-weight:900}
+.status-badge.stage-inquiry,.lite-status.stage-inquiry{background:#303b4f!important;color:#d7e0ec!important;border-color:#596b83!important}
+.status-badge.stage-quoted,.lite-status.stage-quoted{background:#152f55!important;color:#a9ceff!important;border-color:#315b8b!important}
+.status-badge.stage-approved,.lite-status.stage-approved{background:#123e36!important;color:#9aebce!important;border-color:#26765f!important}
+.status-badge.stage-design,.lite-status.stage-design{background:#38254e!important;color:#dfc2ff!important;border-color:#71509a!important}
+.status-badge.stage-proof_approval,.lite-status.stage-proof_approval{background:#282e5b!important;color:#c8ceff!important;border-color:#555eaa!important}
+.status-badge.stage-production,.lite-status.stage-production{background:#503317!important;color:#ffda9d!important;border-color:#956022!important}
+.status-badge.stage-quality_check,.lite-status.stage-quality_check{background:#103c4b!important;color:#a8eff8!important;border-color:#26768a!important}
+.status-badge.stage-ready,.lite-status.stage-ready{background:#414d17!important;color:#edffad!important;border-color:#82952c!important}
+.status-badge.stage-delivered,.lite-status.stage-delivered{background:#104a35!important;color:#a9f5cb!important;border-color:#25845b!important}
+.status-badge.stage-invoiced,.lite-status.stage-invoiced{background:#493719!important;color:#ffe0a0!important;border-color:#92702b!important}
+.status-badge.stage-cancelled,.lite-status.stage-cancelled{background:#51202b!important;color:#ffc0ca!important;border-color:#984252!important}
+.lite-order-status-legend{background:#fff;border-color:#e1e7ef}
+.lite-order-status-legend>b{color:#36465c}
+.lite-status{display:inline-flex;align-items:center;gap:5px;font-weight:800}
+.lite-status.stage-inquiry{background:#edf1f6!important;color:#536176!important;border-color:#d6dee9!important}
+.lite-status.stage-quoted{background:#eaf2ff!important;color:#245b9a!important;border-color:#c5d9f5!important}
+.lite-status.stage-approved{background:#e7f6ee!important;color:#176b4b!important;border-color:#bfe3ce!important}
+.lite-status.stage-design{background:#f1eaff!important;color:#7043a0!important;border-color:#d9c6f5!important}
+.lite-status.stage-proof_approval{background:#eceeff!important;color:#4853a3!important;border-color:#c9cdf5!important}
+.lite-status.stage-production{background:#fff0dc!important;color:#915b11!important;border-color:#f0d2a1!important}
+.lite-status.stage-quality_check{background:#e5f7fb!important;color:#176b7b!important;border-color:#b8e5ed!important}
+.lite-status.stage-ready{background:#f1f8d9!important;color:#617512!important;border-color:#d8e7a0!important}
+.lite-status.stage-delivered{background:#e1f6e9!important;color:#176b42!important;border-color:#b5e3c7!important}
+.lite-status.stage-invoiced{background:#fff4d9!important;color:#86600d!important;border-color:#efd99e!important}
+.lite-status.stage-cancelled{background:#ffeaee!important;color:#a32e43!important;border-color:#f0c3cc!important}
+@media(max-width:760px){.order-status-legend{gap:5px;padding:8px}.order-status-legend .tag,.order-status-legend .lite-status{font-size:9px;padding:4px 6px}.order-status-legend>b{width:100%;margin:0 0 2px}}
+</style>
 </body>
 </html>
