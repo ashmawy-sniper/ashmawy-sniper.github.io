@@ -3992,22 +3992,29 @@ async function safeDeleteOrder(orderId){
   await refreshCurrentWorkspace();
  }catch(err){toast(err.message||'تعذر حذف الأوردر',true)}
 }
+const customerDeleteInFlight=new Set();
 async function safeDeleteCustomer(customerId){
+ if(customerDeleteInFlight.has(customerId))return;
  if(!can(['owner','admin'])){toast('حذف العملاء متاح للمالك والمدير فقط',true);return}
  if(!navigator.onLine||state.offlineSnapshotActive){toast('الحذف النهائي يحتاج اتصالًا مباشرًا. لا يمكن تنفيذه من نسخة أوفلاين.',true);return}
  const customer=state.customers.find(c=>c.id===customerId);
  if(!customer){toast('العميل غير موجود في القائمة الحالية',true);return}
+ const warning='تأكيد حذف العميل «'+customer.name+'» نهائيًا؟\\n\\nسيتم حذف سجلات العميل التشغيلية، وعكس الفواتير والتحصيلات المرتبطة محاسبيًا قبل حذف المستندات. ستظل القيود العكسية وسجل التدقيق محفوظين.\\n\\nلا يمكن التراجع عن الحذف.';
+ if(!window.confirm(warning))return;
+ customerDeleteInFlight.add(customerId);
  try{
-  const preview=await rpc('admin_delete_preview',{p_entity:'customer',p_entity_id:customerId});
-  const summary=adminDeleteSummary(preview);
-  if(!window.confirm('تأكيد حذف العميل «'+customer.name+'» نهائيًا؟\\n\\n'+summary+'\\n\\nسيتم عكس الفواتير والتحصيلات محاسبيًا، مع الاحتفاظ بقيود اليومية العكسية وحركات المخزون وسجل التدقيق.\\n\\nلا يمكن التراجع عن الحذف.'))return;
+  toast('جارٍ حذف العميل «'+customer.name+'»...');
   const result=await rpc('admin_delete_customer',{p_customer_id:customerId,p_confirm:null,p_reason:'حذف عميل بطلب '+(role()==='owner'?'المالك':'المدير')});
   if(!result?.deleted)throw new Error('لم تؤكد قاعدة البيانات إتمام حذف العميل');
   await adminRemoveStoragePaths(result);
-  toast('تم حذف العميل «'+customer.name+'» وسجلاته التابعة.');
+  state.customers=state.customers.filter(c=>c.id!==customerId);
+  toast('تم حذف العميل «'+customer.name+'» بنجاح.');
   await refreshCurrentWorkspace();
-}
-catch(err){toast(err.message||'تعذر حذف العميل',true)}
+ }catch(err){
+  toast('فشل حذف العميل: '+(err.message||String(err)),true);
+ }finally{
+  customerDeleteInFlight.delete(customerId);
+ }
 }
 async function refreshCurrentWorkspace(){
  if(state.mode==='tracking'){const loaded=await loadLiteMode({quiet:true});if(!loaded)throw new Error('تعذر تحديث بيانات التشغيل السريع بعد الحفظ')}
