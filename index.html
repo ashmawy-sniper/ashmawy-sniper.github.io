@@ -2827,7 +2827,7 @@ async function signIn(){
 $('sign-in').onclick=signIn;
 function changeOwnPassword(){
  if(!state.user?.email||!state.sb){toast('تعذر تحديد الحساب الحالي لتغيير كلمة المرور.',true);return}
- openModal('تغيير كلمة المرور','<div class="notice">أدخل كلمة المرور الحالية ثم كلمة مرور جديدة. بعد التغيير استخدم كلمة المرور الجديدة في تسجيل الدخول.</div><div class="formgrid">'+f('current_password','كلمة المرور الحالية','password','')+f('new_password','كلمة المرور الجديدة (10 أحرف على الأقل)','password','')+f('confirm_password','تأكيد كلمة المرور الجديدة','password','')+'</div>',async fd=>{
+ const submitPassword=async fd=>{
   const current=String(fd.get('current_password')||''),next=String(fd.get('new_password')||''),confirmPassword=String(fd.get('confirm_password')||'');
   if(next.length<10)throw new Error('كلمة المرور الجديدة يجب ألا تقل عن 10 أحرف.');
   if(next!==confirmPassword)throw new Error('تأكيد كلمة المرور غير مطابق.');
@@ -2836,7 +2836,9 @@ function changeOwnPassword(){
   const {error}=await state.sb.auth.updateUser({password:next});
   if(error)throw error;
   toast('تم تغيير كلمة المرور بنجاح.');
- });
+ };
+ submitPassword.disableDraft=true;
+ openModal('تغيير كلمة المرور','<div class="notice">أدخل كلمة المرور الحالية ثم كلمة مرور جديدة. لا تُحفظ كلمات المرور ضمن المسودات المحلية.</div><div class="formgrid">'+f('current_password','كلمة المرور الحالية','password','')+f('new_password','كلمة المرور الجديدة (10 أحرف على الأقل)','password','')+f('confirm_password','تأكيد كلمة المرور الجديدة','password','')+'</div>',submitPassword);
 }
 $('change-password').onclick=changeOwnPassword;
 $('lite-change-password').onclick=changeOwnPassword;
@@ -3702,11 +3704,12 @@ async function loadTeam(){
  const {data,error}=await state.sb.functions.invoke('sniper-user-admin',{body:{action:'list',org_id:state.orgId}});
  if(error)throw error;
  state.team=data?.users||[];
- $('team-table').innerHTML=table(['اسم المستخدم','الاسم','رقم الهاتف','الدور','الفرع','تاريخ الإضافة','إجراءات'],state.team.map(x=>{
+ $('team-table').innerHTML=table(['اسم المستخدم','الاسم','رقم الهاتف','الدور','نطاق الوصول','الفرع','تاريخ الإضافة','إجراءات'],state.team.map(x=>{
   const branch=state.branches.find(b=>b.id===x.branch_id)?.name||'كل الفروع';
   const username=x.username||x.email||'—';
   const display=x.display_name||x.username||x.email||'—';
-  return '<tr><td class="mono">'+esc(username)+'</td><td>'+esc(display)+'</td><td class="mono">'+esc(x.phone||'—')+'</td><td>'+esc(roleNames[x.role]||x.role)+'</td><td>'+esc(branch)+'</td><td>'+date(x.created_at)+'</td><td>'+(x.role==='owner'&&x.user_id===state.user.id?'المالك الحالي':'<button class="btn danger small" data-remove-member="'+x.membership_id+'">إزالة</button>')+'</td></tr>';
+  const access=x.access_mode==='tracking'?'التشغيل السريع فقط':'الوضعان';
+  return '<tr><td class="mono">'+esc(username)+'</td><td>'+esc(display)+'</td><td class="mono">'+esc(x.phone||'—')+'</td><td>'+esc(roleNames[x.role]||x.role)+'</td><td>'+access+'</td><td>'+esc(branch)+'</td><td>'+date(x.created_at)+'</td><td>'+(x.role==='owner'&&x.user_id===state.user.id?'المالك الحالي':'<button class="btn danger small" data-remove-member="'+x.membership_id+'">إزالة</button>')+'</td></tr>';
  }).join(''),'لا يوجد مستخدمون');
 }
 function memberForm(){
