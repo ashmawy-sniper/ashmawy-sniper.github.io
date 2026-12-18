@@ -1576,7 +1576,7 @@ th{background:#1b304a;color:#d0dbe8}td{color:#e5edf5}tbody tr:hover{background:#
   <div class="login-brand"><img src="./assets/sniper-original-logo.webp" alt="SNIPER ERP قناصة"><div><b>SNIPER ERP <span class="version-badge">v3.40</span></b><small>قناصة · Precision in Every Print</small></div></div>
   <h1>تسجيل الدخول إلى المنظومة</h1>
   <p>اتصل بقاعدة بيانات SNIPER وسجّل الدخول بحسابك المعتمد. لا توجد بيانات تشغيل تجريبية.</p>
-  <div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com"></div>
+  <div class="field"><label>اسم المستخدم أو البريد الإلكتروني</label><input id="email" type="text" autocomplete="username" placeholder="اسم المستخدم"></div>
   <div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div>
   <button class="btn" id="sign-in" style="width:100%">تسجيل الدخول</button>
   <div id="login-msg" class="notice hidden"></div>
@@ -1632,6 +1632,7 @@ th{background:#1b304a;color:#d0dbe8}td{color:#e5edf5}tbody tr:hover{background:#
     <div class="appearance-switch" role="group" aria-label="مظهر الواجهة"><button type="button" data-appearance-set="dark" aria-pressed="true">◐ داكن</button><button type="button" data-appearance-set="light" aria-pressed="false">☼ فاتح</button></div>
     <span class="pill hidden" id="offline-draft-count">مسودات محفوظة: 0</span>
     <button id="sync-now" class="btn secondary small" type="button">↻ مزامنة الآن</button>
+    <button id="change-password" class="btn secondary small" type="button">🔐 تغيير كلمة المرور</button>
     <button id="offline-queue-open" class="btn secondary small offline-queue-launch" type="button">الحركات المؤجلة <b id="offline-queue-count">0</b></button>
     <a class="btn secondary small guide-top-link" href="./guide.html" target="_blank" rel="noopener">📘 كتالوج الاستخدام</a>
     <button id="switch-mode" class="btn secondary small hidden" type="button" aria-label="التبديل إلى وضع التشغيل السريع">التبديل إلى وضع التشغيل السريع</button>
@@ -1747,8 +1748,8 @@ th{background:#1b304a;color:#d0dbe8}td{color:#e5edf5}tbody tr:hover{background:#
 </section>
 
 <section id="page-team" class="hidden">
- <div class="welcome"><div><h1>المستخدمون والصلاحيات</h1><p>إسناد دور للمستخدم بعد إنشاء حسابه وتأكيد بريده</p></div><button class="btn" data-action="new-member">＋ إضافة مستخدم</button></div>
- <div class="notice">الموظف ينشئ حسابًا بالبريد الإلكتروني أولًا من شاشة الدخول، ثم يضيفه المالك هنا بصلاحيته والفرع المسموح له. لا تشارك كلمة مرور المالك مع الموظفين.</div>
+ <div class="welcome"><div><h1>المستخدمون والصلاحيات</h1><p>إنشاء حسابات التشغيل السريع وإدارة وصول فريق العمل</p></div><button class="btn" data-action="new-member">＋ إنشاء مستخدم للتشغيل السريع</button></div>
+ <div class="notice">الحساب الجديد يعمل في وضع التشغيل السريع فقط، ولا يستطيع فتح وضع الشركة الاحترافي. سيُنشأ له اسم مستخدم وكلمة مرور مؤقتة، ثم يمكنك إرسال بيانات الدخول له عبر واتساب.</div>
  <div id="team-table" class="card"><div class="empty">تحميل…</div></div>
 </section>
 
@@ -1812,6 +1813,7 @@ th{background:#1b304a;color:#d0dbe8}td{color:#e5edf5}tbody tr:hover{background:#
     <label class="theme-control"><span>ألوان الواجهة</span><select class="theme-picker" data-theme-picker aria-label="اختيار ألوان الواجهة"><option value="sniper">SNIPER · أحمر وذهبي</option><option value="ocean">OCEAN · أزرق بحري</option><option value="emerald">EMERALD · أخضر زمردي</option><option value="royal">ROYAL · بنفسجي ملكي</option></select></label>
     <div class="appearance-switch" role="group" aria-label="مظهر الواجهة"><button type="button" data-appearance-set="dark" aria-pressed="true">◐ داكن</button><button type="button" data-appearance-set="light" aria-pressed="false">☼ فاتح</button></div>
     <button class="lite-head-btn" id="lite-switch" type="button" aria-label="التبديل إلى وضع الشركة الاحترافي">التبديل إلى وضع الشركة الاحترافي</button>
+    <button class="lite-head-btn" id="lite-change-password" type="button">🔐 تغيير كلمة المرور</button>
     <button class="lite-head-btn offline-queue-launch" id="lite-offline-queue-open" type="button">الحركات المؤجلة <b id="lite-offline-queue-count">0</b></button>
     <button class="lite-head-btn" id="lite-sync-now" type="button">↻ مزامنة الآن</button>
     <button class="lite-head-btn" id="lite-refresh" type="button">↻ تحديث</button>
@@ -1884,7 +1886,7 @@ function initSniperAppearance(){
  document.querySelectorAll('[data-appearance-set]').forEach(button=>button.addEventListener('click',()=>applySniperAppearance(button.dataset.appearanceSet,true)));
 }
 
-const state={sb:null,user:null,orgId:null,role:null,branchId:null,branches:[],customers:[],suppliers:[],materials:[],services:[],machines:[],orders:[],quotes:[],inventory:[],production:[],proofs:[],deliveries:[],invoices:[],payments:[],accounts:[],journals:[],team:[],supplierBills:[],supplierBillPayments:[],reservations:[],transfers:[],orderItems:[],mode:'choose',liteFinanceAvailable:true,offlineTables:{},offlineSnapshotActive:false,offlineSnapshotAt:null};
+const state={sb:null,user:null,orgId:null,role:null,accessMode:'full',branchId:null,branches:[],customers:[],suppliers:[],materials:[],services:[],machines:[],orders:[],quotes:[],inventory:[],production:[],proofs:[],deliveries:[],invoices:[],payments:[],accounts:[],journals:[],team:[],supplierBills:[],supplierBillPayments:[],reservations:[],transfers:[],orderItems:[],mode:'choose',liteFinanceAvailable:true,offlineTables:{},offlineSnapshotActive:false,offlineSnapshotAt:null};
 let sniperModeTransitionBusy=false;
 let sniperModeTransitionSequence=0;
 let sniperLiteLoadSequence=0;
@@ -2773,7 +2775,7 @@ function applyRoleVisibility(){
  document.querySelectorAll('[data-action]').forEach(b=>{const allowed=actionRoles[b.dataset.action];b.classList.toggle('hidden',!!allowed&&!can(allowed))});
 }
 async function boot(session){
- state.user=session.user;
+ state.user=session.user;state.accessMode=session.user?.app_metadata?.access_mode==='tracking'?'tracking':'full';
  try{
   const {data:ms,error}=await state.sb.from('org_memberships').select('org_id,role,branch_id').eq('user_id',session.user.id);
   if(error)throw error;
@@ -2791,11 +2793,11 @@ async function boot(session){
   const remembered=localStorage.getItem('sniper_active_branch');
   if(ms.some(x=>x.branch_id===null)){state.branchId=state.branches.some(b=>b.id===remembered)?remembered:(state.branches[0]?.id||null)}else state.branchId=ms[0].branch_id;
   $('side-org').textContent=org?.name||'SNIPER';$('top-org').textContent=(org?.name||'SNIPER')+' · '+(roleNames[role()]||role());
-  $('setting-org').textContent=org?.name||'SNIPER';$('setting-user').textContent=session.user.email||'—';$('setting-role').textContent=roleNames[role()]||role();
+  $('setting-org').textContent=org?.name||'SNIPER';$('setting-user').textContent=session.user.user_metadata?.display_name||session.user.user_metadata?.username||session.user.email||'—';$('setting-role').textContent=roleNames[role()]||role();
   $('branch-select').innerHTML=options(state.branches,'id','name',state.branchId,'كل الفروع');$('setting-branch').textContent=state.branches.find(x=>x.id===state.branchId)?.name||'كل الفروع';
   $('auth-screen').classList.add('hidden');$('company-workspace').classList.add('hidden');$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('logout').classList.add('hidden');$('mode-select').classList.remove('hidden');$('lite-mode').classList.add('hidden');$('switch-mode').classList.add('hidden');state.mode='choose';
   await sniperSaveWorkspaceSnapshot().catch(error=>console.warn('SNIPER metadata snapshot:',error));
-  const rememberedMode=localStorage.getItem(sniperViewKey('mode'));if(rememberedMode==='company'||rememberedMode==='tracking')await startMode(rememberedMode);
+  const rememberedMode=localStorage.getItem(sniperViewKey('mode'));if(state.accessMode==='tracking')await startMode('tracking');else if(rememberedMode==='company'||rememberedMode==='tracking')await startMode(rememberedMode);
  }catch(error){
   console.warn('SNIPER online bootstrap failed; trying local snapshot:',error);
   if(!navigator.onLine||sniperIsNetworkError(error)){
@@ -2812,7 +2814,8 @@ async function signIn(){
  button.textContent='جارٍ التحقق من بيانات الدخول…';
  $('login-msg').classList.add('hidden');
  try{
-  const {data,error}=await state.sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  const loginValue=$('email').value.trim();const loginEmail=loginValue.includes('@')?loginValue.toLowerCase():loginValue.toLowerCase()+'@users.sniper.invalid';
+  const {data,error}=await state.sb.auth.signInWithPassword({email:loginEmail,password:$('password').value});
   if(error){msgLogin(error.message);return}
   if(!data.session){msgLogin('لم يكتمل التحقق من الحساب. راجع البريد الإلكتروني وكلمة المرور.');return}
   await boot(data.session);
@@ -2820,6 +2823,21 @@ async function signIn(){
  finally{button.disabled=false;button.textContent='تسجيل الدخول'}
 }
 $('sign-in').onclick=signIn;
+function changeOwnPassword(){
+ if(!state.user?.email||!state.sb){toast('تعذر تحديد الحساب الحالي لتغيير كلمة المرور.',true);return}
+ openModal('تغيير كلمة المرور','<div class="notice">أدخل كلمة المرور الحالية ثم كلمة مرور جديدة. بعد التغيير استخدم كلمة المرور الجديدة في تسجيل الدخول.</div><div class="formgrid">'+f('current_password','كلمة المرور الحالية','password','')+f('new_password','كلمة المرور الجديدة (10 أحرف على الأقل)','password','')+f('confirm_password','تأكيد كلمة المرور الجديدة','password','')+'</div>',async fd=>{
+  const current=String(fd.get('current_password')||''),next=String(fd.get('new_password')||''),confirmPassword=String(fd.get('confirm_password')||'');
+  if(next.length<10)throw new Error('كلمة المرور الجديدة يجب ألا تقل عن 10 أحرف.');
+  if(next!==confirmPassword)throw new Error('تأكيد كلمة المرور غير مطابق.');
+  const {error:verifyError}=await state.sb.auth.signInWithPassword({email:state.user.email,password:current});
+  if(verifyError)throw new Error('كلمة المرور الحالية غير صحيحة.');
+  const {error}=await state.sb.auth.updateUser({password:next});
+  if(error)throw error;
+  toast('تم تغيير كلمة المرور بنجاح.');
+ });
+}
+$('change-password').onclick=changeOwnPassword;
+$('lite-change-password').onclick=changeOwnPassword;
 $('logout').onclick=async()=>{await state.sb.auth.signOut();state.user=null;state.orgId=null;state.role=null;state.branchId=null;state.mode='choose';$('company-workspace').classList.add('hidden');$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('lite-mode').classList.add('hidden');$('mode-select').classList.add('hidden');$('switch-mode').classList.add('hidden');$('auth-screen').classList.remove('hidden');$('login-screen').classList.remove('hidden');$('logout').classList.add('hidden');toast('تم تسجيل الخروج')};
 $('refresh-app').onclick=refreshCompanyWorkspace;
 $('save-branch').onclick=()=>{state.branchId=$('branch-select').value||null;if(state.branchId)localStorage.setItem('sniper_active_branch',state.branchId);else localStorage.removeItem('sniper_active_branch');$('setting-branch').textContent=state.branches.find(x=>x.id===state.branchId)?.name||'كل الفروع';toast('تم تغيير الفرع النشط على هذا الجهاز');reloadCurrent()};
@@ -3678,9 +3696,48 @@ bindJournalRemove();
 }
 function bindJournalRemove(){document.querySelectorAll('.remove-journal-line').forEach(b=>b.onclick=()=>{if(document.querySelectorAll('.journal-line').length>2)b.closest('.journal-line').remove();else toast('القيد يحتاج سطرين على الأقل',true)})}
 
-async function loadTeam(){state.team=await rpc('list_team_members',{p_org_id:state.orgId});$('team-table').innerHTML=table(['البريد الإلكتروني','الدور','الفرع','تاريخ الإضافة','إجراءات'],state.team.map(x=>'<tr><td class="mono">'+esc(x.email)+'</td><td>'+esc(roleNames[x.role]||x.role)+'</td><td>'+esc(x.branch_name||'كل الفروع')+'</td><td>'+date(x.created_at)+'</td><td>'+(x.role==='owner'&&x.user_id===state.user.id?'المالك الحالي':'<button class="btn danger small" data-remove-member="'+x.membership_id+'">إزالة</button>')+'</td></tr>'),'لا يوجد مستخدمون');
+async function loadTeam(){
+ const {data,error}=await state.sb.functions.invoke('sniper-user-admin',{body:{action:'list',org_id:state.orgId}});
+ if(error)throw error;
+ state.team=data?.users||[];
+ $('team-table').innerHTML=table(['اسم المستخدم','الاسم','رقم الهاتف','الدور','الفرع','تاريخ الإضافة','إجراءات'],state.team.map(x=>{
+  const branch=state.branches.find(b=>b.id===x.branch_id)?.name||'كل الفروع';
+  const username=x.username||x.email||'—';
+  const display=x.display_name||x.username||x.email||'—';
+  return '<tr><td class="mono">'+esc(username)+'</td><td>'+esc(display)+'</td><td class="mono">'+esc(x.phone||'—')+'</td><td>'+esc(roleNames[x.role]||x.role)+'</td><td>'+esc(branch)+'</td><td>'+date(x.created_at)+'</td><td>'+(x.role==='owner'&&x.user_id===state.user.id?'المالك الحالي':'<button class="btn danger small" data-remove-member="'+x.membership_id+'">إزالة</button>')+'</td></tr>';
+ }).join(''),'لا يوجد مستخدمون');
 }
-function memberForm(){if(!can(['owner','admin']))throw new Error('هذه الشاشة للمالك والمدير فقط');openModal('إضافة مستخدم للمنظومة','<div class="notice">يجب أن يكون المستخدم قد أنشأ حسابًا وأكد بريده الإلكتروني بنفس البريد قبل إضافته.</div><div class="formgrid">'+f('email','بريد المستخدم','email')+f('role','الصلاحية','select','sales','<option value="admin">مدير</option><option value="sales">مبيعات</option><option value="accounting">محاسبة</option><option value="storekeeper">أمين مخزن</option><option value="production">إنتاج</option><option value="viewer">مشاهدة فقط</option>'+(role()==='owner'?'<option value="owner">مالك مشارك</option>':''))+f('branch_id','الفرع','select',state.branchId,options(state.branches,'id','name',state.branchId,'كل الفروع'))+'</div>',async fd=>{await rpc('assign_team_member',{p_org_id:state.orgId,p_email:fd.get('email'),p_role:fd.get('role'),p_branch_id:fd.get('branch_id')||null});toast('تم إسناد الصلاحية للمستخدم')})}
+function memberForm(){
+ if(!can(['owner','admin']))throw new Error('هذه الشاشة للمالك والمدير فقط');
+ openModal('إنشاء مستخدم للتشغيل السريع',
+  '<div class="notice good">سيُنشأ الحساب بصلاحية مبيعات محدودة لعمليات التشغيل السريع فقط، ولن يظهر له مدخل وضع الشركة الاحترافي.</div><div class="formgrid">'+
+  f('display_name','اسم المستخدم الكامل','text','')+
+  f('username','اسم الدخول (إنجليزي)','text','')+
+  f('phone','رقم الهاتف','tel','')+
+  f('branch_id','الفرع','select',state.branchId,options(state.branches,'id','name',state.branchId,'كل الفروع'))+
+  '</div><div class="footer-note">اسم الدخول من 3 إلى 32 حرفًا إنجليزيًا أو رقمًا، ويمكن استخدام النقطة والشرطة والشرطة السفلية. كلمة المرور تُولّد تلقائيًا وتظهر لك مرة واحدة بعد الإنشاء.</div>',
+  async fd=>{
+   const {data,error}=await state.sb.functions.invoke('sniper-user-admin',{body:{action:'create',org_id:state.orgId,display_name:fd.get('display_name'),username:fd.get('username'),phone:fd.get('phone'),branch_id:fd.get('branch_id')||null}});
+   if(error)throw error;
+   if(!data?.success||!data.password)throw new Error(data?.error||'لم يرجع الخادم كلمة المرور المؤقتة.');
+   const phoneDigits=String(data.phone||'').replace(/\D/g,'');
+   const message='مرحبًا '+data.display_name+'، تم إنشاء حسابك على SNIPER ERP.
+اسم المستخدم: '+data.username+'
+كلمة المرور المؤقتة: '+data.password+'
+الدخول: https://ashmawy-sniper.github.io/
+هذا الحساب مخصص لوضع التشغيل السريع فقط. يُرجى تغيير كلمة المرور بعد أول تسجيل دخول.';
+   const waUrl='https://wa.me/'+phoneDigits+'?text='+encodeURIComponent(message);
+   setTimeout(()=>showCreatedQuickUser(data,waUrl,message),180);
+   toast('تم إنشاء المستخدم بنجاح. أرسل له بيانات الدخول عبر واتساب.');
+  }
+ );
+}
+function showCreatedQuickUser(data,waUrl,message){
+ openModal('تم إنشاء الحساب بنجاح',
+  '<div class="notice good">الحساب مخصص للتشغيل السريع فقط. احتفظ بكلمة المرور أو أرسلها للمستخدم الآن؛ لن تظهر مرة أخرى بعد إغلاق هذه النافذة.</div><div class="linebox"><b>اسم المستخدم</b><div class="mono" style="font-size:18px;margin:7px 0">'+esc(data.username)+'</div><b>كلمة المرور المؤقتة</b><div class="mono" style="font-size:18px;margin:7px 0;user-select:all">'+esc(data.password)+'</div><b>الهاتف</b><div class="mono" style="margin-top:5px">'+esc(data.phone)+'</div></div><div class="actions"><a class="btn" href="'+esc(waUrl)+'" target="_blank" rel="noopener">إرسال بيانات الدخول عبر واتساب</a><button class="btn secondary" type="button" id="copy-quick-credentials">نسخ بيانات الدخول</button></div>',null);
+ const submit=$('modal-form')?.querySelector('button[type="submit"]');if(submit)submit.classList.add('hidden');
+ $('copy-quick-credentials').onclick=async()=>{try{await navigator.clipboard.writeText(message);toast('تم نسخ بيانات الدخول')}catch(_){toast('تعذر النسخ التلقائي؛ حدد البيانات وانسخها يدويًا.',true)}};
+}
 
 async function loadReports(){
  const [orders,invoices,payments,items,prod,outs]=await Promise.all([
@@ -3753,6 +3810,7 @@ async function switchWorkspaceMode(targetMode){
 }
 function showModeChooser(){
  if(!state.user||!state.orgId)return false;
+ if(state.accessMode==='tracking')return startMode('tracking');
  if(sniperModeTransitionBusy)return false;
  if($('modal')?.open){toast('احفظ أو أغلق النموذج المفتوح قبل التبديل بين الوضعين.',true);return false}
  sniperLiteLoadSequence++;
@@ -3764,6 +3822,7 @@ function showModeChooser(){
 }
 async function startMode(mode){
  if(!state.user||!state.orgId||!['company','tracking'].includes(mode)||sniperModeTransitionBusy)return false;
+ if(mode==='company'&&state.accessMode==='tracking'){toast('هذا الحساب مخصص للتشغيل السريع فقط. اطلب من المدير صلاحية وضع الشركة.',true);return false;}
  const transition=++sniperModeTransitionSequence;
  sniperModeTransitionBusy=true;
  state.mode=mode;
@@ -3794,6 +3853,7 @@ async function startMode(mode){
    $('switch-mode').classList.remove('hidden');$('logout').classList.remove('hidden');
   }else{
    $('lite-mode').classList.remove('hidden');
+   $('lite-switch').classList.toggle('hidden',state.accessMode==='tracking');
    $('lite-new-order').classList.toggle('hidden',!can(['owner','admin','sales']));
    $('lite-new-customer').classList.toggle('hidden',!can(['owner','admin','sales']));
    $('switch-mode').classList.add('hidden');$('logout').classList.add('hidden');
