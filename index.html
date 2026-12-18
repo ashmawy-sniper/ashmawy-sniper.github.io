@@ -2776,6 +2776,8 @@ function applyRoleVisibility(){
 }
 async function boot(session){
  state.user=session.user;state.accessMode=session.user?.app_metadata?.access_mode==='tracking'?'tracking':'full';
+ const companyChoice=document.querySelector('[data-mode-start="company"]');if(companyChoice)companyChoice.classList.toggle('hidden',state.accessMode==='tracking');
+ const modeIntro=document.querySelector('#mode-select .mode-intro');if(modeIntro&&state.accessMode==='tracking')modeIntro.textContent='هذا الحساب مخصص للتشغيل السريع فقط. للتبديل إلى وضع الشركة الاحترافي تواصل مع المالك أو المدير.';
  try{
   const {data:ms,error}=await state.sb.from('org_memberships').select('org_id,role,branch_id').eq('user_id',session.user.id);
   if(error)throw error;
