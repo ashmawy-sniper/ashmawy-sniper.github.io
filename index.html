@@ -4007,11 +4007,11 @@ async function safeDeleteCustomer(customerId){
  try{
   const preview=await rpc('admin_delete_preview',{p_entity:'customer',p_entity_id:customerId});
   if(!window.confirm('تحذير: سيتم حذف العميل «'+customer.name+'» وكل أوردراته وسجلاته التشغيلية.\n\n'+adminDeleteSummary(preview)+'\n\nسيتم عكس الفواتير والتحصيلات محاسبيًا. ستظل قيود اليومية وحركات المخزون وسجلات التدقيق محفوظة، وسيتم فصل اسم العميل عن القيود التاريخية.\n\nهل تريد المتابعة؟'))return;
-  const typed=window.prompt('اكتب اسم العميل حرفيًا لتأكيد الحذف:');
-  if(typed===null)return;
   const reason=window.prompt('سبب الحذف (إلزامي):','حذف عميل بطلب الإدارة');
   if(reason===null)return;
-  const result=await rpc('admin_delete_customer',{p_customer_id:customerId,p_confirm:typed.trim(),p_reason:reason.trim()});
+  if(!reason.trim()){toast('سبب الحذف مطلوب',true);return}
+  // Use the exact database-loaded customer name for the RPC confirmation.
+  const result=await rpc('admin_delete_customer',{p_customer_id:customerId,p_confirm:customer.name,p_reason:reason.trim()});
   await adminRemoveStoragePaths(result);
   toast('تم حذف العميل «'+customer.name+'» وكل سجلاته التشغيلية. تم الاحتفاظ بالتاريخ المحاسبي والمخزني وسجل التدقيق.');
   await refreshCurrentWorkspace();
