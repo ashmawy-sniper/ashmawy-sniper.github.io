@@ -1886,7 +1886,7 @@ function initSniperAppearance(){
  document.querySelectorAll('[data-appearance-set]').forEach(button=>button.addEventListener('click',()=>applySniperAppearance(button.dataset.appearanceSet,true)));
 }
 
-const state={sb:null,user:null,orgId:null,role:null,accessMode:'full',branchId:null,branches:[],customers:[],suppliers:[],materials:[],services:[],machines:[],orders:[],quotes:[],inventory:[],production:[],proofs:[],deliveries:[],invoices:[],payments:[],accounts:[],journals:[],team:[],supplierBills:[],supplierBillPayments:[],reservations:[],transfers:[],orderItems:[],mode:'choose',liteFinanceAvailable:true,offlineTables:{},offlineSnapshotActive:false,offlineSnapshotAt:null};
+const state={sb:null,user:null,orgId:null,role:null,accessMode:'full',branchId:null,branches:[],customers:[],suppliers:[],materials:[],services:[],machines:[],orders:[],quotes:[],inventory:[],production:[],proofs:[],deliveries:[],invoices:[],payments:[],paymentAudit:[],accounts:[],journals:[],team:[],supplierBills:[],supplierBillPayments:[],reservations:[],transfers:[],orderItems:[],mode:'choose',liteFinanceAvailable:true,offlineTables:{},offlineSnapshotActive:false,offlineSnapshotAt:null};
 let sniperModeTransitionBusy=false;
 let sniperModeTransitionSequence=0;
 let sniperLiteLoadSequence=0;
@@ -3592,6 +3592,7 @@ function deliveryStatusForm(id){const x=state.deliveries.find(d=>d.id===id);open
 async function loadFinance(){
  state.invoices=await q('invoices','*,customers(name),orders(order_no)',x=>x.order('created_at',{ascending:false}));
  state.payments=await q('payments','*,invoices(invoice_no)',x=>x.order('paid_at',{ascending:false}));
+ state.paymentAudit=await rpc('list_payment_audit',{p_org_id:state.orgId}).catch(()=>[]);
  $('invoices-table').innerHTML=table(['الفاتورة','الطلب','العميل','الحالة','الإجمالي','التاريخ','إجراءات'],state.invoices.map(invoice=>{
   const paid=litePaid(invoice.id);
   const canVoid=can(['owner','admin','accounting'])&&invoice.status!=='void';
@@ -3603,7 +3604,10 @@ async function loadFinance(){
    (canVoid?'<button class="btn danger small" data-delete-invoice="'+invoice.id+'">إلغاء وعكس الحسابات</button>':'')+
   '</div></td></tr>';
  }),'لا توجد فواتير');
- $('payments-table').innerHTML=table(['التاريخ','الفاتورة','المبلغ','طريقة الدفع','مرجع','الحالة'],state.payments.map(x=>'<tr><td>'+date(x.paid_at)+'</td><td>'+esc(x.invoices?.invoice_no||'—')+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.payment_method)+'</td><td>'+esc(x.reference_no||'—')+'</td><td>'+(x.reversed_at?'<span class="tag danger">ملغي ومعكوس</span>':'<span class="tag success">ساري</span>')+'</td></tr>'),'لا توجد تحصيلات');
+ $('payments-table').innerHTML=table(['التاريخ','الفاتورة','المبلغ','طريقة الدفع','مرجع','المنفذ','الحالة'],state.payments.map(x=>{
+  const actor=state.paymentAudit.find(a=>a.payment_id===x.id);
+  return '<tr><td>'+date(x.paid_at)+'</td><td>'+esc(x.invoices?.invoice_no||'—')+'</td><td>'+money(x.amount)+'</td><td>'+esc(x.payment_method)+'</td><td>'+esc(x.reference_no||'—')+'</td><td>'+esc(actor?.display_name||actor?.username||'—')+'</td><td>'+(x.reversed_at?'<span class="tag danger">ملغي ومعكوس</span>':'<span class="tag success">ساري</span>')+'</td></tr>';
+ }),'لا توجد تحصيلات');
 }
 function invoiceForm(orderId){
  openModal('إصدار فاتورة','<div class="formgrid">'+
@@ -3922,17 +3926,18 @@ async function loadLiteMode(options={}){
  $('lite-org').textContent=$('side-org').textContent||'SNIPER';
  const safeLoad=promise=>promise.then(data=>({data,error:null})).catch(error=>({data:null,error}));
  try{
-  const [core,invoiceResult,paymentResult]=await Promise.all([
+  const [core,invoiceResult,paymentResult,auditResult]=await Promise.all([
    Promise.all([q('customers'),q('orders','*,customers(name,phone)'),q('order_items'),q('services')]).then(data=>({data,error:null})).catch(error=>({data:null,error})),
    safeLoad(q('invoices')),
-   safeLoad(q('payments'))
+   safeLoad(q('payments')),
+   safeLoad(rpc('list_payment_audit',{p_org_id:state.orgId}))
   ]);
   if(loadSequence!==sniperLiteLoadSequence||state.mode!=='tracking')return false;
   if(core.error)throw core.error;
   const [customers,orders,items,services]=core.data;
   // Commit one consistent snapshot only after the required operational data has loaded.
   state.customers=customers;state.orders=orders;state.orderItems=items;state.services=services;
-  state.invoices=invoiceResult.data||[];state.payments=paymentResult.data||[];
+  state.invoices=invoiceResult.data||[];state.payments=paymentResult.data||[];state.paymentAudit=auditResult.data||[];
   state.liteFinanceAvailable=!invoiceResult.error&&!paymentResult.error;
   renderLiteMode();
   await sniperSaveWorkspaceSnapshot().catch(error=>console.warn('SNIPER quick snapshot:',error));
@@ -4007,7 +4012,7 @@ function renderLiteOrders(){
    '<button type="button" class="lite-action-btn" data-lite-view="'+invoice.id+'">عرض الفاتورة</button>'+
    '<button type="button" class="lite-action-btn lite-action-whatsapp" data-lite-wa="'+invoice.id+'">واتساب PDF</button>'+
    (can(['owner','admin','accounting'])&&invoice.status!=='void'?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-invoice="'+invoice.id+'">إلغاء وعكس الحسابات</button>':''):
-   (can(['owner','admin','accounting'])&&total>0?'<button type="button" class="lite-action-btn" data-lite-issue="'+o.id+'">إصدار فاتورة</button>':'');
+   (can(['owner','admin','accounting','sales'])&&total>0?'<button type="button" class="lite-action-btn" data-lite-issue="'+o.id+'">إصدار فاتورة</button>':'');
   const details=items.map(i=>esc(i.description)+' · '+num(i.quantity)+' '+esc(i.unit)).join('<br>');
   return '<article class="lite-order-card">'+
    '<div class="lite-card-top"><div><div class="lite-card-title">#'+esc(o.order_no)+' · '+esc(customer?.name||'بدون عميل')+'</div><div class="lite-card-sub">'+esc(o.title)+'</div></div>'+status(o.status,true,late?'late':!open?'done':'')+'</div>'+
@@ -4059,7 +4064,7 @@ function renderLiteAccounts(){
    const due=isVoid?0:Math.max(0,Number(invoice.total)-paid);
    const label=isVoid?'ملغاة ومعكوسة':invoice.status==='issued'?'صادرة':invoice.status==='partially_paid'?'مدفوعة جزئيًا':invoice.status==='paid'?'مسددة':(statusNames[invoice.status]||invoice.status);
    const voidAction=!isVoid&&can(['owner','admin','accounting'])?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-invoice="'+invoice.id+'">إلغاء وعكس الحسابات</button>':'';
-   const payAction=!isVoid&&can(['owner','admin','accounting'])&&due>0?'<button type="button" class="lite-action-btn lite-action-pay" data-lite-pay="'+invoice.id+'">＋ تسجيل تحصيل</button>':'';
+   const payAction=!isVoid&&can(['owner','admin','accounting','sales'])&&due>0?'<button type="button" class="lite-action-btn lite-action-pay" data-lite-pay="'+invoice.id+'">＋ تسجيل تحصيل</button>':'';
    const phoneAction=!isVoid&&customer.phone?'<button type="button" class="lite-action-btn lite-action-whatsapp" data-lite-wa="'+invoice.id+'">واتساب PDF</button>':'';
    const viewLabel=isVoid?'عرض سجل الفاتورة':'عرض الفاتورة';
    return '<div class="lite-invoice-row '+(isVoid?'is-void':'')+'">'+
