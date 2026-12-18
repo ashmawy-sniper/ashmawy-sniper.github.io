@@ -4487,6 +4487,27 @@ function bindCustomerActionButtons(root){
  });
 }
 
+
+/* SNIPER_CAPTURE_CUSTOMER_DELETE: capture customer deletion before other UI handlers. */
+document.addEventListener('click',async event=>{
+ const button=event.target&&event.target.closest
+  ?event.target.closest('[data-delete-customer],[data-lite-delete-customer]')
+  :null;
+ if(!button)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ if(button.disabled)return;
+ button.disabled=true;
+ try{
+  const customerId=button.dataset.deleteCustomer||button.dataset.liteDeleteCustomer;
+  await safeDeleteCustomer(customerId);
+ }catch(error){
+  toast('تعذر تنفيذ حذف العميل: '+(error.message||String(error)),true);
+ }finally{
+  button.disabled=false;
+ }
+},true);
+
 document.body.addEventListener('click',async e=>{
  const a=e.target.closest('[data-action]');if(a){try{const act=a.dataset.action;switch(act){
  case'new-order':await loadCustomers();await loadOrders();await loadCatalog('services');orderForm();break;
