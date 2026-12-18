@@ -83,12 +83,15 @@ Deno.serve(async (req: Request) => {
         return reply(400, { error: "user_id and a valid access_mode are required" });
       }
       if (targetUserId === actor.id) return reply(400, { error: "لا يمكن تغيير نطاق وصول حسابك من هذه الشاشة" });
-      const { data: targetMembership, error: targetMembershipError } = await admin
-        .from("org_memberships").select("role").eq("org_id", orgId).eq("user_id", targetUserId).limit(1).maybeSingle();
+      const { data: targetMemberships, error: targetMembershipError } = await admin
+        .from("org_memberships").select("role").eq("org_id", orgId).eq("user_id", targetUserId);
       if (targetMembershipError) throw targetMembershipError;
-      if (!targetMembership) return reply(404, { error: "المستخدم غير موجود داخل هذه المؤسسة" });
-      if (targetMembership.role === "owner") return reply(403, { error: "لا يمكن تغيير صلاحية المالك" });
-      if (targetMembership.role === "admin" && !actorMemberships.some((item: { role: string }) => item.role === "owner")) {
+      if (!targetMemberships?.length) return reply(404, { error: "المستخدم غير موجود داخل هذه المؤسسة" });
+      if (targetMemberships.some((item: { role: string }) => item.role === "owner")) {
+        return reply(403, { error: "لا يمكن تغيير صلاحية المالك" });
+      }
+      if (targetMemberships.some((item: { role: string }) => item.role === "admin") &&
+          !actorMemberships.some((item: { role: string }) => item.role === "owner")) {
         return reply(403, { error: "المالك فقط يستطيع تغيير صلاحية مدير آخر" });
       }
       const { data: targetAuth, error: targetAuthError } = await admin.auth.admin.getUserById(targetUserId);
