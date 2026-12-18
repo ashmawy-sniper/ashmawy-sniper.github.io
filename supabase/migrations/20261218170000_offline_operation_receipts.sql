@@ -16,6 +16,15 @@ create table if not exists public.offline_operation_receipts (
     )
   )
 );
+alter table public.offline_operation_receipts
+  drop constraint if exists offline_operation_type_check;
+alter table public.offline_operation_receipts
+  add constraint offline_operation_type_check check (
+    operation_type in (
+      'post_inventory_movement','transfer_stock','reserve_stock',
+      'start_production_job','create_delivery','create_quotation','create_journal_entry'
+    )
+  );
 alter table public.offline_operation_receipts enable row level security;
 revoke all on table public.offline_operation_receipts from public, anon;
 grant select, insert on table public.offline_operation_receipts to authenticated;

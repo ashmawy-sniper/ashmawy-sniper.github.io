@@ -1413,7 +1413,7 @@ th{background:#1b304a;color:#d0dbe8}td{color:#e5edf5}tbody tr:hover{background:#
 #company-workspace td{border-bottom:1px solid rgba(140,164,191,.12)}
 #company-workspace .btn{min-height:39px;box-shadow:0 7px 17px rgba(0,0,0,.12)}
 #company-workspace .btn.secondary{background:#1b3049;color:#dfe9f5;border:1px solid #3a536f}
-#company-workspace .mobile-dock{
+#mobile-nav.mobile-dock{
  background:rgba(7,16,29,.97);border-top:1px solid rgba(220,184,91,.28);
  box-shadow:0 -12px 35px rgba(0,0,0,.28);backdrop-filter:blur(18px)
 }
@@ -2246,7 +2246,7 @@ async function sniperOpenOfflineQueue(){
  const operationRows=operations.map(item=>{
   const pending=['pending','retry','syncing'].includes(item.syncState);
   const blocked=item.syncState==='blocked';
-  const removable=['pending','blocked'].includes(item.syncState)&&!item.attemptedAt;
+  const removable=(item.syncState==='pending'&&!item.attemptedAt)||item.syncState==='blocked';
   return '<article class="offline-queue-card '+(blocked?'is-blocked':'')+'">'+
    '<div class="offline-queue-card-main"><div class="offline-queue-card-title">'+esc(sniperOfflineOperationLabel(item.operationType))+'</div>'+
    '<div class="offline-queue-card-meta">'+esc(sniperOfflineOperationDetail(item))+' · '+new Date(item.createdAt).toLocaleString('ar-EG')+'</div>'+
@@ -2277,7 +2277,7 @@ async function sniperOpenOfflineQueue(){
  document.querySelectorAll('[data-remove-offline-operation]').forEach(button=>{
   button.onclick=async()=>{
    const item=await sniperDbGet('operationsQueue',button.dataset.removeOfflineOperation);
-   if(!item||!(['pending','blocked'].includes(item.syncState))||item.attemptedAt){
+   if(!item||!((item.syncState==='pending'&&!item.attemptedAt)||item.syncState==='blocked')){
     toast('لا يمكن حذف حركة سبق إرسالها إلى الخادم أو قد تكون وصلت إليه.',true);return;
    }
    if(!confirm('إلغاء هذه الحركة المحلية؟ لم يتم ترحيلها إلى الخادم بعد.'))return;
