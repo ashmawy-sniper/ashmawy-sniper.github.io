@@ -3833,17 +3833,32 @@ function showModeChooser(){
 }
 async function startMode(mode){
  if(!state.user||!state.orgId||!['company','tracking'].includes(mode)||sniperModeTransitionBusy)return false;
- if(mode==='company'&&state.accessMode==='tracking'){toast('هذا الحساب مخصص للتشغيل السريع فقط. اطلب من المدير صلاحية وضع الشركة.',true);return false;}
  const transition=++sniperModeTransitionSequence;
  sniperModeTransitionBusy=true;
- state.mode=mode;
- // Invalidate any in-flight quick-mode response before starting the new workspace.
- sniperLiteLoadSequence++;
- sniperSmartSearchPromise=null;sniperSmartSearchCacheKey='';
- $('company-workspace').classList.add('hidden');$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('lite-mode').classList.add('hidden');
- $('mode-select').classList.remove('hidden');
- setModeTransitionUI(true,mode==='company'?'جارٍ تحميل بيانات وضع الشركة…':'جارٍ تحميل بيانات التشغيل السريع…');
  try{
+  // Refresh trusted app_metadata when online so an admin's latest access decision is applied.
+  if(navigator.onLine){
+   try{
+    const {data:refreshed,error:refreshError}=await state.sb.auth.refreshSession();
+    if(!refreshError&&refreshed?.session){
+     state.user=refreshed.session.user;
+     state.accessMode=refreshed.session.user?.app_metadata?.access_mode==='tracking'?'tracking':'full';
+     const companyChoice=document.querySelector('[data-mode-start="company"]');
+     if(companyChoice)companyChoice.classList.toggle('hidden',state.accessMode==='tracking');
+    }
+   }catch(refreshError){console.warn('SNIPER access metadata refresh:',refreshError)}
+  }
+  if(mode==='company'&&state.accessMode==='tracking'){
+   toast('هذا الحساب مخصص للتشغيل السريع فقط. اطلب من المدير صلاحية وضع الشركة.',true);
+   return false;
+  }
+  state.mode=mode;
+  // Invalidate any in-flight quick-mode response before starting the new workspace.
+  sniperLiteLoadSequence++;
+  sniperSmartSearchPromise=null;sniperSmartSearchCacheKey='';
+  $('company-workspace').classList.add('hidden');$('app').classList.add('hidden');$('mobile-nav').classList.add('hidden');$('lite-mode').classList.add('hidden');
+  $('mode-select').classList.remove('hidden');
+  setModeTransitionUI(true,mode==='company'?'جارٍ تحميل بيانات وضع الشركة…':'جارٍ تحميل بيانات التشغيل السريع…');
   if(mode==='company'){
    const restoredPage=sniperSavedPage();
    if(!page(restoredPage))throw new Error('تعذر استعادة قسم الشركة المحفوظ.');
