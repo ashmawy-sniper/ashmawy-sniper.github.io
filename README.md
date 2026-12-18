@@ -1,8 +1,8 @@
-## SNIPER ERP v3.35 — 18 December 2026
+## SNIPER ERP v3.36 — 18 December 2026
 
-- Hardens idempotent offline operation receipts; browser clients cannot directly insert/update receipt rows.
-- Rechecks order status under row lock before offline production starts or quotation creation.
-- Allows cached accounting data to open an unposted journal draft offline; trial balance and profit/loss remain online-only.
+- Improves sync feedback so a successful server replay is not reported as failed merely because the screen refresh failed afterward.
+- Prevents overlapping sync actions and clearly disables both mode-specific sync buttons while offline.
+- Clarifies exactly which operations can be queued offline; delivery is not one of them.
 
 # SNIPER ERP · Version 3.33
 **Precision in Every Print.**  
@@ -10,7 +10,7 @@ Advertising & Printing Solutions.
 
 Arabic RTL, mobile-first operational ERP for an advertising and printing business.
 
-**Current release: v3.35 (18 December 2026).** The professional and quick workspaces now have separate desktop/mobile layouts. Offline-supported operations use a local outbox and idempotent server receipts. Stock movements, transfers, reservations, production starts, quotations and unposted manual journal entries remain pending locally until server validation succeeds. Production starts and quotations carry the last-seen order status; the server locks and rechecks the order before replay, preventing a stale offline action from overwriting a newer status. Receipt rows are no longer directly writable by browser clients; the exposed RPC delegates to a private, authenticated core. Cached accounting data can be used to prepare an unposted journal draft offline, while trial balance and profit/loss remain online-only. Invoices, payments, supplier bills, order/customer creation, attachments, deletions/reversals, delivery creation and other multi-step workflows remain online-only or local drafts. Offline pending actions do not alter official server balances until synchronization succeeds. Offline operation model (v3.35):
+**Current release: v3.36 (18 December 2026).** The professional and quick workspaces now have separate desktop/mobile layouts. Offline-supported operations use a local outbox and idempotent server receipts. Stock movements, transfers, reservations, production starts, quotations and unposted manual journal entries remain pending locally until server validation succeeds. Production starts and quotations carry the last-seen order status; the server locks and rechecks the order before replay, preventing a stale offline action from overwriting a newer status. Receipt rows are no longer directly writable by browser clients; the exposed RPC delegates to a private, authenticated core. Cached accounting data can be used to prepare an unposted journal draft offline, while trial balance and profit/loss remain online-only. Invoices, payments, supplier bills, order/customer creation, attachments, deletions/reversals, delivery creation and other multi-step workflows remain online-only or local drafts. Offline pending actions do not alter official server balances until synchronization succeeds. Offline operation model (v3.36):
 - The last synchronized workspace snapshot and successful authenticated reads are cached on the device for offline viewing.
 - Form inputs are saved as local drafts when a workflow is not approved for offline execution.
 - A restricted IndexedDB outbox can queue inventory movements, branch transfers, stock reservations, production-job starts, quotations, and draft journal entries. These are not reflected in server balances or official ledgers until the server successfully validates and applies them.
