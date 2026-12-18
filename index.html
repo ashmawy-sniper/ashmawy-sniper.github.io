@@ -4066,12 +4066,17 @@ function renderLiteAccounts(){
    const voidAction=!isVoid&&can(['owner','admin','accounting'])?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-invoice="'+invoice.id+'">إلغاء وعكس الحسابات</button>':'';
    const payAction=!isVoid&&can(['owner','admin','accounting','sales'])&&due>0?'<button type="button" class="lite-action-btn lite-action-pay" data-lite-pay="'+invoice.id+'">＋ تسجيل تحصيل</button>':'';
    const phoneAction=!isVoid&&customer.phone?'<button type="button" class="lite-action-btn lite-action-whatsapp" data-lite-wa="'+invoice.id+'">واتساب PDF</button>':'';
+   const paymentHistory=state.payments.filter(p=>p.invoice_id===invoice.id).sort((a,b)=>new Date(b.paid_at)-new Date(a.paid_at)).map(p=>{
+    const actor=state.paymentAudit.find(a=>a.payment_id===p.id);
+    return '<div style="font-size:11px;line-height:1.8;padding:5px 8px;border-top:1px solid var(--theme-border)">'+(p.reversed_at?'تحصيل معكوس':'تحصيل')+' '+liteMoney(p.amount)+' · '+date(p.paid_at)+' · بواسطة '+esc(actor?.display_name||actor?.username||'غير محدد')+'</div>';
+   }).join('');
    const viewLabel=isVoid?'عرض سجل الفاتورة':'عرض الفاتورة';
    return '<div class="lite-invoice-row '+(isVoid?'is-void':'')+'">'+
     '<div class="lite-invoice-head"><div><b>'+esc(invoice.invoice_no)+'</b><small>'+date(invoice.issued_at)+' · '+label+'</small></div><strong>'+liteMoney(invoice.total)+'</strong></div>'+
     '<div class="lite-invoice-values"><span>المدفوع <b>'+liteMoney(paid)+'</b></span><span>المتبقي <b>'+liteMoney(due)+'</b></span></div>'+
+    (paymentHistory?'<div class="lite-payment-history">'+paymentHistory+'</div>':'')+
     '<div class="lite-invoice-actions"><button type="button" class="lite-action-btn" data-lite-view="'+invoice.id+'">'+viewLabel+'</button>'+phoneAction+payAction+voidAction+'</div>'+
-   '</div>';
+   </div>';
   }).join(''):'<div class="lite-card-empty">لا توجد فواتير مسجلة لهذا العميل.</div>';
   return '<article class="lite-account-card">'+
    '<div class="lite-account-customer-head"><div class="lite-account-customer-info"><span class="lite-customer-avatar">'+esc((customer.name||'ع').trim().slice(0,1))+'</span><div><h3>'+esc(customer.name)+'</h3><small>'+esc(customer.phone||'بدون رقم هاتف')+' · '+num(openOrders)+' أوردر مفتوح</small></div></div>'+
