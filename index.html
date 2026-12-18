@@ -3709,7 +3709,11 @@ async function loadTeam(){
   const username=x.username||x.email||'—';
   const display=x.display_name||x.username||x.email||'—';
   const access=x.access_mode==='tracking'?'التشغيل السريع فقط':'الوضعان';
-  return '<tr><td class="mono">'+esc(username)+'</td><td>'+esc(display)+'</td><td class="mono">'+esc(x.phone||'—')+'</td><td>'+esc(roleNames[x.role]||x.role)+'</td><td>'+access+'</td><td>'+esc(branch)+'</td><td>'+date(x.created_at)+'</td><td>'+(x.role==='owner'&&x.user_id===state.user.id?'المالك الحالي':'<button class="btn danger small" data-remove-member="'+x.membership_id+'">إزالة</button>')+'</td></tr>';
+  const mayToggle=x.user_id!==state.user.id&&x.role!=='owner'&&(x.role!=='admin'||role()==='owner');
+  const nextMode=x.access_mode==='tracking'?'full':'tracking';
+  const accessButton=mayToggle?'<button class="btn secondary small" data-user-access="'+x.user_id+'" data-access-mode="'+nextMode+'">'+(nextMode==='full'?'منح الاحترافي':'قصر على السريع')+'</button>':'';
+  const removeButton=x.role==='owner'&&x.user_id===state.user.id?'المالك الحالي':'<button class="btn danger small" data-remove-member="'+x.membership_id+'">إزالة</button>';
+  return '<tr><td class="mono">'+esc(username)+'</td><td>'+esc(display)+'</td><td class="mono">'+esc(x.phone||'—')+'</td><td>'+esc(roleNames[x.role]||x.role)+'</td><td>'+access+'</td><td>'+esc(branch)+'</td><td>'+date(x.created_at)+'</td><td><div class="actions">'+accessButton+removeButton+'</div></td></tr>';
  }).join(''),'لا يوجد مستخدمون');
 }
 function memberForm(){
@@ -4533,6 +4537,18 @@ document.body.addEventListener('click',async e=>{
  const spay=e.target.closest('[data-supplier-payment]');if(spay){supplierBillPaymentForm(spay.dataset.supplierPayment);return}
  const post=e.target.closest('[data-post-journal]');if(post){try{await rpc('post_journal_entry',{p_entry_id:post.dataset.postJournal});toast('تم ترحيل القيد');await loadAccounting()}catch(err){toast(err.message,true)}return}
  const rev=e.target.closest('[data-reverse-journal]');if(rev){if(!confirm('تأكيد إنشاء قيد عكسي؟ سيتم إنشاء قيد مستقل ولا يُحذف القيد الأصلي.'))return;try{await rpc('reverse_journal_entry',{p_entry_id:rev.dataset.reverseJournal});toast('تم إنشاء القيد العكسي وترحيله');await loadAccounting()}catch(err){toast(err.message,true)}return}
+ const accessControl=e.target.closest('[data-user-access]');if(accessControl){
+  const next=accessControl.dataset.accessMode;
+  if(!confirm(next==='full'?'منح هذا المستخدم صلاحية فتح وضع الشركة الاحترافي؟':'قصر هذا المستخدم على وضع التشغيل السريع؟'))return;
+  try{
+   const {data,error}=await state.sb.functions.invoke('sniper-user-admin',{body:{action:'set_access',org_id:state.orgId,user_id:accessControl.dataset.userAccess,access_mode:next}});
+   if(error)throw error;
+   if(!data?.success)throw new Error(data?.error||'تعذر تحديث الصلاحية');
+   toast(next==='full'?'تم منح وضع الشركة الاحترافي. يجب على المستخدم تسجيل الخروج والدخول مجددًا.':'تم قصر الحساب على التشغيل السريع. يجب على المستخدم تسجيل الخروج والدخول مجددًا.');
+   await loadTeam();
+  }catch(err){toast(err.message||String(err),true)}
+  return;
+ }
  const rm=e.target.closest('[data-remove-member]');if(rm){if(!confirm('تأكيد إزالة المستخدم من المؤسسة؟'))return;try{await rpc('remove_team_member',{p_membership_id:rm.dataset.removeMember});toast('تمت إزالة المستخدم');await loadTeam()}catch(err){toast(err.message,true)}return}
 });
 document.body.addEventListener('change',e=>{if(e.target.id==='branch-select'){$('setting-branch').textContent=state.branches.find(x=>x.id===e.target.value)?.name||'كل الفروع'}});
