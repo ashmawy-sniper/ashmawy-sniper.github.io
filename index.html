@@ -4407,7 +4407,8 @@ document.getElementById('lite-mode').addEventListener('click',e=>{const p=e.targ
 
 document.addEventListener('click',e=>{
  const invoiceDelete=e.target.closest('[data-lite-delete-invoice],[data-delete-invoice]');if(invoiceDelete){e.preventDefault();safeVoidInvoice(invoiceDelete.dataset.liteDeleteInvoice||invoiceDelete.dataset.deleteInvoice);return}
- const customerDelete=e.target.closest('[data-lite-delete-customer],[data-delete-customer]');if(customerDelete){e.preventDefault();safeDeleteCustomer(customerDelete.dataset.liteDeleteCustomer||customerDelete.dataset.deleteCustomer);return}\n const orderDelete=e.target.closest('[data-lite-delete-order],[data-delete-order]');if(orderDelete){e.preventDefault();safeDeleteOrder(orderDelete.dataset.liteDeleteOrder||orderDelete.dataset.deleteOrder);return}
+ const customerDelete=e.target.closest('[data-lite-delete-customer],[data-delete-customer]');if(customerDelete){e.preventDefault();safeDeleteCustomer(customerDelete.dataset.liteDeleteCustomer||customerDelete.dataset.deleteCustomer);return}
+ const orderDelete=e.target.closest('[data-lite-delete-order],[data-delete-order]');if(orderDelete){e.preventDefault();safeDeleteOrder(orderDelete.dataset.liteDeleteOrder||orderDelete.dataset.deleteOrder);return}
  const viewButton=e.target.closest('[data-invoice-view],[data-lite-view]');if(viewButton){e.preventDefault();openInvoiceView(viewButton.dataset.invoiceView||viewButton.dataset.liteView);return}
  const customerButton=e.target.closest('[data-customer-files],[data-lite-customer-files],[data-open-customer-files]');
  if(customerButton){e.preventDefault();const id=customerButton.dataset.customerFiles||customerButton.dataset.liteCustomerFiles||customerButton.dataset.openCustomerFiles;customerAttachmentsDialog(id).catch(err=>toast(err.message||String(err),true));return}
