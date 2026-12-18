@@ -12,7 +12,7 @@ create table if not exists public.offline_operation_receipts (
   constraint offline_operation_type_check check (
     operation_type in (
       'post_inventory_movement','transfer_stock','reserve_stock',
-      'start_production_job','create_delivery','create_quotation','create_journal_entry'
+      'start_production_job','create_quotation','create_journal_entry'
     )
   )
 );
@@ -22,7 +22,7 @@ alter table public.offline_operation_receipts
   add constraint offline_operation_type_check check (
     operation_type in (
       'post_inventory_movement','transfer_stock','reserve_stock',
-      'start_production_job','create_delivery','create_quotation','create_journal_entry'
+      'start_production_job','create_quotation','create_journal_entry'
     )
   );
 alter table public.offline_operation_receipts enable row level security;
@@ -68,7 +68,7 @@ begin
   end if;
   if p_operation_type not in (
     'post_inventory_movement','transfer_stock','reserve_stock',
-    'start_production_job','create_delivery','create_quotation','create_journal_entry'
+    'start_production_job','create_quotation','create_journal_entry'
   ) then raise exception 'This operation is not enabled for offline synchronization'; end if;
   insert into public.offline_operation_receipts(operation_id,org_id,user_id,operation_type,payload)
   values(p_operation_id,p_org_id,v_uid,p_operation_type,p_payload)
@@ -104,10 +104,6 @@ begin
     when 'start_production_job' then
       v_id:=public.start_production_job((p_payload->>'p_order_id')::uuid,
        nullif(p_payload->>'p_machine_id','')::uuid,nullif(p_payload->>'p_planned_hours','')::numeric,p_payload->>'p_notes');
-      v_result:=pg_catalog.jsonb_build_object('id',v_id);
-    when 'create_delivery' then
-      v_id:=public.create_delivery((p_payload->>'p_order_id')::uuid,p_payload->>'p_receiver_name',
-       p_payload->>'p_receiver_phone',p_payload->>'p_address',p_payload->>'p_notes');
       v_result:=pg_catalog.jsonb_build_object('id',v_id);
     when 'create_quotation' then
       v_id:=public.create_quotation((p_payload->>'p_order_id')::uuid,
