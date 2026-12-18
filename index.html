@@ -3130,7 +3130,7 @@ async function loadCustomers(){
    '<button class="btn secondary small" data-edit="customer" data-id="'+x.id+'">تعديل</button>'+
    '<button class="btn secondary small" data-customer-files="'+x.id+'">المرفقات</button>'+
    (can(['owner','admin'])?'<button class="btn danger small" data-delete-customer="'+x.id+'">حذف العميل</button>':'')+
-   (x.is_active?'<button class="btn secondary small" data-inactivate="customers" data-id="'+x.id+'">تعطيل</button>':'')+
+   (can(['owner','admin'])?'<button class="btn secondary small" data-customer-active="'+x.id+'" data-next-active="'+(x.is_active?'false':'true')+'">'+(x.is_active?'تعطيل':'إعادة تفعيل')+'</button>':'')+
   '</div></td></tr>'
  ),'لا يوجد عملاء.');
 }
@@ -3992,6 +3992,23 @@ async function safeDeleteOrder(orderId){
   await refreshCurrentWorkspace();
  }catch(err){toast(err.message||'تعذر حذف الأوردر',true)}
 }
+const customerStatusInFlight=new Set();
+async function setCustomerActive(customerId,nextActive){
+ if(!can(['owner','admin']))throw new Error('تعطيل أو تفعيل العملاء متاح للمالك والمدير فقط');
+ if(!navigator.onLine||state.offlineSnapshotActive)throw new Error('تغيير حالة العميل يحتاج اتصالًا مباشرًا بالإنترنت');
+ if(customerStatusInFlight.has(customerId))return;
+ const customer=state.customers.find(c=>c.id===customerId);
+ if(!customer)throw new Error('العميل غير موجود في البيانات الحالية');
+ customerStatusInFlight.add(customerId);
+ try{
+  const {data,error}=await state.sb.from('customers').update({is_active:nextActive,updated_at:new Date().toISOString()}).eq('id',customerId).eq('org_id',state.orgId).select('id,is_active').maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error('لم تتغير حالة العميل. تحقق من صلاحية التعديل وارتباط العميل بالمؤسسة الحالية.');
+  customer.is_active=data.is_active;
+  await loadCustomers();
+  toast(data.is_active?'تم إعادة تفعيل العميل بنجاح':'تم تعطيل العميل بنجاح');
+ }finally{customerStatusInFlight.delete(customerId)}
+}
 const customerDeleteInFlight=new Set();
 async function safeDeleteCustomer(customerId){
  if(customerDeleteInFlight.has(customerId))return;
@@ -4435,6 +4452,28 @@ async function reloadCurrent(){
   return true;
  }catch(e){toast('فشل تحميل البيانات: '+e.message,true);return false}
 }
+
+// Capture customer actions before legacy delegated handlers for deterministic handling.
+document.addEventListener('click',async event=>{
+ const activeButton=event.target.closest('[data-customer-active]');
+ const deleteButton=event.target.closest('[data-delete-customer],[data-lite-delete-customer]');
+ if(!activeButton&&!deleteButton)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ if(activeButton){
+  const id=activeButton.dataset.customerActive;
+  const next=activeButton.dataset.nextActive==='true';
+  const customer=state.customers.find(c=>c.id===id);
+  if(!customer){toast('العميل غير موجود في القائمة الحالية',true);return}
+  const action=next?'إعادة تفعيل':'تعطيل';
+  if(!window.confirm('تأكيد '+action+' العميل «'+customer.name+'»؟'))return;
+  activeButton.disabled=true;
+  try{await setCustomerActive(id,next)}catch(error){toast('تعذر '+action+' العميل: '+(error.message||String(error)),true)}
+  finally{activeButton.disabled=false}
+  return;
+ }
+ const id=deleteButton.dataset.deleteCustomer||deleteButton.dataset.liteDeleteCustomer;
+ try{await safeDeleteCustomer(id)}catch(error){toast('تعذر حذف العميل: '+(error.message||String(error)),true)}
+},true);
 
 document.body.addEventListener('click',async e=>{
  const a=e.target.closest('[data-action]');if(a){try{const act=a.dataset.action;switch(act){
