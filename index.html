@@ -4326,10 +4326,16 @@ function openInvoiceShareDialog(file,d,archived){
  const supported=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));
  const body='<div class="invoice-ready-card"><div class="invoice-ready-icon">PDF</div><div><b>فاتورة '+esc(d.inv.invoice_no)+' جاهزة</b><small>'+esc(d.customer?.name||'العميل')+' · '+liteMoney(d.inv.total)+'</small></div><span class="invoice-archive-tag">'+(archived?'حُفظت في سجل العميل':'نسخة جاهزة')+'</span></div>'+
  '<div class="invoice-share-note">'+(supported?'اضغط مشاركة الملف، ثم اختر WhatsApp من قائمة المشاركة. سيتم إرسال ملف PDF نفسه كمرفق.':'سيتم تنزيل ملف PDF وفتح محادثة واتساب برسالة جاهزة. أرفق ملف PDF الذي تم تنزيله في المحادثة.')+'</div>'+
- '<div class="invoice-share-actions"><button type="button" class="btn" id="share-invoice-pdf">مشاركة PDF عبر الجهاز / واتساب</button><button type="button" class="btn secondary" id="download-invoice-pdf">تنزيل PDF فقط</button></div>'+
+ '<div class="invoice-share-actions"><button type="button" class="btn" id="share-invoice-pdf">مشاركة PDF عبر الجهاز / واتساب</button><button type="button" class="btn secondary" id="send-invoice-text-wa" '+(phone?'':'disabled')+'>إرسال تفاصيل الفاتورة كنص واتساب</button><button type="button" class="btn secondary" id="download-invoice-pdf">تنزيل PDF فقط</button></div>'+
  (phone?'':'<div class="notice">رقم هاتف العميل غير مسجل؛ يمكن تنزيل PDF ومشاركته يدويًا.</div>');
  openModal('إرسال الفاتورة',body,async()=>{});
  $('modal-form').querySelector('button[type="submit"]').classList.add('hidden');
+ $('send-invoice-text-wa').onclick=()=>{
+  if(!phone){toast('رقم هاتف العميل غير مسجل',true);return}
+  const popup=window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
+  if(!popup)toast('المتصفح منع فتح واتساب؛ اسمح بالنوافذ المنبثقة ثم حاول مرة أخرى.',true);
+  else $('modal').close();
+ };
  $('share-invoice-pdf').onclick=async()=>{
   if(supported){
    try{await navigator.share({files:[file],title:'فاتورة '+d.inv.invoice_no,text:'فاتورة SNIPER للعميل '+(d.customer?.name||'')});$('modal').close()}
