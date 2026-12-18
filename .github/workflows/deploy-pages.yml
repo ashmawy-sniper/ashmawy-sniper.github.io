@@ -1,5 +1,5 @@
 name: Deploy SNIPER ERP to GitHub Pages
-run-name: Publish SNIPER ERP v3.26 · stabilize mode transitions and data refresh · ${{ github.sha }}
+run-name: Publish SNIPER ERP v3.41 · owner-only deletion controls · ${{ github.sha }}
 
 on:
   push:
