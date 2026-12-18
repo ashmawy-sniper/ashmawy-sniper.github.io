@@ -48,7 +48,7 @@ Deno.serve(async (req: Request) => {
     const orgId = String(body.org_id ?? "").trim();
     const action = String(body.action ?? "");
     if (!orgId) return reply(400, { error: "org_id is required" });
-    if (!["list", "create"].includes(action)) return reply(400, { error: "Unsupported action" });
+    if (!["list", "create", "set_access"].includes(action)) return reply(400, { error: "Unsupported action" });
     const { data: actorMemberships, error: membershipError } = await admin
       .from("org_memberships").select("role").eq("org_id", orgId).eq("user_id", actor.id);
     if (membershipError) throw membershipError;
@@ -75,6 +75,29 @@ Deno.serve(async (req: Request) => {
         };
       }));
       return reply(200, { users });
+    }
+    if (action === "set_access") {
+      const targetUserId = String(body.user_id ?? "").trim();
+      const nextAccessMode = String(body.access_mode ?? "");
+      if (!targetUserId || !["tracking", "full"].includes(nextAccessMode)) {
+        return reply(400, { error: "user_id and a valid access_mode are required" });
+      }
+      if (targetUserId === actor.id) return reply(400, { error: "لا يمكن تغيير نطاق وصول حسابك من هذه الشاشة" });
+      const { data: targetMembership, error: targetMembershipError } = await admin
+        .from("org_memberships").select("role").eq("org_id", orgId).eq("user_id", targetUserId).limit(1).maybeSingle();
+      if (targetMembershipError) throw targetMembershipError;
+      if (!targetMembership) return reply(404, { error: "المستخدم غير موجود داخل هذه المؤسسة" });
+      if (targetMembership.role === "owner") return reply(403, { error: "لا يمكن تغيير صلاحية المالك" });
+      if (targetMembership.role === "admin" && !actorMemberships.some((item: { role: string }) => item.role === "owner")) {
+        return reply(403, { error: "المالك فقط يستطيع تغيير صلاحية مدير آخر" });
+      }
+      const { data: targetAuth, error: targetAuthError } = await admin.auth.admin.getUserById(targetUserId);
+      if (targetAuthError || !targetAuth.user) return reply(404, { error: "تعذر العثور على حساب المستخدم" });
+      const { error: updateError } = await admin.auth.admin.updateUserById(targetUserId, {
+        app_metadata: { ...(targetAuth.user.app_metadata ?? {}), access_mode: nextAccessMode },
+      });
+      if (updateError) throw updateError;
+      return reply(200, { success: true, user_id: targetUserId, access_mode: nextAccessMode, requires_relogin: true });
     }
     const username = String(body.username ?? "").trim().toLowerCase();
     const displayName = String(body.display_name ?? "").trim();
