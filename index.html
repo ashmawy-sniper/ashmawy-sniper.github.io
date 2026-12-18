@@ -3128,7 +3128,7 @@ async function loadCustomers(){
   '<tr><td><b>'+esc(x.name)+'</b></td><td>'+esc(x.phone||'—')+'</td><td>'+esc(x.email||'—')+'</td><td class="mono">'+esc(x.tax_number||'—')+'</td><td>'+status(x.is_active?'approved':'cancelled')+'</td><td><div class="actions">'+
    '<button class="btn secondary small" data-edit="customer" data-id="'+x.id+'">تعديل</button>'+
    '<button class="btn secondary small" data-customer-files="'+x.id+'">المرفقات</button>'+
-   (can(['owner','admin','sales'])?'<button class="btn danger small" data-delete-customer="'+x.id+'">حذف العميل</button>':'')+
+   (can(['owner','admin'])?'<button class="btn danger small" data-delete-customer="'+x.id+'">حذف العميل</button>':'')+
    (x.is_active?'<button class="btn secondary small" data-inactivate="customers" data-id="'+x.id+'">تعطيل</button>':'')+
   '</div></td></tr>'
  ),'لا يوجد عملاء.');
@@ -3274,7 +3274,7 @@ async function loadOrders(){
    const delivery=can(['owner','admin','sales','production'])?'<button class="btn secondary small" data-order-action="delivery" data-id="'+o.id+'">تسليم</button>':'';
    const invoice=can(['owner','admin','accounting'])?'<button class="btn secondary small" data-order-action="invoice" data-id="'+o.id+'">فاتورة</button>':'';
    const statusBtn=can(['owner','admin','sales','production','accounting'])?'<button class="btn secondary small" data-order-action="status" data-id="'+o.id+'">الحالة</button>':'';
-   return '<tr><td class="mono">'+esc(o.order_no)+'</td><td>'+esc(o.customers?.name||'—')+'</td><td>'+esc(o.title)+'</td><td>'+num(t.count)+'</td><td>'+money(t.price)+'</td><td>'+money(t.cost)+'</td><td>'+money(t.actual)+'</td><td>'+status(o.status)+(o._sniperOfflinePending?'<small class="offline-pending-tag">بانتظار المزامنة</small>':'')+'</td><td><div class="actions">'+costButtons+viewCost+quote+statusBtn+prod+proof+delivery+invoice+'</div></td></tr>';
+   return '<tr><td class="mono">'+esc(o.order_no)+'</td><td>'+esc(o.customers?.name||'—')+'</td><td>'+esc(o.title)+'</td><td>'+num(t.count)+'</td><td>'+money(t.price)+'</td><td>'+money(t.cost)+'</td><td>'+money(t.actual)+'</td><td>'+status(o.status)+(o._sniperOfflinePending?'<small class="offline-pending-tag">بانتظار المزامنة</small>':'')+'</td><td><div class="actions">'+costButtons+viewCost+quote+statusBtn+prod+proof+delivery+invoice+(can(['owner','admin'])?'<button class="btn danger small" data-delete-order="'+o.id+'">حذف الأوردر</button>':'')+'</div></td></tr>';
   }),'لا توجد طلبات حتى الآن');
  $('quotes-list').innerHTML=table(['رقم العرض','الطلب','الحالة','الإجمالي','الصلاحية','إجراءات'],quotes.map(x=>'<tr><td class="mono">'+esc(x.quotation_no)+'</td><td>'+esc(x.orders?.order_no||'—')+' · '+esc(x.orders?.title||'')+'</td><td>'+status(x.status)+'</td><td>'+money(x.total)+'</td><td>'+date(x.valid_until)+'</td><td><div class="actions">'+(can(['owner','admin','sales'])?['sent','accepted','rejected'].map(s=>'<button class="btn secondary small" data-quote-status="'+s+'" data-id="'+x.id+'">'+({sent:'إرسال',accepted:'قبول',rejected:'رفض'}[s])+'</button>').join(''):'—')+'</div></td></tr>'),'لا توجد عروض أسعار');
 }
@@ -3880,7 +3880,7 @@ function renderLiteOrders(){
    '<div class="lite-card-top"><div><div class="lite-card-title">#'+esc(o.order_no)+' · '+esc(customer?.name||'بدون عميل')+'</div><div class="lite-card-sub">'+esc(o.title)+'</div></div>'+status(o.status,true,late?'late':!open?'done':'')+'</div>'+
    '<div class="lite-card-meta">'+(details||'لا توجد بنود مسجلة')+'<br>موعد التسليم: '+date(o.due_date)+(o._sniperOfflinePending?'<br><span class="offline-pending-tag">● محفوظ محليًا · بانتظار المزامنة</span>':'')+'</div>'+
    finance+
-   '<div class="lite-card-actions">'+(can(['owner','admin','sales','production'])?'<button type="button" class="lite-action-btn" data-lite-status="'+o.id+'">تحديث الحالة</button>':'')+invoiceActions+'</div>'+
+   '<div class="lite-card-actions">'+(can(['owner','admin','sales','production'])?'<button type="button" class="lite-action-btn" data-lite-status="'+o.id+'">تحديث الحالة</button>':'')+invoiceActions+(can(['owner','admin'])?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-order="'+o.id+'">حذف الأوردر</button>':'')+'</div>'+
   '</article>';
  }).join('');
 }
@@ -3901,7 +3901,7 @@ function renderLiteCustomers(){
     (can(['owner','admin','sales'])?'<button type="button" class="lite-action-btn" data-lite-edit-customer="'+customer.id+'">تعديل بيانات العميل</button>':'')+
     '<button type="button" class="lite-action-btn" data-lite-customer-account="'+customer.id+'">حساب العميل</button>'+
     '<button type="button" class="lite-action-btn" data-lite-customer-files="'+customer.id+'">المرفقات</button>'+
-    (can(['owner','admin','sales'])?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-customer="'+customer.id+'">حذف العميل</button>':'')+
+    (can(['owner','admin'])?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-customer="'+customer.id+'">حذف العميل</button>':'')+
    '</div></article>';
  }).join(''):'<div class="lite-empty">لا يوجد عملاء يطابقون البحث.</div>';
 }
@@ -3942,7 +3942,7 @@ function renderLiteAccounts(){
    '<div class="lite-account-customer-actions">'+
     (can(['owner','admin','sales'])?'<button type="button" class="lite-action-btn" data-lite-edit-customer="'+customer.id+'">تعديل بيانات العميل</button>':'')+
     '<button type="button" class="lite-action-btn" data-lite-customer-files="'+customer.id+'">المرفقات</button>'+
-    (can(['owner','admin','sales'])?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-customer="'+customer.id+'">حذف العميل</button>':'')+
+    (can(['owner','admin'])?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-customer="'+customer.id+'">حذف العميل</button>':'')+
    '</div><div class="lite-invoice-list">'+invoiceRows+'</div>'+
   '</article>';
  }).join(''):'<div class="lite-empty">لا توجد حسابات عملاء تطابق البحث.</div>';
@@ -3968,14 +3968,49 @@ async function safeVoidInvoice(invoiceId){
  }catch(err){toast(err.message||'تعذر إلغاء الفاتورة وعكس الحسابات',true)}
 }
 
+function adminDeleteSummary(p){
+ const labels={orders:'أوردرات',order_items:'بنود أوردرات',quotations:'عروض أسعار',production:'أوامر إنتاج',outsourcing:'تشغيل لدى الغير',deliveries:'أذون تسليم',proofs:'بروفات',reservations:'حجوزات خامات',invoices:'فواتير',payments:'تحصيلات',attachments:'مرفقات',journal_lines:'سطور قيود',inventory_movements:'حركات مخزون'};
+ return Object.entries(labels).filter(([k])=>Number(p[k]||0)>0).map(([k,v])=>v+': '+p[k]).join('\n')||'لا توجد سجلات تابعة ظاهرة.';
+}
+async function adminRemoveStoragePaths(result){
+ const paths=Array.isArray(result?.storage_paths)?result.storage_paths.filter(Boolean):[];
+ if(!paths.length)return;
+ const {error}=await state.sb.storage.from('sniper-files').remove(paths);
+ if(error)console.warn('تعذر حذف بعض الملفات من التخزين:',error);
+}
+async function safeDeleteOrder(orderId){
+ if(!can(['owner','admin'])){toast('حذف الأوردر متاح للمالك أو المدير فقط',true);return}
+ if(!navigator.onLine||state.offlineSnapshotActive){toast('الحذف النهائي يحتاج اتصالًا مباشرًا. لا يمكن تنفيذه من نسخة أوفلاين.',true);return}
+ const order=state.orders.find(x=>x.id===orderId);
+ if(!order){toast('الأوردر غير موجود في البيانات الحالية',true);return}
+ try{
+  const preview=await rpc('admin_delete_preview',{p_entity:'order',p_entity_id:orderId});
+  if(!window.confirm('تحذير: سيتم حذف الأوردر #'+order.order_no+' وكل سجلاته التشغيلية.\n\n'+adminDeleteSummary(preview)+'\n\nسيتم عكس الفواتير والتحصيلات محاسبيًا قبل حذف مستنداتها. ستظل قيود اليومية وحركات المخزون وسجل التدقيق محفوظة للمراجعة.\n\nهل تريد المتابعة؟'))return;
+  const typed=window.prompt('اكتب رقم الأوردر حرفيًا لتأكيد الحذف:');
+  if(typed===null)return;
+  const reason=window.prompt('سبب الحذف (إلزامي):','حذف أوردر بطلب الإدارة');
+  if(reason===null)return;
+  const result=await rpc('admin_delete_order',{p_order_id:orderId,p_confirm:typed.trim(),p_reason:reason.trim()});
+  await adminRemoveStoragePaths(result);
+  toast('تم حذف الأوردر #'+order.order_no+' وتوابعه. تم الاحتفاظ بالقيود المحاسبية وحركات المخزون وسجل التدقيق.');
+  await refreshCurrentWorkspace();
+ }catch(err){toast(err.message||'تعذر حذف الأوردر',true)}
+}
 async function safeDeleteCustomer(customerId){
- if(!can(['owner','admin','sales'])){toast('حذف العملاء متاح للمالك أو المدير أو المبيعات فقط',true);return}
+ if(!can(['owner','admin'])){toast('حذف العملاء متاح للمالك أو المدير فقط',true);return}
+ if(!navigator.onLine||state.offlineSnapshotActive){toast('الحذف النهائي يحتاج اتصالًا مباشرًا. لا يمكن تنفيذه من نسخة أوفلاين.',true);return}
  const customer=state.customers.find(c=>c.id===customerId);
  if(!customer){toast('العميل غير موجود في القائمة الحالية',true);return}
- if(!window.confirm('حذف العميل «'+customer.name+'» نهائيًا؟ لن يسمح النظام بالحذف إذا كان لديه أوردرات أو فواتير أو قيود أو مرفقات.'))return;
  try{
-  await rpc('delete_customer_if_unused',{p_customer_id:customerId});
-  toast('تم حذف العميل.');
+  const preview=await rpc('admin_delete_preview',{p_entity:'customer',p_entity_id:customerId});
+  if(!window.confirm('تحذير: سيتم حذف العميل «'+customer.name+'» وكل أوردراته وسجلاته التشغيلية.\n\n'+adminDeleteSummary(preview)+'\n\nسيتم عكس الفواتير والتحصيلات محاسبيًا. ستظل قيود اليومية وحركات المخزون وسجلات التدقيق محفوظة، وسيتم فصل اسم العميل عن القيود التاريخية.\n\nهل تريد المتابعة؟'))return;
+  const typed=window.prompt('اكتب اسم العميل حرفيًا لتأكيد الحذف:');
+  if(typed===null)return;
+  const reason=window.prompt('سبب الحذف (إلزامي):','حذف عميل بطلب الإدارة');
+  if(reason===null)return;
+  const result=await rpc('admin_delete_customer',{p_customer_id:customerId,p_confirm:typed.trim(),p_reason:reason.trim()});
+  await adminRemoveStoragePaths(result);
+  toast('تم حذف العميل «'+customer.name+'» وكل سجلاته التشغيلية. تم الاحتفاظ بالتاريخ المحاسبي والمخزني وسجل التدقيق.');
   await refreshCurrentWorkspace();
  }catch(err){toast(err.message||'تعذر حذف العميل',true)}
 }
@@ -4372,7 +4407,7 @@ document.getElementById('lite-mode').addEventListener('click',e=>{const p=e.targ
 
 document.addEventListener('click',e=>{
  const invoiceDelete=e.target.closest('[data-lite-delete-invoice],[data-delete-invoice]');if(invoiceDelete){e.preventDefault();safeVoidInvoice(invoiceDelete.dataset.liteDeleteInvoice||invoiceDelete.dataset.deleteInvoice);return}
- const customerDelete=e.target.closest('[data-lite-delete-customer],[data-delete-customer]');if(customerDelete){e.preventDefault();safeDeleteCustomer(customerDelete.dataset.liteDeleteCustomer||customerDelete.dataset.deleteCustomer);return}
+ const customerDelete=e.target.closest('[data-lite-delete-customer],[data-delete-customer]');if(customerDelete){e.preventDefault();safeDeleteCustomer(customerDelete.dataset.liteDeleteCustomer||customerDelete.dataset.deleteCustomer);return}\n const orderDelete=e.target.closest('[data-lite-delete-order],[data-delete-order]');if(orderDelete){e.preventDefault();safeDeleteOrder(orderDelete.dataset.liteDeleteOrder||orderDelete.dataset.deleteOrder);return}
  const viewButton=e.target.closest('[data-invoice-view],[data-lite-view]');if(viewButton){e.preventDefault();openInvoiceView(viewButton.dataset.invoiceView||viewButton.dataset.liteView);return}
  const customerButton=e.target.closest('[data-customer-files],[data-lite-customer-files],[data-open-customer-files]');
  if(customerButton){e.preventDefault();const id=customerButton.dataset.customerFiles||customerButton.dataset.liteCustomerFiles||customerButton.dataset.openCustomerFiles;customerAttachmentsDialog(id).catch(err=>toast(err.message||String(err),true));return}
