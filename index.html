@@ -2168,6 +2168,7 @@ function sniperIsTransientOperationError(error){
   Number(error?.status||error?.statusCode||0)>=500||[408,429].includes(Number(error?.status||error?.statusCode||0));
 }
 function sniperSerializeOfflinePayload(value){
+ if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('بيانات الحركة يجب أن تكون كائنًا صالحًا للحفظ.');
  const seen=new WeakSet();
  function inspect(item,path){
   if(item===null||typeof item==='string'||typeof item==='boolean')return;
@@ -2176,19 +2177,20 @@ function sniperSerializeOfflinePayload(value){
    throw new Error('بيانات غير قابلة للحفظ أوفلاين في '+path+'. احفظها عند الاتصال.');
   if(typeof File!=='undefined'&&item instanceof File)throw new Error('المرفقات لا تُحفظ ضمن الحركة المؤجلة. احفظ الحركة أولًا ثم أرفق الملف عند الاتصال.');
   if(typeof Blob!=='undefined'&&item instanceof Blob)throw new Error('الملفات الثنائية لا تُحفظ ضمن الحركة المؤجلة. أرفق الملف بعد عودة الاتصال.');
-  if(item instanceof ArrayBuffer||ArrayBuffer.isView(item)||item instanceof FormData)
+  if(item instanceof ArrayBuffer||ArrayBuffer.isView(item)||(typeof FormData!=='undefined'&&item instanceof FormData))
    throw new Error('هذه البيانات تحتاج رفعًا مباشرًا ولا يمكن إدراجها في قائمة الحركات أوفلاين.');
   if(typeof item!=='object')throw new Error('نوع بيانات غير مدعوم في '+path);
-  if(seen.has(item))throw new Error('بيانات متكررة أو دائرية لا يمكن حفظها أوفلاين.');
+  if(seen.has(item))throw new Error('بيانات دائرية لا يمكن حفظها أوفلاين.');
   seen.add(item);
-  if(Array.isArray(item)){item.forEach((child,index)=>inspect(child,path+'['+index+']'));return}
+  if(Array.isArray(item)){item.forEach((child,index)=>inspect(child,path+'['+index+']'));seen.delete(item);return}
   if(!(item instanceof Date)&&Object.getPrototypeOf(item)!==Object.prototype&&Object.getPrototypeOf(item)!==null)
    throw new Error('صيغة بيانات غير مدعومة في '+path);
   Object.keys(item).forEach(key=>inspect(item[key],path+'.'+key));
+  seen.delete(item);
  }
  inspect(value,'payload');
  let serialized;
- try{serialized=JSON.stringify(value||{})}catch(error){throw new Error('تعذر تجهيز بيانات الحركة للحفظ المحلي: '+(error.message||String(error)))}
+ try{serialized=JSON.stringify(value)}catch(error){throw new Error('تعذر تجهيز بيانات الحركة للحفظ المحلي: '+(error.message||String(error)))}
  if(!serialized||serialized.length>524288)throw new Error('حجم بيانات الحركة أكبر من الحد الآمن للحفظ المحلي (512 كيلوبايت). نفّذها عند الاتصال.');
  return JSON.parse(serialized);
 }
