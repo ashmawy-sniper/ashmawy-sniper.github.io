@@ -3993,19 +3993,21 @@ async function safeDeleteOrder(orderId){
  }catch(err){toast(err.message||'تعذر حذف الأوردر',true)}
 }
 async function safeDeleteCustomer(customerId){
- if(!can(['owner'])){toast('حذف العملاء متاح للمالك فقط',true);return}
+ if(!can(['owner','admin'])){toast('حذف العملاء متاح للمالك والمدير فقط',true);return}
  if(!navigator.onLine||state.offlineSnapshotActive){toast('الحذف النهائي يحتاج اتصالًا مباشرًا. لا يمكن تنفيذه من نسخة أوفلاين.',true);return}
  const customer=state.customers.find(c=>c.id===customerId);
  if(!customer){toast('العميل غير موجود في القائمة الحالية',true);return}
  try{
   const preview=await rpc('admin_delete_preview',{p_entity:'customer',p_entity_id:customerId});
-  if(!window.confirm('تحذير: سيتم حذف العميل «'+customer.name+'» وكل أوردراته وسجلاته التشغيلية.\n\n'+adminDeleteSummary(preview)+'\n\nسيتم عكس الفواتير والتحصيلات محاسبيًا. ستظل قيود اليومية وحركات المخزون وسجلات التدقيق محفوظة، وسيتم فصل اسم العميل عن القيود التاريخية.\n\nهل تريد المتابعة؟'))return;
-  // Use the exact database-loaded customer name for the RPC confirmation.
-   const result=await rpc('admin_delete_customer',{p_customer_id:customerId,p_confirm:customer.name,p_reason:'حذف عميل بطلب المالك'});
+  const summary=adminDeleteSummary(preview);
+  if(!window.confirm('تأكيد حذف العميل «'+customer.name+'» نهائيًا؟\\n\\n'+summary+'\\n\\nسيتم عكس الفواتير والتحصيلات محاسبيًا، مع الاحتفاظ بقيود اليومية العكسية وحركات المخزون وسجل التدقيق.\\n\\nلا يمكن التراجع عن الحذف.'))return;
+  const result=await rpc('admin_delete_customer',{p_customer_id:customerId,p_confirm:null,p_reason:'حذف عميل بطلب '+(role()==='owner'?'المالك':'المدير')});
+  if(!result?.deleted)throw new Error('لم تؤكد قاعدة البيانات إتمام حذف العميل');
   await adminRemoveStoragePaths(result);
-  toast('تم حذف العميل «'+customer.name+'» وكل سجلاته التشغيلية. تم الاحتفاظ بالتاريخ المحاسبي والمخزني وسجل التدقيق.');
+  toast('تم حذف العميل «'+customer.name+'» وسجلاته التابعة.');
   await refreshCurrentWorkspace();
- }catch(err){toast(err.message||'تعذر حذف العميل',true)}
+}
+catch(err){toast(err.message||'تعذر حذف العميل',true)}
 }
 async function refreshCurrentWorkspace(){
  if(state.mode==='tracking'){const loaded=await loadLiteMode({quiet:true});if(!loaded)throw new Error('تعذر تحديث بيانات التشغيل السريع بعد الحفظ')}
