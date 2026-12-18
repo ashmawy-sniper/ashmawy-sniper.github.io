@@ -3723,11 +3723,13 @@ function memberForm(){
    if(error)throw error;
    if(!data?.success||!data.password)throw new Error(data?.error||'لم يرجع الخادم كلمة المرور المؤقتة.');
    const phoneDigits=String(data.phone||'').replace(/\D/g,'');
-   const message='مرحبًا '+data.display_name+'، تم إنشاء حسابك على SNIPER ERP.
-اسم المستخدم: '+data.username+'
-كلمة المرور المؤقتة: '+data.password+'
-الدخول: https://ashmawy-sniper.github.io/
-هذا الحساب مخصص لوضع التشغيل السريع فقط. يُرجى تغيير كلمة المرور بعد أول تسجيل دخول.';
+   const message=[
+    'مرحبًا '+data.display_name+'، تم إنشاء حسابك على SNIPER ERP.',
+    'اسم المستخدم: '+data.username,
+    'كلمة المرور المؤقتة: '+data.password,
+    'الدخول: https://ashmawy-sniper.github.io/',
+    'هذا الحساب مخصص لوضع التشغيل السريع فقط. يُرجى تغيير كلمة المرور بعد أول تسجيل دخول.'
+   ].join(String.fromCharCode(10));
    const waUrl='https://wa.me/'+phoneDigits+'?text='+encodeURIComponent(message);
    setTimeout(()=>showCreatedQuickUser(data,waUrl,message),180);
    toast('تم إنشاء المستخدم بنجاح. أرسل له بيانات الدخول عبر واتساب.');
