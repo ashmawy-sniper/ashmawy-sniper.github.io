@@ -3413,7 +3413,7 @@ function orderForm(){
   if(!lines.length||lines.some(x=>!x.description||x.quantity<=0||x.unit_price<0||x.estimated_unit_cost<0))throw new Error('راجع وصف كل صنف والكمية والسعر والتكلفة.');
   const total=lines.reduce((s,x)=>s+x.quantity*x.unit_price,0),initialPaid=Number(fd.get('initial_paid')||0);
   if(initialPaid<0||initialPaid>total)throw new Error('المدفوع يجب ألا يكون سالبًا أو أكبر من قيمة الطلب.');
-  if(initialPaid>0&&!can(['owner','admin','accounting']))throw new Error('تسجيل الدفعة يتطلب صلاحية مالية.');
+  if(initialPaid>0&&!can(['owner','admin','accounting','sales']))throw new Error('تسجيل الدفعة يتطلب صلاحية مالية.');
   const title=String(fd.get('title')||'').trim()||lines[0].description;
   const orderId=await rpc('create_order',{p_org_id:state.orgId,p_branch_id:fd.get('branch_id')||null,p_customer_id:customerId,p_title:title,p_due_date:fd.get('due_date')||null,p_priority:fd.get('priority'),p_notes:fd.get('notes'),p_items:lines});
   if(initialPaid>0){
