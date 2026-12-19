@@ -3121,7 +3121,7 @@ async function loadDashboard(){
   renderDashboardVisuals(orders);
   const recent=orders.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,8);
   $('home-recent').innerHTML=table(['رقم الطلب','العنوان','الحالة','تاريخ الاستحقاق'],recent.map(o=>'<tr><td class="mono">'+esc(o.order_no)+'</td><td>'+esc(o.title)+'</td><td>'+status(o.status)+'</td><td>'+date(o.due_date)+'</td></tr>'),'لا توجد طلبات حتى الآن. ابدأ بإنشاء أول طلب.');
- }catch(e){toast('تعذر تحديث لوحة التحكم: '+e.message,true);if(state.offlineSnapshotActive)throw e}
+ }catch(e){console.error('SNIPER dashboard load failed:',e);toast('تعذر تحديث لوحة التحكم: '+(e.message||String(e)),true);throw e}
 }
 
 async function loadCustomers(){
@@ -4589,7 +4589,7 @@ async function reloadCurrent(){
   }
   await sniperSaveWorkspaceSnapshot().catch(error=>console.warn('SNIPER page snapshot:',error));
   return true;
- }catch(e){toast('فشل تحميل البيانات: '+e.message,true);return false}
+ }catch(e){console.error('SNIPER company page load failed:',e);toast('فشل تحميل البيانات: '+(e.message||String(e)),true);throw e}
 }
 
 // Customer actions are bound directly to rendered buttons (not delegated through document).
