@@ -4092,12 +4092,18 @@ async function loadInvoiceDocumentData(id){
  const [customerRes,orderRes,itemsRes,paymentsRes,settingsRes]=await Promise.all([
   inv.customer_id?state.sb.from('customers').select('*').eq('id',inv.customer_id).maybeSingle():Promise.resolve({data:null,error:null}),
   inv.order_id?state.sb.from('orders').select('*').eq('id',inv.order_id).maybeSingle():Promise.resolve({data:null,error:null}),
-  inv.order_id?state.sb.from('order_items').select('*').eq('order_id',inv.order_id).order('created_at',{ascending:true}):Promise.resolve({data:[],error:null}),
+  state.sb.from('invoice_items').select('*').eq('invoice_id',id).order('created_at',{ascending:true}),
   state.sb.from('payments').select('amount,payment_method,paid_at,reference_no,reversed_at,reversal_reason').eq('invoice_id',id).order('paid_at',{ascending:true}),
   state.sb.from('invoice_document_settings').select('*').eq('invoice_id',id).maybeSingle()
  ]);
  for(const result of [customerRes,orderRes,itemsRes,paymentsRes,settingsRes])if(result.error)throw result.error;
- const items=itemsRes.data||[],payments=paymentsRes.data||[];
+ let items=itemsRes.data||[];
+ // Legacy invoices created before snapshot support fall back to their current order lines.
+ if(!items.length&&inv.order_id){
+  const legacy=await state.sb.from('order_items').select('*').eq('order_id',inv.order_id).order('created_at',{ascending:true});
+  if(legacy.error)throw legacy.error;items=legacy.data||[];
+ }
+ const payments=paymentsRes.data||[];
  const reversedPaid=payments.filter(p=>p.reversed_at).reduce((sum,p)=>sum+Number(p.amount||0),0);
  const paid=inv.status==='void'?0:payments.filter(p=>!p.reversed_at).reduce((sum,p)=>sum+Number(p.amount||0),0);
  return {inv,customer:customerRes.data,order:orderRes.data,items,payments,paid,reversedPaid,due:inv.status==='void'?0:Math.max(0,Number(inv.total)-paid),settings:settingsRes.data||{}};
@@ -4170,6 +4176,7 @@ async function openInvoiceView(id){
   const actionBar=isVoid?
    '<div class="invoice-view-actions"><button type="button" class="btn dark" id="invoice-view-download">تنزيل نسخة أرشيفية PDF</button></div>':
    '<div class="invoice-view-actions">'+
+    (can(['owner','admin'])&&d.inv.order_id?'<button type="button" class="btn secondary" id="invoice-view-edit-items">✎ تعديل البنود وإصدار بديل</button>':'')+
     '<button type="button" class="btn secondary" id="invoice-view-edit">✎ تعديل بيانات العرض</button>'+
     '<button type="button" class="btn" id="invoice-view-send">إرسال واتساب PDF</button>'+
     '<button type="button" class="btn dark" id="invoice-view-download">تنزيل PDF</button>'+
@@ -4181,11 +4188,46 @@ async function openInvoiceView(id){
   openModal((isVoid?'سجل فاتورة ملغاة · ':'عرض الفاتورة · ')+esc(d.inv.invoice_no),body,async()=>{});
   $('modal-form').querySelector('button[type="submit"]').classList.add('hidden');
   if(!isVoid){
+   const editItemsButton=$('invoice-view-edit-items');
+   if(editItemsButton)editItemsButton.onclick=()=>{$('modal').close();editInvoiceItems(id,d)};
    $('invoice-view-edit').onclick=()=>{$('modal').close();editInvoicePresentation(id,d)};
    $('invoice-view-send').onclick=()=>{$('modal').close();createInvoicePdf(id,true)};
   }
   $('invoice-view-download').onclick=()=>{$('modal').close();createInvoicePdf(id,false)};
  }catch(err){toast(err.message||'تعذر فتح الفاتورة',true)}
+}
+
+function editInvoiceItems(id,d){
+ const row=item=>'<div class="formgrid invoice-edit-item" style="grid-template-columns:2fr .7fr .8fr 1fr auto;align-items:end;gap:8px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px">'+
+  '<input type="hidden" name="item_id" value="'+esc(item.id||'')+'">'+
+  '<div class="field"><label>وصف البند</label><input name="item_description" required maxlength="500" value="'+esc(item.description||'')+'"></div>'+
+  '<div class="field"><label>الكمية</label><input name="item_quantity" type="number" min="0.001" step="0.001" required value="'+esc(item.quantity??1)+'"></div>'+
+  '<div class="field"><label>الوحدة</label><input name="item_unit" required maxlength="80" value="'+esc(item.unit||'قطعة')+'"></div>'+
+  '<div class="field"><label>سعر الوحدة</label><input name="item_unit_price" type="number" min="0" step="0.01" required value="'+esc(item.unit_price??0)+'"></div>'+
+  '<button type="button" class="btn danger small invoice-remove-item">حذف</button></div>';
+ const body='<div class="notice">سيتم الاحتفاظ بالفاتورة القديمة والتحصيلات كما هي، وعكس قيودها محاسبيًا، ثم إصدار فاتورة بديلة ببنودك الجديدة. التحصيلات القديمة ستظل مرتبطة بالفاتورة الملغاة ولن تُنقل تلقائيًا للبديلة.</div>'+
+  '<div class="field"><label>سبب التعديل (مطلوب)</label><input name="change_reason" required maxlength="400" placeholder="مثال: تعديل الكمية وإضافة بند جديد"></div>'+
+  '<div id="invoice-edit-items-list">'+(d.items.length?d.items.map(row).join(''):row({}))+'</div>'+
+  '<button type="button" class="btn secondary" id="invoice-add-item">＋ إضافة بند</button>'+
+  '<div class="notice">ملاحظة: تعديل البنود يعيد إصدار فاتورة بديلة، حتى لو لم يكن عليها تحصيل، للمحافظة على أثر تدقيقي واضح.</div>';
+ openModal('تعديل بنود الفاتورة وإصدار بديلة',body,async fd=>{
+  const descriptions=fd.getAll('item_description'),quantities=fd.getAll('item_quantity'),units=fd.getAll('item_unit'),prices=fd.getAll('item_unit_price'),ids=fd.getAll('item_id');
+  const items=descriptions.map((description,i)=>({id:ids[i]||null,description:String(description||'').trim(),quantity:Number(quantities[i]),unit:String(units[i]||'قطعة').trim(),unit_price:Number(prices[i])}));
+  if(!items.length||items.some(x=>!x.description||!Number.isFinite(x.quantity)||x.quantity<=0||!x.unit||!Number.isFinite(x.unit_price)||x.unit_price<0))throw new Error('راجع وصف وكمية ووحدة وسعر كل بند.');
+  const {data,error}=await state.sb.rpc('replace_invoice_items',{p_invoice_id:id,p_reason:String(fd.get('change_reason')||'').trim(),p_items:items});
+  if(error)throw error;
+  const newId=Array.isArray(data)?data[0]:data;
+  if(!newId)throw new Error('تم تنفيذ الإجراء لكن لم يرجع النظام رقم الفاتورة البديلة؛ راجع سجل الفواتير قبل إعادة المحاولة.');
+  state.pendingInvoiceView=newId;
+  toast('تم عكس الفاتورة السابقة وإصدار الفاتورة البديلة رقمياً.');
+ });
+ const list=$('invoice-edit-items-list');
+ $('invoice-add-item').onclick=()=>{list.insertAdjacentHTML('beforeend',row({}));};
+ list.addEventListener('click',e=>{
+  const button=e.target.closest('.invoice-remove-item');if(!button)return;
+  if(list.querySelectorAll('.invoice-edit-item').length<=1){toast('يجب الاحتفاظ ببند واحد على الأقل.',true);return}
+  button.closest('.invoice-edit-item').remove();
+ });
 }
 
 function editInvoicePresentation(id,d){
