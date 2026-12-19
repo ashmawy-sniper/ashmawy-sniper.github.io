@@ -4076,23 +4076,38 @@ async function safeDeleteCustomer(customerId){
  if(!navigator.onLine||state.offlineSnapshotActive){toast('الحذف النهائي يحتاج اتصالًا مباشرًا. لا يمكن تنفيذه من نسخة أوفلاين.',true);return}
  const customer=state.customers.find(c=>c.id===customerId);
  if(!customer){toast('العميل غير موجود في القائمة الحالية',true);return}
- const warning='تأكيد حذف العميل «'+customer.name+'» نهائيًا؟\\n\\nسيتم حذف سجلات العميل التشغيلية، وعكس الفواتير والتحصيلات المرتبطة محاسبيًا قبل حذف المستندات. ستظل القيود العكسية وسجل التدقيق محفوظين.\\n\\nلا يمكن التراجع عن الحذف.';
- if(!window.confirm(warning))return;
- customerDeleteInFlight.add(customerId);
- try{
-  toast('جارٍ حذف العميل «'+customer.name+'»...');
-  const result=await rpc('admin_delete_customer',{p_customer_id:customerId,p_confirm:null,p_reason:'حذف عميل بطلب '+(role()==='owner'?'المالك':'المدير')});
-  if(!result?.deleted)throw new Error('لم تؤكد قاعدة البيانات إتمام حذف العميل');
-  await adminRemoveStoragePaths(result);
-  state.customers=state.customers.filter(c=>c.id!==customerId);
-  toast('تم حذف العميل «'+customer.name+'» بنجاح.');
-  await refreshCurrentWorkspace();
- }catch(err){
-  toast('فشل حذف العميل: '+(err.message||String(err)),true);
- }finally{
-  customerDeleteInFlight.delete(customerId);
- }
+ if(!state.user?.email||!state.user?.id)throw new Error('تعذر التحقق من حساب المستخدم الحالي.');
+ const body='<div class="notice">تحذير: حذف العميل نهائي وقد يؤثر على سجلاته التشغيلية والفواتير والتحصيلات. ستظل القيود العكسية وسجل التدقيق محفوظين.</div>'+
+  '<div class="formgrid">'+
+  f('confirm_customer_name','اكتب اسم العميل كما يظهر تمامًا للتأكيد','text','')+
+  f('account_password','كلمة مرور حساب المالك / المدير','password','')+
+  '</div>'+
+  '<div class="notice">سيتم التحقق من كلمة مرور حسابك مع خدمة تسجيل الدخول. لن تُحفظ كلمة المرور داخل النظام.</div>';
+ openModal('تأكيد حذف العميل: '+esc(customer.name),body,async fd=>{
+  if(String(fd.get('confirm_customer_name')||'').trim()!==String(customer.name||'').trim())throw new Error('اسم العميل غير مطابق. تم إلغاء الحذف.');
+  const password=String(fd.get('account_password')||'');
+  if(!password)throw new Error('أدخل كلمة مرور حسابك لإكمال التحقق.');
+  customerDeleteInFlight.add(customerId);
+  try{
+   const {data:authData,error:authError}=await state.sb.auth.signInWithPassword({email:state.user.email,password});
+   if(authError)throw new Error('تعذر التحقق من كلمة المرور. لم يتم حذف العميل.');
+   if(!authData?.user||authData.user.id!==state.user.id)throw new Error('الحساب الذي تم التحقق منه لا يطابق المستخدم الحالي.');
+   toast('تم التحقق من كلمة المرور. جارٍ تنفيذ الحذف...');
+   const result=await rpc('admin_delete_customer',{p_customer_id:customerId,p_confirm:null,p_reason:'حذف عميل بعد إعادة التحقق من كلمة مرور '+(role()==='owner'?'المالك':'المدير')});
+   if(!result?.deleted)throw new Error('لم تؤكد قاعدة البيانات إتمام حذف العميل');
+   await adminRemoveStoragePaths(result);
+   state.customers=state.customers.filter(c=>c.id!==customerId);
+   toast('تم حذف العميل «'+customer.name+'» بعد التحقق.');
+   await refreshCurrentWorkspace();
+  }catch(err){
+   toast('فشل حذف العميل: '+(err.message||String(err)),true);
+   throw err;
+  }finally{
+   customerDeleteInFlight.delete(customerId);
+  }
+ });
 }
+
 async function refreshCurrentWorkspace(){
  if(state.mode==='tracking'){const loaded=await loadLiteMode({quiet:true});if(!loaded)throw new Error('تعذر تحديث بيانات التشغيل السريع بعد الحفظ')}
  else await reloadCurrent();
