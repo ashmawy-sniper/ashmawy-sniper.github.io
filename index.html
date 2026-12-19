@@ -2654,7 +2654,7 @@ function table(headers,rows,empty='لا توجد سجلات حتى الآن'){if
 async function q(tableName,select='*',extra){
  if(state.offlineSnapshotActive){
   const cached=state.offlineTables?.[tableName];
-  if(!Array.isArray(cached)){state.offlineMissingTables=state.offlineMissingTables||[];if(!state.offlineMissingTables.includes(tableName))state.offlineMissingTables.push(tableName);return []}
+  if(!Array.isArray(cached)){state.offlineMissingTables=state.offlineMissingTables||[];if(!state.offlineMissingTables.includes(tableName))state.offlineMissingTables.push(tableName);throw new Error('بيانات «'+tableName+'» غير محفوظة على هذا الجهاز؛ تم فتح وضع الشركة مع توضيح الأقسام غير المتاحة.');}
   const rows=JSON.parse(JSON.stringify(cached));
   if(tableName==='orders')await sniperOverlayPendingStatuses(rows);
   return rows;
@@ -4552,10 +4552,10 @@ function litePrintAccountSummary(){
   const chosenPayments=state.payments.filter(p=>invoiceIds.includes(String(p.invoice_id)));
   const validStatuses=['issued','partially_paid','paid'];
   const rows=chosenCustomers.map(customer=>{
-   const inv=chosenInvoices.filter(x=>String(x.customer_id)===String(customer.id));
-   const total=inv.filter(x=>validStatuses.includes(x.status)).reduce((s,x)=>s+Number(x.total||0),0);
-   const paid=chosenPayments.filter(p=>inv.some(x=>x.id===p.invoice_id)&&!p.reversed_at).reduce((s,p)=>s+Number(p.amount||0),0);
-   return {customer,total,paid,due:Math.max(0,total-paid),count:inv.length};
+   const accountInvoices=invoices.filter(x=>String(x.customer_id)===String(customer.id));
+   const total=accountInvoices.filter(x=>validStatuses.includes(x.status)).reduce((s,x)=>s+Number(x.total||0),0);
+   const paid=state.payments.filter(p=>accountInvoices.some(x=>x.id===p.invoice_id)&&!p.reversed_at).reduce((s,p)=>s+Number(p.amount||0),0);
+   return {customer,total,paid,due:Math.max(0,total-paid),count:accountInvoices.length};
   });
   const invoiceRows=chosenInvoices.map(inv=>{
    const customer=customers.find(x=>x.id===inv.customer_id);
