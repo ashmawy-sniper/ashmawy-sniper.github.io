@@ -3532,7 +3532,7 @@ async function loadFinance(){
   const invoiceState=invoice.status==='void'?'<span class="tag danger">ملغاة ومعكوسة</span>':status(invoice.status);
   return '<tr><td class="mono">'+esc(invoice.invoice_no)+'</td><td>'+esc(invoice.orders?.order_no||'—')+'</td><td>'+esc(invoice.customers?.name||'—')+'</td><td>'+invoiceState+'</td><td>'+money(invoice.total)+'</td><td>'+date(invoice.issued_at)+'</td><td><div class="actions">'+
    (invoice.status!=='void'?'<button class="btn secondary small" data-payment="'+invoice.id+'">تسجيل تحصيل</button>':'')+
-   (can(['owner','admin'])&&invoice.status!=='void'&&invoice.order_id?'<button class="btn secondary small" data-invoice-edit-items="'+invoice.id+'">✎ تعديل البنود</button>':'')+
+   (invoice.status!=='void'?'<button class="btn secondary small" data-invoice-edit-items="'+invoice.id+'">✎ تعديل البنود</button>':'')+
    '<button class="btn secondary small" data-invoice-view="'+invoice.id+'">عرض الفاتورة</button>'+
    (invoice.customers?.name&&invoice.status!=='void'?'<button class="btn small whatsapp-action" data-invoice-whatsapp="'+invoice.id+'">واتساب PDF</button>':'')+
    (canVoid?'<button class="btn danger small" data-delete-invoice="'+invoice.id+'">حذف الفاتورة</button>':'')+
