@@ -3257,8 +3257,8 @@ function serviceForm(x){openModal(x?'تعديل خدمة':'إضافة خدمة',
 function machineForm(x){openModal(x?'تعديل ماكينة':'إضافة ماكينة','<div class="formgrid">'+f('name','اسم الماكينة','text',x?.name||'')+f('machine_type','نوع الماكينة','text',x?.machine_type||'')+f('cost_per_hour','تكلفة التشغيل بالساعة ج.م','number',x?.cost_per_hour||0)+'</div>',async fd=>{const row={org_id:state.orgId,name:fd.get('name').trim(),machine_type:fd.get('machine_type'),cost_per_hour:Number(fd.get('cost_per_hour')||0)};if(!row.name)throw new Error('اسم الماكينة مطلوب');const res=x?await state.sb.from('machines').update(row).eq('id',x.id):await state.sb.from('machines').insert(row);if(res.error)throw res.error;toast('تم حفظ الماكينة')})}
 
 async function loadOrders(){
- const [orders,quotes,items]=await Promise.all([q('orders','*,customers(name)'),q('quotations','*,orders(order_no,title)'),q('order_items')]);
- state.orders=orders;state.quotes=quotes;state.orderItems=items;
+ const [orders,quotes,items,invoices]=await Promise.all([q('orders','*,customers(name)'),q('quotations','*,orders(order_no,title)'),q('order_items'),q('invoices')]);
+ state.orders=orders;state.quotes=quotes;state.orderItems=items;state.invoices=invoices;
  const itemTotals={};
  for(const it of items){
   const v=itemTotals[it.order_id]||(itemTotals[it.order_id]={count:0,price:0,cost:0,actual:0});
@@ -3275,9 +3275,11 @@ async function loadOrders(){
    const prod=can(['owner','admin','production'])?'<button class="btn secondary small" data-order-action="production" data-id="'+o.id+'">إنتاج</button>':'';
    const proof=can(['owner','admin','sales','production'])?'<button class="btn secondary small" data-order-action="proof" data-id="'+o.id+'">بروفة</button>':'';
    const delivery=can(['owner','admin','sales','production'])?'<button class="btn secondary small" data-order-action="delivery" data-id="'+o.id+'">تسليم</button>':'';
+   const hasInvoice=state.invoices.some(inv=>inv.order_id===o.id);
+   const editItems=can(['owner','admin','sales'])&&!hasInvoice?'<button class="btn secondary small" data-edit-order-items="'+o.id+'">✎ تعديل البنود</button>':'';
    const invoice=can(['owner','admin','accounting'])?'<button class="btn secondary small" data-order-action="invoice" data-id="'+o.id+'">فاتورة</button>':'';
    const statusBtn=can(['owner','admin','sales','production','accounting'])?'<button class="btn secondary small" data-order-action="status" data-id="'+o.id+'">الحالة</button>':'';
-   return '<tr><td class="mono">'+esc(o.order_no)+'</td><td>'+esc(o.customers?.name||'—')+'</td><td>'+esc(o.title)+'</td><td>'+num(t.count)+'</td><td>'+money(t.price)+'</td><td>'+money(t.cost)+'</td><td>'+money(t.actual)+'</td><td>'+status(o.status)+(o._sniperOfflinePending?'<small class="offline-pending-tag">بانتظار المزامنة</small>':'')+'</td><td><div class="actions">'+costButtons+viewCost+quote+statusBtn+prod+proof+delivery+invoice+(can(['owner','admin'])?'<button class="btn danger small" data-delete-order="'+o.id+'">حذف الأوردر</button>':'')+'</div></td></tr>';
+   return '<tr><td class="mono">'+esc(o.order_no)+'</td><td>'+esc(o.customers?.name||'—')+'</td><td>'+esc(o.title)+'</td><td>'+num(t.count)+'</td><td>'+money(t.price)+'</td><td>'+money(t.cost)+'</td><td>'+money(t.actual)+'</td><td>'+status(o.status)+(o._sniperOfflinePending?'<small class="offline-pending-tag">بانتظار المزامنة</small>':'')+'</td><td><div class="actions">'+costButtons+viewCost+quote+editItems+statusBtn+prod+proof+delivery+invoice+(can(['owner','admin'])?'<button class="btn danger small" data-delete-order="'+o.id+'">حذف الأوردر</button>':'')+'</div></td></tr>';
   }),'لا توجد طلبات حتى الآن');
  $('quotes-list').innerHTML=table(['رقم العرض','الطلب','الحالة','الإجمالي','الصلاحية','إجراءات'],quotes.map(x=>'<tr><td class="mono">'+esc(x.quotation_no)+'</td><td>'+esc(x.orders?.order_no||'—')+' · '+esc(x.orders?.title||'')+'</td><td>'+status(x.status)+'</td><td>'+money(x.total)+'</td><td>'+date(x.valid_until)+'</td><td><div class="actions">'+(can(['owner','admin','sales'])?['sent','accepted','rejected'].map(s=>'<button class="btn secondary small" data-quote-status="'+s+'" data-id="'+x.id+'">'+({sent:'إرسال',accepted:'قبول',rejected:'رفض'}[s])+'</button>').join(''):'—')+'</div></td></tr>'),'لا توجد عروض أسعار');
 }
@@ -3360,6 +3362,55 @@ function orderForm(){
  bindLineRemove();bindOrderBuilderEvents();
 }
 
+async function editOrderItems(orderId){
+ if(!can(['owner','admin','sales']))throw new Error('تعديل بنود الأوردر متاح للمالك أو المدير أو المبيعات فقط.');
+ const order=state.orders.find(x=>x.id===orderId);
+ if(!order)throw new Error('الأوردر غير موجود أو لم يتم تحميله.');
+ const {data:invoiceRows,error:invoiceError}=await state.sb.from('invoices').select('id,status,invoice_no').eq('order_id',orderId).eq('org_id',state.orgId).limit(1);
+ if(invoiceError)throw invoiceError;
+ if(invoiceRows?.length)throw new Error('هذا الأوردر سبق إصدار فاتورة له. استخدم تعديل الفاتورة لإصدار بديل.');
+ const {data:items,error}=await state.sb.from('order_items').select('*').eq('order_id',orderId).eq('org_id',state.orgId).order('created_at');
+ if(error)throw error;
+ if(!items?.length)throw new Error('لا توجد بنود في هذا الأوردر.');
+ const row=item=>'<div class="formgrid preinvoice-edit-row" style="grid-template-columns:2fr .7fr .8fr 1fr auto;align-items:end;gap:8px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px">'+
+  '<input type="hidden" name="item_id" value="'+esc(item.id||'')+'">'+
+  '<div class="field"><label>وصف الصنف</label><input name="item_description" required maxlength="500" value="'+esc(item.description||'')+'"></div>'+
+  '<div class="field"><label>الكمية</label><input name="item_quantity" type="number" min="0.001" step="0.001" required value="'+esc(item.quantity??1)+'"></div>'+
+  '<div class="field"><label>الوحدة</label><input name="item_unit" required maxlength="80" value="'+esc(item.unit||'قطعة')+'"></div>'+
+  '<div class="field"><label>سعر الوحدة</label><input name="item_unit_price" type="number" min="0" step="0.01" required value="'+esc(item.unit_price??0)+'"></div>'+
+  '<button type="button" class="btn danger small preinvoice-remove-item">حذف</button></div>';
+ const body='<div class="notice">تعديل مباشر للأوردر قبل إصدار الفاتورة. يمكنك إضافة أو حذف بند وتعديل الوصف والكمية والوحدة وسعر البيع. لن يتم إنشاء فاتورة أو قيد محاسبي من هذه الشاشة.</div>'+
+  '<div id="preinvoice-edit-list">'+items.map(row).join('')+'</div>'+
+  '<button type="button" class="btn secondary" id="preinvoice-add-item">＋ إضافة صنف</button>'+
+  '<div class="notice">إجمالي الأوردر الجديد: <b id="preinvoice-edit-total">'+money(items.reduce((sum,x)=>sum+Number(x.quantity||0)*Number(x.unit_price||0),0))+'</b></div>';
+ openModal('تعديل بنود الأوردر · '+esc(order.order_no),body,async fd=>{
+  const descriptions=fd.getAll('item_description'),quantities=fd.getAll('item_quantity'),units=fd.getAll('item_unit'),prices=fd.getAll('item_unit_price'),ids=fd.getAll('item_id');
+  const next=descriptions.map((description,i)=>({id:ids[i]||null,description:String(description||'').trim(),quantity:Number(quantities[i]),unit:String(units[i]||'').trim(),unit_price:Number(prices[i])}));
+  if(!next.length||next.some(x=>!x.description||!Number.isFinite(x.quantity)||x.quantity<=0||!x.unit||!Number.isFinite(x.unit_price)||x.unit_price<0))throw new Error('راجع وصف وكمية ووحدة وسعر كل بند.');
+  const removed=items.filter(x=>!next.some(n=>n.id===x.id)).map(x=>x.id);
+  if(removed.length){
+   const [deliveryRefs,costRefs]=await Promise.all([
+    state.sb.from('delivery_items').select('order_item_id').in('order_item_id',removed).limit(1),
+    state.sb.from('order_item_cost_lines').select('order_item_id').in('order_item_id',removed).limit(1)
+   ]);
+   if(deliveryRefs.error)throw deliveryRefs.error;if(costRefs.error)throw costRefs.error;
+   if(deliveryRefs.data?.length||costRefs.data?.length)throw new Error('لا يمكن حذف بند مرتبط بتسليم أو بتفاصيل تكلفة إنتاج. احتفظ بالبند وعدّل بياناته بدل حذفه حتى لا نفقد سجل التشغيل.');
+  }
+  for(const item of next.filter(x=>x.id)){
+   const {error:updateError}=await state.sb.from('order_items').update({description:item.description,quantity:item.quantity,unit:item.unit,unit_price:item.unit_price}).eq('id',item.id).eq('order_id',orderId).eq('org_id',state.orgId);
+   if(updateError)throw updateError;
+  }
+  const additions=next.filter(x=>!x.id).map(x=>({org_id:state.orgId,order_id:orderId,description:x.description,quantity:x.quantity,unit:x.unit,unit_price:x.unit_price,estimated_unit_cost:0}));
+  if(additions.length){const {error:insertError}=await state.sb.from('order_items').insert(additions);if(insertError)throw insertError}
+  if(removed.length){const {error:deleteError}=await state.sb.from('order_items').delete().eq('order_id',orderId).eq('org_id',state.orgId).in('id',removed);if(deleteError)throw deleteError}
+  toast('تم تحديث بنود الأوردر قبل إصدار الفاتورة.');
+ });
+ const list=$('preinvoice-edit-list');
+ const refreshTotal=()=>{const total=Array.from(list.querySelectorAll('.preinvoice-edit-row')).reduce((sum,r)=>sum+Number(r.querySelector('[name=item_quantity]').value||0)*Number(r.querySelector('[name=item_unit_price]').value||0),0);$('preinvoice-edit-total').textContent=money(total)};
+ $('preinvoice-add-item').onclick=()=>{list.insertAdjacentHTML('beforeend',row({}));refreshTotal()};
+ list.addEventListener('input',e=>{if(e.target.matches('[name=item_quantity],[name=item_unit_price]'))refreshTotal()});
+ list.addEventListener('click',e=>{const b=e.target.closest('.preinvoice-remove-item');if(!b)return;if(list.querySelectorAll('.preinvoice-edit-row').length<=1){toast('يجب الاحتفاظ ببند واحد على الأقل.',true);return}b.closest('.preinvoice-edit-row').remove();refreshTotal()});
+}
 function quoteForm(orderId){
  const order=state.orders.find(x=>x.id===orderId);
  if(!order)throw new Error('الطلب غير موجود في البيانات المحملة؛ حدّث قائمة الأوردرات.');
@@ -3876,6 +3927,8 @@ function renderLiteOrders(){
   const finance=state.liteFinanceAvailable?
    '<div class="lite-pills"><div><small>قيمة الطلب</small><b>'+liteMoney(total)+'</b></div><div><small>المدفوع</small><b>'+liteMoney(paid)+'</b></div><div><small>المتبقي</small><b>'+liteMoney(due)+'</b></div></div>':
    '<div class="lite-pills"><div><small>قيمة الطلب</small><b>'+liteMoney(total)+'</b></div><div><small>المدفوع</small><b>—</b></div><div><small>المتبقي</small><b>—</b></div></div>';
+  const hasAnyInvoice=state.invoices.some(inv=>inv.order_id===o.id);
+  const preInvoiceEdit=can(['owner','admin','sales'])&&!hasAnyInvoice?'<button type="button" class="lite-action-btn" data-edit-order-items="'+o.id+'">✎ تعديل بنود الأوردر</button>':'';
   const invoiceActions=invoice?
    (can(['owner','admin'])&&invoice.status!=='void'?'<button type="button" class="lite-action-btn" data-invoice-edit-items="'+invoice.id+'">✎ تعديل البنود</button>':'')+
    '<button type="button" class="lite-action-btn" data-lite-view="'+invoice.id+'">عرض الفاتورة</button>'+
@@ -3887,7 +3940,7 @@ function renderLiteOrders(){
    '<div class="lite-card-top"><div><div class="lite-card-title">#'+esc(o.order_no)+' · '+esc(customer?.name||'بدون عميل')+'</div><div class="lite-card-sub">'+esc(o.title)+'</div></div>'+status(o.status,true,late?'late':!open?'done':'')+'</div>'+
    '<div class="lite-card-meta">'+(details||'لا توجد بنود مسجلة')+'<br>موعد التسليم: '+date(o.due_date)+(o._sniperOfflinePending?'<br><span class="offline-pending-tag">● محفوظ محليًا · بانتظار المزامنة</span>':'')+'</div>'+
    finance+
-   '<div class="lite-card-actions">'+(can(['owner','admin','sales','production'])?'<button type="button" class="lite-action-btn" data-lite-status="'+o.id+'">تحديث الحالة</button>':'')+invoiceActions+ (can(['owner'])?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-order="'+o.id+'">حذف الأوردر</button>':'')+'</div>'+
+   '<div class="lite-card-actions">'+preInvoiceEdit+(can(['owner','admin','sales','production'])?'<button type="button" class="lite-action-btn" data-lite-status="'+o.id+'">تحديث الحالة</button>':'')+invoiceActions+ (can(['owner'])?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-order="'+o.id+'">حذف الأوردر</button>':'')+'</div>'+
   '</article>';
  }).join('');
 }
@@ -4497,6 +4550,7 @@ document.addEventListener('click',e=>{
  const invoiceDelete=e.target.closest('[data-lite-delete-invoice],[data-delete-invoice]');if(invoiceDelete){e.preventDefault();safeVoidInvoice(invoiceDelete.dataset.liteDeleteInvoice||invoiceDelete.dataset.deleteInvoice);return}
  const customerDelete=e.target.closest('[data-lite-delete-customer],[data-delete-customer]');if(customerDelete){e.preventDefault();safeDeleteCustomer(customerDelete.dataset.liteDeleteCustomer||customerDelete.dataset.deleteCustomer);return}
  const orderDelete=e.target.closest('[data-lite-delete-order],[data-delete-order]');if(orderDelete){e.preventDefault();safeDeleteOrder(orderDelete.dataset.liteDeleteOrder||orderDelete.dataset.deleteOrder);return}
+ const editOrderButton=e.target.closest('[data-edit-order-items]');if(editOrderButton){e.preventDefault();editOrderItems(editOrderButton.dataset.editOrderItems).catch(err=>toast(err.message||'تعذر تعديل الأوردر',true));return}
  const editInvoiceButton=e.target.closest('[data-invoice-edit-items]');if(editInvoiceButton){e.preventDefault();if(!can(['owner','admin'])){toast('تعديل بنود الفواتير متاح للمالك أو المدير فقط.',true);return}loadInvoiceDocumentData(editInvoiceButton.dataset.invoiceEditItems).then(d=>{if(d.inv.status==='void')throw new Error('لا يمكن تعديل فاتورة ملغاة.');editInvoiceItems(d.inv.id,d)}).catch(err=>toast(err.message||'تعذر فتح تعديل الفاتورة',true));return}
  const viewButton=e.target.closest('[data-invoice-view],[data-lite-view]');if(viewButton){e.preventDefault();openInvoiceView(viewButton.dataset.invoiceView||viewButton.dataset.liteView);return}
  const customerButton=e.target.closest('[data-customer-files],[data-lite-customer-files],[data-open-customer-files]');
