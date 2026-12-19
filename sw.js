@@ -1,4 +1,4 @@
-const CACHE_NAME = "sniper-erp-shell-v71";
+const CACHE_NAME = "sniper-erp-shell-v72";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -12,7 +12,7 @@ const APP_SHELL = [
   "./assets/sniper-icon-192.png",
   "./assets/sniper-icon-512.png"
 ];
-const SUPABASE_MODULE = "https://esm.sh/@supabase/supabase-js@2?bundle";
+const SUPABASE_MODULE = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1";
 const SHELL_URL = new URL("./index.html", self.registration.scope).href;
 const SCOPE_URL = new URL(self.registration.scope);
 
@@ -22,6 +22,9 @@ async function cacheResponse(cache, url, requestOptions) {
     const response = await fetch(request);
     if (!response.ok || response.type === "opaque") return false;
     await cache.put(request, response.clone());
+    if (response.url && response.url !== request.url) {
+      await cache.put(response.url, response.clone());
+    }
     return true;
   } catch (error) {
     console.warn("SNIPER offline cache item skipped:", url, error);
@@ -90,7 +93,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  const isSupabaseModule = url.hostname === "esm.sh";
+  const isSupabaseModule = url.hostname === "cdn.jsdelivr.net" && url.pathname.startsWith("/npm/@supabase/supabase-js@2.120.1");
   const isOwnOrigin = url.origin === SCOPE_URL.origin;
   if (!isOwnOrigin && !isSupabaseModule) return;
 
