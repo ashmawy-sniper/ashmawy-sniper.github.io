@@ -1,4 +1,4 @@
-const CACHE_NAME = "sniper-erp-shell-v72";
+const CACHE_NAME = "sniper-erp-shell-v73";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -48,7 +48,7 @@ self.addEventListener("install", event => {
       throw new Error("SNIPER app shell could not be cached; service worker install aborted.");
     }
 
-    // The app imports Supabase from esm.sh. Cache that module during installation
+    // The app loads the Supabase UMD bundle from jsDelivr. Cache it during installation
     // so the local app shell can execute when the phone has no internet.
     const moduleReady = await cacheResponse(cache, SUPABASE_MODULE, {
       mode: "cors",
