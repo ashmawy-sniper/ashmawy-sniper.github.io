@@ -3532,6 +3532,7 @@ async function loadFinance(){
   const invoiceState=invoice.status==='void'?'<span class="tag danger">ملغاة ومعكوسة</span>':status(invoice.status);
   return '<tr><td class="mono">'+esc(invoice.invoice_no)+'</td><td>'+esc(invoice.orders?.order_no||'—')+'</td><td>'+esc(invoice.customers?.name||'—')+'</td><td>'+invoiceState+'</td><td>'+money(invoice.total)+'</td><td>'+date(invoice.issued_at)+'</td><td><div class="actions">'+
    (invoice.status!=='void'?'<button class="btn secondary small" data-payment="'+invoice.id+'">تسجيل تحصيل</button>':'')+
+   (can(['owner','admin'])&&invoice.status!=='void'&&invoice.order_id?'<button class="btn secondary small" data-invoice-edit-items="'+invoice.id+'">✎ تعديل البنود</button>':'')+
    '<button class="btn secondary small" data-invoice-view="'+invoice.id+'">عرض الفاتورة</button>'+
    (invoice.customers?.name&&invoice.status!=='void'?'<button class="btn small whatsapp-action" data-invoice-whatsapp="'+invoice.id+'">واتساب PDF</button>':'')+
    (canVoid?'<button class="btn danger small" data-delete-invoice="'+invoice.id+'">حذف الفاتورة</button>':'')+
@@ -4495,6 +4496,7 @@ document.addEventListener('click',e=>{
  const invoiceDelete=e.target.closest('[data-lite-delete-invoice],[data-delete-invoice]');if(invoiceDelete){e.preventDefault();safeVoidInvoice(invoiceDelete.dataset.liteDeleteInvoice||invoiceDelete.dataset.deleteInvoice);return}
  const customerDelete=e.target.closest('[data-lite-delete-customer],[data-delete-customer]');if(customerDelete){e.preventDefault();safeDeleteCustomer(customerDelete.dataset.liteDeleteCustomer||customerDelete.dataset.deleteCustomer);return}
  const orderDelete=e.target.closest('[data-lite-delete-order],[data-delete-order]');if(orderDelete){e.preventDefault();safeDeleteOrder(orderDelete.dataset.liteDeleteOrder||orderDelete.dataset.deleteOrder);return}
+ const editInvoiceButton=e.target.closest('[data-invoice-edit-items]');if(editInvoiceButton){e.preventDefault();if(!can(['owner','admin'])){toast('تعديل بنود الفواتير متاح للمالك أو المدير فقط.',true);return}loadInvoiceDocumentData(editInvoiceButton.dataset.invoiceEditItems).then(d=>{if(d.inv.status==='void')throw new Error('لا يمكن تعديل فاتورة ملغاة.');editInvoiceItems(d.inv.id,d)}).catch(err=>toast(err.message||'تعذر فتح تعديل الفاتورة',true));return}
  const viewButton=e.target.closest('[data-invoice-view],[data-lite-view]');if(viewButton){e.preventDefault();openInvoiceView(viewButton.dataset.invoiceView||viewButton.dataset.liteView);return}
  const customerButton=e.target.closest('[data-customer-files],[data-lite-customer-files],[data-open-customer-files]');
  if(customerButton){e.preventDefault();const id=customerButton.dataset.customerFiles||customerButton.dataset.liteCustomerFiles||customerButton.dataset.openCustomerFiles;customerAttachmentsDialog(id).catch(err=>toast(err.message||String(err),true));return}
