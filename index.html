@@ -1870,7 +1870,7 @@ th{background:#1b304a;color:#d0dbe8}td{color:#e5edf5}tbody tr:hover{background:#
 <script type="module">
 const { createClient } = window.supabase || {};
 if (typeof createClient !== 'function') {
- const startup=$('startup-screen');
+ const startup=document.getElementById('startup-screen');
  if(startup){const label=startup.querySelector('p');if(label)label.textContent='تعذر تحميل مكتبة الاتصال. تحقق من الاتصال ثم أعد فتح التطبيق.';}
  throw new Error('Supabase SDK did not load from the local cache or CDN.');
 }
