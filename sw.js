@@ -1,4 +1,4 @@
-const CACHE_NAME = "sniper-erp-shell-v69";
+const CACHE_NAME = "sniper-erp-shell-v70";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -116,6 +116,12 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const shell = await cachedAppShell(cache);
+      // In an installed PWA, do not wait for a doomed network navigation when
+      // the device already reports offline. Serve the cached shell immediately.
+      if (self.navigator && self.navigator.onLine === false) {
+        const exactOffline = await cache.match(request, { ignoreSearch: true });
+        return exactOffline || shell || offlineFallbackResponse();
+      }
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 4000);
       try {
