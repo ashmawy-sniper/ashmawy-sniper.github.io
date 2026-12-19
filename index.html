@@ -3795,6 +3795,7 @@ async function startMode(mode){
    if(!page(restoredPage))throw new Error('تعذر استعادة قسم الشركة المحفوظ.');
    const loaded=await reloadCurrent();
    if(loaded===false&&!state.offlineSnapshotActive)throw new Error('لم تكتمل قراءة بيانات قسم الشركة. لم يتم فتح واجهة ناقصة.');
+   if(loaded===false&&state.offlineSnapshotActive)toast('تم فتح وضع الشركة من آخر نسخة محلية؛ بعض بيانات هذا القسم قد لا تكون محفوظة على الجهاز.',true);
   }else{
    const savedLiteTab=localStorage.getItem(sniperViewKey('lite-tab'));
    const validLiteTabs=['orders','customers','accounts'];
@@ -4533,7 +4534,7 @@ function litePrintCustomerStatement(customerId){
 }
 function litePrintAccountSummary(){
  if(!can(['owner','admin'])){toast('طباعة كشف جميع الحسابات والفواتير متاحة للمالك أو المدير فقط.',true);return}
- if(!state.liteFinanceAvailable){toast('بيانات الفواتير والتحصيلات غير مكتملة على هذا الجهاز. اتصل بالإنترنت وحدّث الحسابات أولاً.',true);return}
+ if(!state.liteFinanceAvailable||(state.offlineSnapshotActive&&['customers','invoices','payments'].some(name=>(state.offlineMissingTables||[]).includes(name)))){toast('بيانات العملاء أو الفواتير أو التحصيلات غير مكتملة على هذا الجهاز. اتصل بالإنترنت وحدّث الحسابات أولاً حتى لا تطبع كشفًا ناقصًا.',true);return}
  const customers=state.customers.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'));
  const invoices=state.invoices.slice().sort((a,b)=>String(b.issued_at||b.created_at||'').localeCompare(String(a.issued_at||a.created_at||'')));
  const customerChecks=customers.map(x=>'<label class="field" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="print_customer_ids" value="'+esc(x.id)+'" checked><span>'+esc(x.name)+' · '+esc(x.phone||'بدون هاتف')+'</span></label>').join('');
