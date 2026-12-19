@@ -1142,11 +1142,14 @@ th{background:#1b304a;color:#d0dbe8}td{color:#e5edf5}tbody tr:hover{background:#
 #company-workspace .smart-result-copy small{display:block;margin-top:3px;color:#94a7be;font-size:9px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #company-workspace .smart-result-arrow{color:#dfb94e;font-size:15px}
 #company-workspace .connection-compact{
- flex:0 0 13px;width:13px;height:28px;display:grid;place-items:center;
- padding:0;border:0;background:transparent!important;box-shadow:none!important;
- font-size:0;color:transparent
+ flex:0 0 auto;width:auto;min-width:94px;height:30px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ padding:0 10px;border:1px solid var(--theme-border,#3c4d65);border-radius:999px;background:var(--theme-panel,#17283d)!important;box-shadow:none!important;
+ font-size:10px;font-weight:800;color:var(--theme-text,#eff4fa);white-space:nowrap
 }
-#company-workspace .connection-compact .dot{width:9px;height:9px;margin:0}
+#company-workspace .connection-compact .dot{width:9px;height:9px;margin:0;flex:0 0 9px}
+#lite-mode .connection-compact{flex:0 0 auto;width:auto;min-width:94px;height:30px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;border:1px solid var(--theme-border,#3c4d65);border-radius:999px;background:var(--theme-panel,#17283d)!important;font-size:10px;font-weight:800;color:var(--theme-text,#eff4fa);white-space:nowrap}
+#lite-mode .connection-compact .dot{width:9px;height:9px;margin:0;flex:0 0 9px}
+@media(max-width:760px){#company-workspace .connection-compact,#lite-mode .connection-compact{min-width:28px;width:28px;padding:0;font-size:0}#company-workspace .connection-compact .dot,#lite-mode .connection-compact .dot{width:9px;height:9px}}
 #company-workspace .topbar-tools{position:relative;flex:0 0 auto;z-index:120}
 #company-workspace .topbar-tools>summary{
  list-style:none;display:grid;place-items:center;width:40px;height:40px;
@@ -1732,7 +1735,7 @@ th{background:#1b304a;color:#d0dbe8}td{color:#e5edf5}tbody tr:hover{background:#
 </section>
 
 <section id="page-finance" class="hidden">
- <div class="welcome"><div><h1>الفواتير والتحصيل</h1><p>إصدار الفواتير وتسجيل الدفعات وتحديث رصيد العميل</p></div><button class="btn" data-action="new-invoice">＋ إصدار فاتورة</button></div>
+ <div class="welcome"><div><h1>الفواتير والتحصيل</h1><p>إصدار الفواتير وتسجيل الدفعات وتحديث رصيد العميل</p></div><div class="actions"><button class="btn secondary hidden" id="admin-print-account-report" type="button">▤ طباعة حسابات وفواتير</button><button class="btn" data-action="new-invoice">＋ إصدار فاتورة</button></div></div>
  <div id="invoices-table" class="card"><div class="empty">تحميل…</div></div>
  <div class="card section"><h2>آخر التحصيلات</h2><div id="payments-table" class="tablewrap"></div></div>
 </section>
@@ -1886,7 +1889,7 @@ function initSniperAppearance(){
  document.querySelectorAll('[data-appearance-set]').forEach(button=>button.addEventListener('click',()=>applySniperAppearance(button.dataset.appearanceSet,true)));
 }
 
-const state={sb:null,user:null,orgId:null,role:null,branchId:null,branches:[],customers:[],suppliers:[],materials:[],services:[],machines:[],orders:[],quotes:[],inventory:[],production:[],proofs:[],deliveries:[],invoices:[],payments:[],accounts:[],journals:[],team:[],supplierBills:[],supplierBillPayments:[],reservations:[],transfers:[],orderItems:[],mode:'choose',liteFinanceAvailable:true,offlineTables:{},offlineSnapshotActive:false,offlineSnapshotAt:null};
+const state={sb:null,user:null,orgId:null,role:null,branchId:null,branches:[],customers:[],suppliers:[],materials:[],services:[],machines:[],orders:[],quotes:[],inventory:[],production:[],proofs:[],deliveries:[],invoices:[],payments:[],accounts:[],journals:[],team:[],supplierBills:[],supplierBillPayments:[],reservations:[],transfers:[],orderItems:[],mode:'choose',liteFinanceAvailable:true,offlineTables:{},offlineMissingTables:[],offlineSnapshotActive:false,offlineSnapshotAt:null};
 let sniperModeTransitionBusy=false;
 let sniperModeTransitionSequence=0;
 let sniperLiteLoadSequence=0;
@@ -2374,6 +2377,7 @@ function sniperRestoreDraft(form,draft){
 }
 function sniperSetNetworkLabel(){
  const online=!!navigator.onLine,usingSnapshot=!!state.offlineSnapshotActive;
+ if(!usingSnapshot)state.offlineMissingTables=[];
  const savedAt=state.offlineSnapshotAt?new Date(state.offlineSnapshotAt).toLocaleString('ar-EG'):'';
  const statusText=usingSnapshot?'أوفلاين · نسخة محفوظة':online?'متصل بالشبكة':'لا يوجد اتصال';
  const offlineCapabilities='يمكن تأجيل: حركات المخزون والتحويلات وإنشاء الحجوزات وصرفها وتحريرها وبداية التشغيل وعروض الأسعار وأذون التسليم وإصدار الفواتير وتسجيل التحصيل وقيود اليومية المسودة وتغييرات حالات الأوردرات. لا تتغير الأرصدة أو الفواتير على الخادم إلا بعد نجاح المزامنة. إيصال التحصيل المرفق لا يُرفع أوفلاين ويجب إضافته بعد المزامنة. إنشاء/تعديل أوردر أو عميل أو مورد، تحديث التشغيل والتسليم، المرفقات وفواتير المورد تظل مسودات حتى الاتصال.';
@@ -2387,7 +2391,8 @@ function sniperSetNetworkLabel(){
  });
  ['sync-now','lite-sync-now','offline-queue-sync'].forEach(id=>{const button=document.getElementById(id);if(button)button.disabled=!online||usingSnapshot||sniperSyncInProgress});
  const badge=document.getElementById('offline-draft-count');if(badge)badge.classList.toggle('hidden',!state.user);
- const message=usingSnapshot?'أوفلاين · آخر بيانات محفوظة: '+savedAt+'. يمكن تأجيل حركات المخزون والتحويل والحجز والتشغيل وعروض الأسعار وأذون التسليم والفواتير والتحصيلات وقيود اليومية المسودة وتغييرات حالة الأوردرات. لا تتغير الأرصدة على الخادم قبل المزامنة. إيصالات التحصيل والمرفقات تُرفع بعد الاتصال؛ والعمليات الأخرى تحفظ كمسودات فقط.':'';
+ const missing=(state.offlineMissingTables||[]).slice();
+ const message=usingSnapshot?'أوفلاين · آخر بيانات محفوظة: '+savedAt+'. '+(missing.length?'تنبيه: لم تُحفظ محليًا بيانات بعض الأقسام ('+missing.join('، ')+')؛ قد تظهر فارغة. ':'')+'يمكن تأجيل العمليات المدعومة فقط؛ راجع الحركات المؤجلة قبل اعتبار المزامنة مكتملة.':'';
  ['company-offline-banner','lite-offline-banner'].forEach(id=>{const banner=document.getElementById(id);if(banner){banner.textContent=message;banner.classList.toggle('hidden',!usingSnapshot)}});
 }
 async function sniperRefreshDraftCount(){
@@ -2649,7 +2654,7 @@ function table(headers,rows,empty='لا توجد سجلات حتى الآن'){if
 async function q(tableName,select='*',extra){
  if(state.offlineSnapshotActive){
   const cached=state.offlineTables?.[tableName];
-  if(!Array.isArray(cached))throw new Error('بيانات «'+tableName+'» لم تُحفظ على هذا الجهاز قبل انقطاع الإنترنت. افتح هذا القسم أثناء الاتصال مرة واحدة لتوفيره أوفلاين.');
+  if(!Array.isArray(cached)){state.offlineMissingTables=state.offlineMissingTables||[];if(!state.offlineMissingTables.includes(tableName))state.offlineMissingTables.push(tableName);throw new Error('بيانات «'+tableName+'» غير محفوظة على هذا الجهاز؛ تم فتح وضع الشركة مع توضيح الأقسام غير المتاحة.');}
   const rows=JSON.parse(JSON.stringify(cached));
   if(tableName==='orders')await sniperOverlayPendingStatuses(rows);
   return rows;
@@ -2713,6 +2718,8 @@ async function sniperRunOfflineRpc(name,args,title){
 function requireRole(roles){if(!roles.includes(role()))throw new Error('هذه العملية غير متاحة لصلاحيتك الحالية')}
 function can(roles){return roles.includes(role())}
 function applyRoleVisibility(){
+ const printAdminButton=$('lite-print-summary');if(printAdminButton)printAdminButton.classList.toggle('hidden',!can(['owner','admin']));
+ const printFinanceButton=$('admin-print-account-report');if(printFinanceButton)printFinanceButton.classList.toggle('hidden',!can(['owner','admin']));
  const pageRoles={finance:['owner','admin','accounting','sales'],accounting:['owner','admin','accounting'],team:['owner','admin']};
  document.querySelectorAll('#nav button[data-page],#mobile-nav button[data-page]').forEach(b=>{const allowed=pageRoles[b.dataset.page];b.classList.toggle('hidden',!!allowed&&!can(allowed))});
  const actionRoles={
@@ -3788,7 +3795,8 @@ async function startMode(mode){
    const restoredPage=sniperSavedPage();
    if(!page(restoredPage))throw new Error('تعذر استعادة قسم الشركة المحفوظ.');
    const loaded=await reloadCurrent();
-   if(loaded===false)throw new Error('لم تكتمل قراءة بيانات قسم الشركة. لم يتم فتح واجهة ناقصة.');
+   if(loaded===false&&!state.offlineSnapshotActive)throw new Error('لم تكتمل قراءة بيانات قسم الشركة. لم يتم فتح واجهة ناقصة.');
+   if(loaded===false&&state.offlineSnapshotActive)toast('تم فتح وضع الشركة من آخر نسخة محلية؛ بعض بيانات هذا القسم قد لا تكون محفوظة على الجهاز.',true);
   }else{
    const savedLiteTab=localStorage.getItem(sniperViewKey('lite-tab'));
    const validLiteTabs=['orders','customers','accounts'];
@@ -4525,7 +4533,49 @@ function litePrintCustomerStatement(customerId){
  const html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب '+esc(customer.name)+'</title><style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}body{font-family:Tahoma,Arial;color:#182536;margin:0;font-size:11px;line-height:1.65}h1{font-size:21px;margin:0;color:#14283e}h2{font-size:14px;margin:20px 0 8px;color:#173b57;border-bottom:2px solid #d9e3eb;padding-bottom:5px}.head{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #b51e35;padding-bottom:12px}.brand{font-weight:bold;font-size:17px;color:#b51e35}.muted{color:#687789}.info{margin:14px 0;padding:12px;background:#f4f7fa;border:1px solid #dce5ed;border-radius:8px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.box{border:1px solid #dce5ed;border-radius:8px;padding:10px}.box small{display:block;color:#687789}.box b{font-size:15px}.money{direction:ltr;unicode-bidi:embed;white-space:nowrap;font-weight:bold}table{width:100%;border-collapse:collapse;margin:7px 0 12px;font-size:9px}th,td{border:1px solid #d9e1e8;padding:6px;text-align:right;vertical-align:top;white-space:normal}th{background:#edf2f6;color:#253d53}.note{font-size:9px;color:#637386;margin-top:16px;border-top:1px solid #dce4eb;padding-top:8px}.actions{margin:14px 0;text-align:left}button{border:0;background:#173b57;color:#fff;padding:9px 16px;border-radius:6px;font-weight:bold}@media print{.actions{display:none}tr{break-inside:avoid}h2{break-after:avoid}}</style></head><body><header class="head"><div><div class="brand">SNIPER ADVERTISING & PRINTING</div><h1>كشف حساب عميل</h1></div><div class="muted">تاريخ الإصدار: '+date(new Date().toISOString())+'</div></header><section class="info"><b>العميل:</b> '+esc(customer.name)+'　 <b>الهاتف:</b> '+esc(customer.phone||'—')+'　 <b>البريد:</b> '+esc(customer.email||'—')+'</section><section class="summary"><div class="box"><small>إجمالي الفواتير السارية</small><b>'+cash(total)+'</b></div><div class="box"><small>إجمالي التحصيلات السارية</small><b>'+cash(paid)+'</b></div><div class="box"><small>الرصيد المستحق</small><b>'+cash(due)+'</b></div></section><h2>أولاً: سجل الأوردرات ('+orders.length+')</h2><table><thead><tr><th>رقم الأوردر</th><th>التاريخ</th><th>العنوان</th><th>الحالة</th><th>تفاصيل البنود</th><th>قيمة البنود</th></tr></thead><tbody>'+orderRows+'</tbody></table><h2>ثانياً: الفواتير ('+invoices.length+')</h2><table><thead><tr><th>الفاتورة</th><th>التاريخ</th><th>الأوردر</th><th>الحالة</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>'+invoiceRows+'</tbody></table><h2>ثالثاً: تفاصيل التحصيلات ('+payments.length+')</h2><table><thead><tr><th>التاريخ</th><th>الفاتورة</th><th>طريقة الدفع</th><th>المرجع</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>'+paymentRows+'</tbody></table><p class="note">الرصيد المستحق محسوب من الفواتير السارية فقط مطروحًا منها التحصيلات غير المعكوسة. قيمة الأوردرات معروضة للمراجعة ولا تُضاف مرة أخرى إلى المديونية. الفواتير الملغاة/المعكوسة ظاهرة كسجل ولا تدخل في الإجماليات.</p><div class="actions"><button onclick="window.print()">طباعة / حفظ PDF</button></div></body></html>';
  w.document.open();w.document.write(html);w.document.close();toast('تم تجهيز كشف حساب العميل للطباعة أو الحفظ PDF.');
 }
-function litePrintAccountSummary(){const t=liteInvoiceTotals(),rows=state.customers.map(c=>{const inv=state.invoices.filter(i=>i.customer_id===c.id&&['issued','partially_paid','paid'].includes(i.status)),total=inv.reduce((s,i)=>s+Number(i.total),0),paid=inv.reduce((s,i)=>s+litePaid(i.id),0);return {name:c.name,total,paid,due:Math.max(0,total-paid)}}).filter(x=>x.total>0);const w=window.open('','_blank','width=850,height=700');if(!w){toast('اسمح بالنوافذ المنبثقة للطباعة',true);return}w.document.write('<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>ملخص الحسابات</title><style>body{font-family:Tahoma;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:9px;text-align:right}th{background:#f3edf4}</style></head><body><h2>SNIPER Advertising · ملخص حسابات العملاء</h2><p>الفواتير '+liteMoney(t.total)+' · المحصل '+liteMoney(t.paid)+' · المتبقي '+liteMoney(t.due)+'</p><table><tr><th>العميل</th><th>الفواتير</th><th>المحصل</th><th>المتبقي</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+liteMoney(x.total)+'</td><td>'+liteMoney(x.paid)+'</td><td>'+liteMoney(x.due)+'</td></tr>').join('')+'</table></body></html>');w.document.close();setTimeout(()=>w.print(),400)}
+function litePrintAccountSummary(){
+ if(!can(['owner','admin'])){toast('طباعة كشف جميع الحسابات والفواتير متاحة للمالك أو المدير فقط.',true);return}
+ if(!state.liteFinanceAvailable||(state.offlineSnapshotActive&&['customers','invoices','payments'].some(name=>(state.offlineMissingTables||[]).includes(name)))){toast('بيانات العملاء أو الفواتير أو التحصيلات غير مكتملة على هذا الجهاز. اتصل بالإنترنت وحدّث الحسابات أولاً حتى لا تطبع كشفًا ناقصًا.',true);return}
+ const customers=state.customers.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'));
+ const invoices=state.invoices.slice().sort((a,b)=>String(b.issued_at||b.created_at||'').localeCompare(String(a.issued_at||a.created_at||'')));
+ const customerChecks=customers.map(x=>'<label class="field" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="print_customer_ids" value="'+esc(x.id)+'" checked><span>'+esc(x.name)+' · '+esc(x.phone||'بدون هاتف')+'</span></label>').join('');
+ const invoiceChecks=invoices.map(x=>{const customer=customers.find(c=>c.id===x.customer_id);return '<label class="field" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="print_invoice_ids" value="'+esc(x.id)+'" checked><span>'+esc(x.invoice_no||'فاتورة')+' · '+esc(customer?.name||'عميل غير محدد')+' · '+liteMoney(x.total)+'</span></label>'}).join('');
+ const body='<div class="notice">اختر حسابات العملاء والفواتير التي تريد طباعتها. يمكنك ترك الجميع محددين لطباعة كشف شامل، أو إلغاء تحديد الكل واختيار عناصر بعينها.</div>'+
+ '<div class="section"><div class="lite-section-head"><h3>حسابات العملاء</h3><div><button type="button" class="btn secondary small" id="print-customers-all">تحديد الكل</button> <button type="button" class="btn secondary small" id="print-customers-none">إلغاء الكل</button></div></div><div style="max-height:220px;overflow:auto;border:1px solid var(--theme-border);border-radius:10px;padding:8px">'+(customerChecks||'<div class="empty">لا يوجد عملاء.</div>')+'</div></div>'+
+ '<div class="section"><div class="lite-section-head"><h3>الفواتير</h3><div><button type="button" class="btn secondary small" id="print-invoices-all">تحديد الكل</button> <button type="button" class="btn secondary small" id="print-invoices-none">إلغاء الكل</button></div></div><div style="max-height:260px;overflow:auto;border:1px solid var(--theme-border);border-radius:10px;padding:8px">'+(invoiceChecks||'<div class="empty">لا توجد فواتير.</div>')+'</div></div>';
+ const submit=async fd=>{
+  const customerIds=fd.getAll('print_customer_ids').map(String),invoiceIds=fd.getAll('print_invoice_ids').map(String);
+  if(!customerIds.length&&!invoiceIds.length)throw new Error('حدد حساب عميل واحدًا أو فاتورة واحدة على الأقل.');
+  const chosenInvoices=invoices.filter(x=>invoiceIds.includes(String(x.id)));
+  const relevantCustomerIds=new Set([...customerIds,...chosenInvoices.map(x=>String(x.customer_id))]);
+  const chosenCustomers=customers.filter(x=>relevantCustomerIds.has(String(x.id)));
+  const chosenPayments=state.payments.filter(p=>invoiceIds.includes(String(p.invoice_id)));
+  const validStatuses=['issued','partially_paid','paid'];
+  const rows=chosenCustomers.map(customer=>{
+   const accountInvoices=invoices.filter(x=>String(x.customer_id)===String(customer.id));
+   const total=accountInvoices.filter(x=>validStatuses.includes(x.status)).reduce((s,x)=>s+Number(x.total||0),0);
+   const paid=state.payments.filter(p=>accountInvoices.some(x=>x.id===p.invoice_id)&&!p.reversed_at).reduce((s,p)=>s+Number(p.amount||0),0);
+   return {customer,total,paid,due:Math.max(0,total-paid),count:accountInvoices.length};
+  });
+  const invoiceRows=chosenInvoices.map(inv=>{
+   const customer=customers.find(x=>x.id===inv.customer_id);
+   const paid=chosenPayments.filter(p=>p.invoice_id===inv.id&&!p.reversed_at).reduce((s,p)=>s+Number(p.amount||0),0);
+   return '<tr><td>'+esc(inv.invoice_no||'—')+'</td><td>'+esc(customer?.name||'—')+'</td><td>'+date(inv.issued_at||inv.created_at)+'</td><td>'+esc(statusNames[inv.status]||inv.status||'—')+'</td><td>'+liteMoney(inv.total)+'</td><td>'+liteMoney(paid)+'</td><td>'+liteMoney(Math.max(0,Number(inv.total||0)-paid))+'</td></tr>';
+  }).join('');
+  const paymentRows=chosenPayments.map(p=>'<tr><td>'+date(p.paid_at)+'</td><td>'+esc(invoices.find(x=>x.id===p.invoice_id)?.invoice_no||'—')+'</td><td>'+esc(p.payment_method||'—')+'</td><td>'+esc(p.reference_no||'—')+'</td><td>'+liteMoney(p.amount)+'</td><td>'+(p.reversed_at?'ملغي / معكوس':'ساري')+'</td></tr>').join('');
+  const sumTotal=rows.reduce((s,x)=>s+x.total,0),sumPaid=rows.reduce((s,x)=>s+x.paid,0);
+  const w=window.open('','_blank','width=1100,height=800');
+  if(!w)throw new Error('اسمح بالنوافذ المنبثقة لهذا التطبيق حتى تفتح صفحة الطباعة.');
+  const css='body{font-family:Tahoma,Arial;padding:24px;color:#1d2b3a}h1,h2{color:#173b57}table{width:100%;border-collapse:collapse;margin:12px 0 24px;font-size:12px}td,th{border:1px solid #d6dee7;padding:8px;text-align:right}th{background:#edf2f6}.summary{display:flex;gap:12px;margin:16px 0}.summary div{border:1px solid #d6dee7;border-radius:8px;padding:12px;flex:1}.muted{color:#637386;font-size:11px}.actions{margin:18px 0}@media print{.actions{display:none}tr{break-inside:avoid}h2{break-after:avoid}}';
+  w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حسابات وفواتير SNIPER</title><style>'+css+'</style></head><body><h1>SNIPER ADVERTISING & PRINTING</h1><h2>كشف حسابات العملاء والفواتير</h2><p class="muted">تاريخ الطباعة: '+date(new Date().toISOString())+' · العملاء: '+chosenCustomers.length+' · الفواتير: '+chosenInvoices.length+'</p><div class="summary"><div>إجمالي الفواتير السارية<br><b>'+liteMoney(sumTotal)+'</b></div><div>إجمالي التحصيلات السارية<br><b>'+liteMoney(sumPaid)+'</b></div><div>الرصيد المستحق<br><b>'+liteMoney(Math.max(0,sumTotal-sumPaid))+'</b></div></div><h2>أولاً: حسابات العملاء المحددة</h2><table><thead><tr><th>العميل</th><th>عدد الفواتير المختارة</th><th>إجمالي الفواتير السارية</th><th>المحصل</th><th>المتبقي</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.customer.name)+'</td><td>'+num(x.count)+'</td><td>'+liteMoney(x.total)+'</td><td>'+liteMoney(x.paid)+'</td><td>'+liteMoney(x.due)+'</td></tr>').join('')+'</tbody></table><h2>ثانياً: تفاصيل الفواتير المحددة</h2><table><thead><tr><th>رقم الفاتورة</th><th>العميل</th><th>التاريخ</th><th>الحالة</th><th>الإجمالي</th><th>المحصل</th><th>المتبقي</th></tr></thead><tbody>'+invoiceRows+'</tbody></table><h2>ثالثاً: تفاصيل التحصيلات المرتبطة بالفواتير المحددة</h2><table><thead><tr><th>التاريخ</th><th>الفاتورة</th><th>طريقة الدفع</th><th>المرجع</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>'+paymentRows+'</tbody></table><p class="muted">الإجماليات تستبعد الفواتير الملغاة والتحصيلات المعكوسة. التقرير مبني على البيانات المحملة محلياً في جلسة البرنامج.</p><div class="actions"><button onclick="window.print()">طباعة / حفظ PDF</button></div></body></html>');
+  w.document.close();setTimeout(()=>w.print(),350);
+ };
+ submit.disableDraft=true;submit.allowOfflineQueue=true;
+ openModal('طباعة حسابات العملاء والفواتير',body,submit);
+ const bindGroup=(buttonId,name,checked)=>{const button=$(buttonId);if(button)button.onclick=()=>document.querySelectorAll('#modal-body input[name="'+name+'"]').forEach(x=>x.checked=checked)};
+ bindGroup('print-customers-all','print_customer_ids',true);bindGroup('print-customers-none','print_customer_ids',false);
+ bindGroup('print-invoices-all','print_invoice_ids',true);bindGroup('print-invoices-none','print_invoice_ids',false);
+}
 $('switch-mode').onclick=()=>switchWorkspaceMode('tracking');$('mode-logout').onclick=()=>$('logout').click();
 async function refreshCompanyWorkspace(){
  const button=$('refresh-app');
@@ -4556,7 +4606,7 @@ async function refreshLiteWorkspace(){
  }catch(err){toast('تعذر تحديث التشغيل السريع: '+(err.message||String(err)),true)}
  finally{if(button){button.disabled=false;button.removeAttribute('aria-busy');button.textContent=label}}
 }
-$('lite-switch').onclick=()=>switchWorkspaceMode('company');$('lite-logout').onclick=()=>$('logout').click();$('lite-refresh').onclick=refreshLiteWorkspace;document.querySelectorAll('[data-mode-start]').forEach(b=>b.onclick=()=>startMode(b.dataset.modeStart));document.querySelectorAll('[data-lite-tab]').forEach(b=>b.onclick=()=>liteTab(b.dataset.liteTab));$('lite-new-order').onclick=async()=>{try{await loadCustomers();liteOrderForm()}catch(e){toast(e.message,true)}};$('lite-new-customer').onclick=()=>{if(!can(['owner','admin','sales'])){toast('لا تملك صلاحية إضافة عميل',true);return}customerForm()};$('lite-order-search').oninput=renderLiteOrders;$('lite-customer-search').oninput=renderLiteCustomers;$('lite-account-search').oninput=renderLiteAccounts;$('lite-print-summary').onclick=litePrintAccountSummary;
+$('lite-switch').onclick=()=>switchWorkspaceMode('company');$('lite-logout').onclick=()=>$('logout').click();$('lite-refresh').onclick=refreshLiteWorkspace;document.querySelectorAll('[data-mode-start]').forEach(b=>b.onclick=()=>startMode(b.dataset.modeStart));document.querySelectorAll('[data-lite-tab]').forEach(b=>b.onclick=()=>liteTab(b.dataset.liteTab));$('lite-new-order').onclick=async()=>{try{await loadCustomers();liteOrderForm()}catch(e){toast(e.message,true)}};$('lite-new-customer').onclick=()=>{if(!can(['owner','admin','sales'])){toast('لا تملك صلاحية إضافة عميل',true);return}customerForm()};$('lite-order-search').oninput=renderLiteOrders;$('lite-customer-search').oninput=renderLiteCustomers;$('lite-account-search').oninput=renderLiteAccounts;$('lite-print-summary').onclick=litePrintAccountSummary;$('admin-print-account-report').onclick=litePrintAccountSummary;
 $('lite-notify-permission').onclick=async()=>{if(!('Notification' in window)){toast('هذا المتصفح لا يدعم إشعارات الويب',true);return}const p=await Notification.requestPermission();if(p!=='granted'){toast('لم يتم السماح بإشعارات الهاتف',true);return}const late=state.orders.filter(o=>o.due_date&&o.due_date<new Date().toISOString().slice(0,10)&&isOrderOpen(o)).length;new Notification('SNIPER · متابعة الطلبات',{body:late?'لديك '+late+' أوردر متأخر يحتاج متابعة':'تم تفعيل إشعارات المتابعة'});toast('تم تفعيل الإشعارات أثناء فتح المنظومة')};
 document.getElementById('lite-mode').addEventListener('click',e=>{const p=e.target.closest('[data-lite-print]');if(p){litePrintInvoice(p.dataset.litePrint);return}const w=e.target.closest('[data-lite-wa]');if(w){liteWhatsApp(w.dataset.liteWa);return}const pay=e.target.closest('[data-lite-pay]');if(pay){if(!can(['owner','admin','accounting'])){toast('تسجيل التحصيل متاح للمحاسبة أو المالك',true);return}paymentForm(pay.dataset.litePay);return}const issue=e.target.closest('[data-lite-issue]');if(issue){invoiceForm(issue.dataset.liteIssue);return}const st=e.target.closest('[data-lite-status]');if(st){liteStatusForm(st.dataset.liteStatus);return}const edit=e.target.closest('[data-lite-edit-customer]');if(edit){customerForm(state.customers.find(c=>c.id===edit.dataset.liteEditCustomer));return}const statement=e.target.closest('[data-lite-customer-statement]');if(statement){litePrintCustomerStatement(statement.dataset.liteCustomerStatement);return}const ca=e.target.closest('[data-lite-customer-account]');if(ca){liteTab('accounts');$('lite-account-search').value=state.customers.find(c=>c.id===ca.dataset.liteCustomerAccount)?.name||'';renderLiteAccounts();return}});
 
