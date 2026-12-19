@@ -2006,8 +2006,11 @@ function sniperScheduleWorkspaceSnapshot(){
 const SNIPER_OFFLINE_CACHE_TABLES=[
  'branches','customers','orders','order_items','services','machines','materials',
  'inventory_movements','inventory_transfers','stock_reservations','production_jobs',
- 'outsourcing_jobs','artwork_proofs','deliveries','quotations','invoices','payments',
- 'chart_accounts','journal_entries','suppliers'
+ 'outsourcing_jobs','artwork_proofs','deliveries','delivery_items','quotations',
+ 'invoices','invoice_items','invoice_document_settings','payments','customer_attachments',
+ 'chart_accounts','journal_entries','journal_lines','suppliers','supplier_bills',
+ 'supplier_bill_lines','supplier_bill_payments','service_cost_components',
+ 'order_item_cost_lines','audit_log','offline_operation_receipts'
 ];
 async function sniperPrepareOfflineWorkspace(){
  if(!navigator.onLine)throw new Error('اتصل بالإنترنت أولاً لتجهيز نسخة أوفلاين حديثة.');
@@ -2027,7 +2030,8 @@ async function sniperPrepareOfflineWorkspace(){
    try{
     const rows=[];let offset=0,complete=true;
     while(true){
-     let query=state.sb.from(tableName).select('*').eq('org_id',state.orgId).order('id',{ascending:true});
+     const keyColumn=tableName==='invoice_document_settings'?'invoice_id':tableName==='offline_operation_receipts'?'operation_id':'id';
+     let query=state.sb.from(tableName).select('*').eq('org_id',state.orgId).order(keyColumn,{ascending:true});
      if(state.branchId&&branchTables.has(tableName))query=query.eq('branch_id',state.branchId);
      const {data,error}=await query.range(offset,offset+999);
      if(error)throw error;
