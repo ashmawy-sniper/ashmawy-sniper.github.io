@@ -3877,6 +3877,7 @@ function renderLiteOrders(){
    '<div class="lite-pills"><div><small>قيمة الطلب</small><b>'+liteMoney(total)+'</b></div><div><small>المدفوع</small><b>'+liteMoney(paid)+'</b></div><div><small>المتبقي</small><b>'+liteMoney(due)+'</b></div></div>':
    '<div class="lite-pills"><div><small>قيمة الطلب</small><b>'+liteMoney(total)+'</b></div><div><small>المدفوع</small><b>—</b></div><div><small>المتبقي</small><b>—</b></div></div>';
   const invoiceActions=invoice?
+   (can(['owner','admin'])&&invoice.status!=='void'?'<button type="button" class="lite-action-btn" data-invoice-edit-items="'+invoice.id+'">✎ تعديل البنود</button>':'')+
    '<button type="button" class="lite-action-btn" data-lite-view="'+invoice.id+'">عرض الفاتورة</button>'+
    '<button type="button" class="lite-action-btn lite-action-whatsapp" data-lite-wa="'+invoice.id+'">واتساب PDF</button>'+
     (can(['owner'])&&invoice.status!=='void'?'<button type="button" class="lite-action-btn lite-action-danger" data-lite-delete-invoice="'+invoice.id+'">حذف الفاتورة</button>':''):
@@ -3939,7 +3940,7 @@ function renderLiteAccounts(){
    return '<div class="lite-invoice-row '+(isVoid?'is-void':'')+'">'+
     '<div class="lite-invoice-head"><div><b>'+esc(invoice.invoice_no)+'</b><small>'+date(invoice.issued_at)+' · '+label+'</small></div><strong>'+liteMoney(invoice.total)+'</strong></div>'+
     '<div class="lite-invoice-values"><span>المدفوع <b>'+liteMoney(paid)+'</b></span><span>المتبقي <b>'+liteMoney(due)+'</b></span></div>'+
-    '<div class="lite-invoice-actions"><button type="button" class="lite-action-btn" data-lite-view="'+invoice.id+'">'+viewLabel+'</button>'+phoneAction+payAction+voidAction+'</div>'+
+    '<div class="lite-invoice-actions">'+(can(['owner','admin'])&&!isVoid?'<button type="button" class="lite-action-btn" data-invoice-edit-items="'+invoice.id+'">✎ تعديل البنود</button>':'')+'<button type="button" class="lite-action-btn" data-lite-view="'+invoice.id+'">'+viewLabel+'</button>'+phoneAction+payAction+voidAction+'</div>'+
    '</div>';
   }).join(''):'<div class="lite-card-empty">لا توجد فواتير مسجلة لهذا العميل.</div>';
   return '<article class="lite-account-card">'+
