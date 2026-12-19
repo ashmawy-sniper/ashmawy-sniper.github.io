@@ -6348,6 +6348,8 @@ window.addEventListener("appinstalled",()=>{
 #company-workspace .topbar-tools,#lite-mode .lite-tools{position:absolute;inset-inline-end:12px;top:16px;z-index:300}
 #company-workspace #connection,#lite-mode #lite-connection{position:absolute;inset-inline-end:62px;top:21px;z-index:300;min-width:28px;width:28px;padding:0;font-size:0;justify-content:center}
 #company-workspace #connection .dot,#lite-mode #lite-connection .dot{width:9px;height:9px;margin:0;flex:0 0 9px}
+/* Keep the network lamp visible in the compact Quick Workspace header too. */
+#lite-mode .lite-header #lite-connection{display:inline-flex!important}
 @media(max-width:760px){#company-workspace .topbar,#lite-mode .lite-header{padding-inline-end:112px}}
 </style>
 </body>
